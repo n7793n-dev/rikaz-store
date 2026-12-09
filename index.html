@@ -826,6 +826,7 @@
       <div class="actions">
         <button id="openInstallBtn" type="button" class="btn btn-outline">تطبيق</button>
         <a href="https://wa.me/967785084454" target="_blank" rel="noopener" class="btn btn-wa">واتساب</a>
+        <a href="https://instagram.com/rikaz.ye" target="_blank" rel="noopener" class="btn btn-ig">إنستغرام</a>
         <button id="openCartBtn" type="button" class="btn btn-dark">
           <span>السلة</span>
           <span id="cartBadge" class="badge">0</span>
@@ -837,7 +838,6 @@
       <input id="searchInput" type="search" class="input" placeholder="ابحث عن منتج، كتاب، أو باقة..." />
     </div>
   </header>
-
   <main>
     <section class="hero">
       <span class="hero-tag">متجر ركاز الإلكتروني — اليمن</span>
@@ -1003,15 +1003,15 @@
         <div class="summary-row"><span>رسوم التوصيل</span><span id="cartShipping">0 ر.ي</span></div>
         <div class="summary-row summary-total"><span>الإجمالي</span><span id="cartTotal">0 ر.ي</span></div>
       </div>
-      <button id="proceedCheckoutBtn" type="button" class="btn btn-accent" style="width:100%;justify-content:center;padding:11px;">إتمام الطلب</button>
+      <button id="proceedCheckoutBtn" type="button" class="btn btn-accent" style="width:100%;justify-content:center;padding:11px;">إتمام الطلب وإدخال البيانات</button>
     </div>
   </div>
 
-  <!-- Checkout Modal -->
+  <!-- Checkout Modal (For Cart Orders) -->
   <div id="checkoutModal" class="modal-bg hidden">
     <div class="modal">
       <div class="modal-head">
-        <h3>تأكيد الطلب</h3>
+        <h3>تأكيد الطلب وإدخال البيانات</h3>
         <button id="closeCheckoutBtn" type="button" class="btn btn-outline">إغلاق</button>
       </div>
       <form id="checkoutForm">
@@ -1041,11 +1041,11 @@
     </div>
   </div>
 
-  <!-- Quick Direct Order Modal (WhatsApp & Instagram) -->
+  <!-- Quick Direct Order Modal (Direct from Product Card/Detail without Cart) -->
   <div id="quickWaModal" class="modal-bg hidden">
     <div class="modal">
       <div class="modal-head">
-        <h3 id="quickOrderModalTitle">تأكيد بيانات الطلب عبر واتساب</h3>
+        <h3 id="quickOrderModalTitle">إدخال بيانات الطلب عبر واتساب</h3>
         <button id="closeQuickWaBtn" type="button" class="btn btn-outline">إغلاق</button>
       </div>
       <div id="quickWaProductBox" class="summary-box" style="margin-top:0;"></div>
@@ -1086,7 +1086,6 @@
       <button id="okInstallBtn" type="button" class="btn btn-dark" style="width:100%;justify-content:center;padding:10px;">فهمت</button>
     </div>
   </div>
-
   <div id="toastEl" class="toast hidden"></div>
 
   <script>
@@ -1546,7 +1545,7 @@
                 ${hasSample ? `<button type="button" data-sample="${p.id}" class="btn btn-sample">📖 قراءة عينة مجانية</button>` : ''}
                 ${guideHtml}
                 <div class="card-actions">
-                  <a href="${getDirectWaUrl(p)}" target="_blank" rel="noopener" class="btn btn-wa" ${soldOut ? 'style="pointer-events:none;opacity:0.45;"' : ''}>اطلب الآن عبر واتساب</a>
+                  <a href="${getDirectWaUrl(p)}" data-wa-order="${p.id}" target="_blank" rel="noopener" class="btn btn-wa" ${soldOut ? 'style="pointer-events:none;opacity:0.45;"' : ''}>اطلب الآن عبر واتساب</a>
                   <a href="${getDirectIgUrl('مرحباً متجر ركاز، أرغب في طلب: ' + p.name)}" data-ig-order="${p.id}" target="_blank" rel="noopener" class="btn btn-ig-card" ${soldOut ? 'style="pointer-events:none;opacity:0.45;"' : ''}>اطلب الآن عبر إنستغرام</a>
                   <button type="button" data-add="${p.id}" ${soldOut ? 'disabled style="opacity:0.45;"' : ''} class="btn btn-dark add-btn">${soldOut ? 'نفد' : '+ للسلة'}</button>
                 </div>
@@ -1665,7 +1664,7 @@
         ${hasSample ? `<button id="detailSampleBtn" type="button" class="btn btn-sample" style="margin-bottom:8px;">📖 قراءة عينة مجانية قبل الشراء</button>` : ''}
         ${detailGuideHtml ? `<div style="margin-bottom:10px;display:flex;flex-direction:column;gap:8px;">${detailGuideHtml}</div>` : ''}
         <div style="display:flex;flex-wrap:wrap;gap:8px;">
-          <a href="${getDirectWaUrl(p)}" data-wa-order="${p.id}" target="_blank" rel="noopener" class="btn btn-wa" style="flex:1;padding:11px;">اطلب الآن عبر واتساب</a>
+          <a href="${getDirectWaUrl(p)}" data-wa-order="${p.id}" target="_blank" rel="noopener" class="btn btn-wa" style="flex:1;padding:11px;" ${soldOut ? 'style="pointer-events:none;opacity:0.45;"' : ''}>اطلب الآن عبر واتساب</a>
           <a href="${getDirectIgUrl('مرحباً متجر ركاز، أرغب في طلب: ' + p.name)}" data-ig-order="${p.id}" target="_blank" rel="noopener" class="btn btn-ig-card" style="flex:1;padding:11px;" ${soldOut ? 'style="pointer-events:none;opacity:0.45;"' : ''}>اطلب الآن عبر إنستغرام</a>
           <button id="detailAddBtn" type="button" ${soldOut ? 'disabled style="opacity:0.45;"' : ''} class="btn btn-dark" style="padding:11px 14px;">+ للسلة</button>
         </div>
@@ -1943,7 +1942,7 @@
 
     document.getElementById('doneOrderBtn').addEventListener('click', () => checkoutModal.classList.add('hidden'));
 
-    // Quick Direct Order Modal Logic (WhatsApp & Instagram)
+    // Quick Direct Order Modal Logic (Opens immediately from Product Card or Detail Modal without adding to Cart)
     (function () {
       let activeQuickProduct = null;
       let activeOrderChannel = 'whatsapp';
@@ -1970,13 +1969,13 @@
         }
 
         if (channel === 'instagram') {
-          if (titleEl) titleEl.textContent = 'تأكيد بيانات الطلب عبر إنستغرام';
+          if (titleEl) titleEl.textContent = 'إدخال بيانات الطلب عبر إنستغرام';
           if (submitBtn) {
-            submitBtn.textContent = 'فتح محادثة إنستغرام برسالة جاهزة';
+            submitBtn.textContent = 'إرسال الطلب عبر إنستغرام';
             submitBtn.className = 'btn btn-ig-card';
           }
         } else {
-          if (titleEl) titleEl.textContent = 'تأكيد بيانات الطلب عبر واتساب';
+          if (titleEl) titleEl.textContent = 'إدخال بيانات الطلب عبر واتساب';
           if (submitBtn) {
             submitBtn.textContent = 'إرسال الطلب عبر واتساب';
             submitBtn.className = 'btn btn-wa';
@@ -2056,7 +2055,7 @@
           if (navigator.clipboard && navigator.clipboard.writeText) {
             navigator.clipboard.writeText(msg).catch(() => {});
           }
-          toast('تم تجهيز الرسالة ونسخها — اضغط إرسال في إنستغرام');
+          toast('تم تجهيز الرسالة ونسخها — الصقها وأرسلها في إنستغرام');
           const igUrl = getDirectIgUrl(msg);
           window.open(igUrl, '_blank', 'noopener');
         } else {
@@ -2065,18 +2064,32 @@
         }
       });
 
+      function resolveProductFromClickTarget(target) {
+        const card = target.closest('.card');
+        if (card) {
+          const idHolder = card.querySelector('[data-detail]') || card.querySelector('[data-wa-order]') || card.querySelector('[data-ig-order]');
+          const pid = idHolder ? (idHolder.dataset.detail || idHolder.dataset.waOrder || idHolder.dataset.igOrder) : '';
+          if (pid) {
+            const found = state.products.find(x => x.id === pid);
+            if (found) return found;
+          }
+        }
+        const detailBox = target.closest('#detailContent');
+        if (detailBox) {
+          const orderEl = detailBox.querySelector('[data-wa-order]') || detailBox.querySelector('[data-ig-order]');
+          if (orderEl) {
+            const pid = orderEl.dataset.waOrder || orderEl.dataset.igOrder;
+            const found = state.products.find(x => x.id === pid);
+            if (found) return found;
+          }
+        }
+        return null;
+      }
+
       document.addEventListener('click', (e) => {
         const igLink = e.target.closest('a[data-ig-order], a.btn-ig-card');
         if (igLink && igLink.id !== 'igSendLink') {
-          const prodId = igLink.dataset.igOrder;
-          let prod = prodId ? state.products.find(x => x.id === prodId) : null;
-          if (!prod) {
-            const card = igLink.closest('[data-detail]') || igLink.closest('.card') || document.getElementById('detailContent');
-            if (card) {
-              const idEl = card.querySelector('[data-detail]') || (card.dataset && card.dataset.detail ? card : null);
-              if (idEl) prod = state.products.find(x => x.id === idEl.dataset.detail);
-            }
-          }
+          const prod = resolveProductFromClickTarget(igLink);
           if (prod) {
             e.preventDefault();
             window.openQuickDirectOrder(prod, 'instagram');
@@ -2084,20 +2097,13 @@
           }
         }
 
-        const link = e.target.closest('a.btn-wa');
-        if (!link) return;
-        const prodId = link.dataset.waOrder;
-        let prod = prodId ? state.products.find(x => x.id === prodId) : null;
-        if (!prod) {
-          const card = link.closest('[data-detail]') || link.closest('.card') || document.getElementById('detailContent');
-          if (!card) return;
-          const idEl = card.querySelector('[data-detail]') || (card.dataset && card.dataset.detail ? card : null);
-          if (!idEl) return;
-          prod = state.products.find(x => x.id === idEl.dataset.detail);
-        }
-        if (prod) {
-          e.preventDefault();
-          window.openQuickDirectOrder(prod, 'whatsapp');
+        const waLink = e.target.closest('a[data-wa-order], a.btn-wa');
+        if (waLink && waLink.id !== 'waSendLink') {
+          const prod = resolveProductFromClickTarget(waLink);
+          if (prod) {
+            e.preventDefault();
+            window.openQuickDirectOrder(prod, 'whatsapp');
+          }
         }
       });
     })();
