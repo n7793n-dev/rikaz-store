@@ -1,0 +1,12 @@
+
+{
+  "trailingSlash": false,
+  "rewrites": [
+    { "source": "/ig", "destination": "/index.html" },
+    { "source": "/wa", "destination": "/index.html" },
+    { "source": "/fb", "destination": "/index.html" },
+    { "source": "/tt", "destination": "/index.html" },
+    { "source": "/tg", "destination": "/index.html" },
+    { "source": "/ads", "destination": "/index.html" }
+  ]
+}
