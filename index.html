@@ -1338,6 +1338,7 @@
           renderProducts();
           renderCart();
           updateProductsJsonLd(parsed);
+          checkInitialProductParam();
         }
       } catch (e) {}
     }
@@ -1369,6 +1370,54 @@
         };
         el.textContent = JSON.stringify(itemList);
       } catch (e) {}
+    }
+
+
+    let initialProductOpened = false;
+    function checkInitialProductParam() {
+      if (initialProductOpened) return;
+      try {
+        const params = new URLSearchParams(window.location.search);
+        const pid = params.get('p') || params.get('product');
+        if (!pid) return;
+        const match = state.products.find(x => x.id === pid);
+        if (match) {
+          initialProductOpened = true;
+          openDetailModal(match.id);
+        }
+      } catch (e) {}
+    }
+
+    function getProductShareUrl(id) {
+      const url = new URL(window.location.href);
+      url.searchParams.set('p', id);
+      return url.toString();
+    }
+
+    async function shareProduct(id) {
+      const p = state.products.find(x => x.id === id);
+      if (!p) return;
+      const shareUrl = getProductShareUrl(p.id);
+      if (navigator.share) {
+        try {
+          await navigator.share({
+            title: `${p.name} — متجر ركاز`,
+            text: `${p.name} (${fmt(p.price)})`,
+            url: shareUrl
+          });
+          return;
+        } catch (err) {
+          if (err && err.name === 'AbortError') return;
+        }
+      }
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        try {
+          await navigator.clipboard.writeText(shareUrl);
+          toast('تم نسخ رابط المنتج للمشاركة');
+          return;
+        } catch (e) {}
+      }
+      window.prompt('انسخ رابط المنتج للمشاركة:', shareUrl);
     }
 
     async function loadCategoriesFromSheets() {
@@ -1631,8 +1680,9 @@
                   <div class="price-wrap">
                     <span class="price">${fmt(p.price)}</span>
                     ${p.oldPrice > p.price ? `<span class="old-price">${fmt(p.oldPrice)}</span>` : ''}
+                    ${savedAmt > 0 ? `<span class="save-tag">وفّر ${fmt(savedAmt)}</span>` : ''}
                   </div>
-                  ${savedAmt > 0 ? `<span class="save-tag">وفّر ${fmt(savedAmt)}</span>` : ''}
+                  <button type="button" data-share="${p.id}" class="btn btn-outline" style="padding:4px 9px;font-size:11px;border-radius:8px;">🔗 مشاركة</button>
                 </div>
                 ${hasSample ? `<button type="button" data-sample="${p.id}" class="btn btn-sample">📖 قراءة عينة مجانية</button>` : ''}
                 ${guideHtml}
@@ -1648,6 +1698,10 @@
       }).join('');
 
       grid.querySelectorAll('.add-btn').forEach(b => b.addEventListener('click', () => addToCart(b.dataset.add)));
+      grid.querySelectorAll('[data-share]').forEach(b => b.addEventListener('click', (e) => {
+        e.stopPropagation();
+        shareProduct(b.dataset.share);
+      }));
       grid.querySelectorAll('[data-sample]').forEach(b => b.addEventListener('click', () => openSampleModal(b.dataset.sample)));
       grid.querySelectorAll('[data-guide-toggle]').forEach(b => b.addEventListener('click', () => {
         const target = document.getElementById(b.dataset.guideToggle);
@@ -1738,7 +1792,10 @@
       document.getElementById('detailContent').innerHTML = `
         <div class="modal-head">
           <span style="font-size:12px;font-weight:700;color:var(--accent);">${escapeHtml(p.category)}${p.subCategory ? ' • ' + escapeHtml(p.subCategory) : ''}</span>
-          <button id="closeDetailBtn" type="button" class="btn btn-outline">إغلاق</button>
+          <div style="display:flex;gap:6px;align-items:center;">
+            <button id="detailShareBtn" type="button" class="btn btn-outline" style="padding:6px 10px;">🔗 مشاركة</button>
+            <button id="closeDetailBtn" type="button" class="btn btn-outline">إغلاق</button>
+          </div>
         </div>
         ${mediaSectionHtml}
         <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;">
@@ -1787,6 +1844,7 @@
       }
 
       document.getElementById('closeDetailBtn').addEventListener('click', () => modal.classList.add('hidden'));
+      document.getElementById('detailShareBtn').addEventListener('click', () => shareProduct(p.id));
       document.getElementById('detailAddBtn').addEventListener('click', () => {
         if (!soldOut) { addToCart(p.id); modal.classList.add('hidden'); }
       });
@@ -2205,6 +2263,7 @@
     renderProducts();
     renderCart();
     renderReviews();
+    checkInitialProductParam();
     loadCategoriesFromSheets();
     loadFromGoogleSheets();
     loadReviewsFromSheets();
