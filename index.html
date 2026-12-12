@@ -1171,7 +1171,7 @@
     function parseImageList(raw) {
       if (!raw) return [];
       return String(raw)
-        .split(/[\r\n,]+)/)
+        .split(/[\r\n,]+/)
         .map(u => u.trim())
         .filter(u => u.startsWith('http'));
     }
