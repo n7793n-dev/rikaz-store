@@ -3,12 +3,40 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>متجر ركاز | إلكترونيات، ملابس، مكتبة وباقات متنوعة</title>
-  <meta name="description" content="متجر ركاز الإلكتروني في اليمن — تسوق الإلكترونيات، الملابس، والكتب الورقية والـ PDF بالريال اليمني مع عينة مجانية، دفع عند الاستلام، وطلب مباشر عبر واتساب." />
+  <title>متجر ركاز الإلكتروني في اليمن | ملابس، شيلان، حقائب، أدوات منزلية، عطورات ومكتبة</title>
+  <meta name="description" content="متجر ركاز الإلكتروني في اليمن — تسوق الملابس النسائية والرجالية والولادي والبناتية، الشيلان المطرزة، الحقائب والإكسسوارات، الأدوات المنزلية، العطورات، الإلكترونيات والكتب الورقية والـ PDF بالريال اليمني مع الدفع عند الاستلام في صنعاء والتوصيل لجميع المحافظات." />
+  <meta name="keywords" content="متجر ركاز, تسوق اونلاين اليمن, متجر الكتروني صنعاء, ملابس نسائية اليمن, ملابس رجالية, شيلان يمنية, حقائب نسائية, ادوات منزلية, عطورات, كتب PDF اليمن" />
+  <meta name="robots" content="index, follow" />
   <meta name="theme-color" content="#070d19" />
-  <meta property="og:title" content="متجر ركاز الإلكتروني" />
-  <meta property="og:description" content="إلكترونيات، ملابس، ومكتبة شاملة بالريال اليمني — اطلب الآن عبر واتساب." />
+  <meta property="og:title" content="متجر ركاز الإلكتروني — تسوق أونلاين في اليمن" />
+  <meta property="og:description" content="ملابس، شيلان، حقائب، أدوات منزلية، عطورات، إلكترونيات ومكتبة بالريال اليمني — دفع عند الاستلام في صنعاء وطلب مباشر عبر واتساب." />
   <meta property="og:type" content="website" />
+  <meta property="og:locale" content="ar_YE" />
+  <meta property="og:image" content="https://drive.google.com/thumbnail?id=1rAIsoWnu_OXyqscSps8k8FyKmBKGkkcj&sz=w1000" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content="متجر ركاز الإلكتروني — اليمن" />
+  <meta name="twitter:description" content="تسوق بثقة ووضوح بالريال اليمني مع الدفع عند الاستلام في صنعاء والتوصيل لجميع المحافظات." />
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "OnlineStore",
+    "name": "متجر ركاز الإلكتروني",
+    "description": "متجر إلكتروني يمني للملابس، الشيلان، الحقائب، الإكسسوارات، الأدوات المنزلية، العطورات، الإلكترونيات والكتب بالريال اليمني.",
+    "areaServed": {
+      "@type": "Country",
+      "name": "Yemen"
+    },
+    "currenciesAccepted": "YER",
+    "paymentAccepted": "Cash on Delivery, Local Bank Transfer, E-Wallet",
+    "contactPoint": {
+      "@type": "ContactPoint",
+      "telephone": "+967785084454",
+      "contactType": "customer service",
+      "availableLanguage": "Arabic"
+    }
+  }
+  </script>
+  <script id="dynamicProductsSchema" type="application/ld+json">{}</script>
   <meta name="mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <link id="pwaIcon" rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' rx='22' fill='%23d4af37'/%3E%3Ctext x='50' y='66' font-size='54' font-family='Arial' font-weight='bold' text-anchor='middle' fill='%23070d19'%3E%D8%B1%3C/text%3E%3C/svg%3E" />
@@ -1094,11 +1122,15 @@
     const SHEET_ID = '1uSICFb94eR7Zlu2ppJc6m2P1O_xJtN6ndNT9-yw2mig';
     const SHEET_CSV_URL = `https://docs.google.com/spreadsheets/d/${SHEET_ID}/gviz/tq?tqx=out:csv`;
     const REVIEWS_CSV_URL = `https://docs.google.com/spreadsheets/d/${SHEET_ID}/gviz/tq?tqx=out:csv&sheet=${encodeURIComponent('آراء العملاء')}`;
+    const CATEGORIES_CSV_URL = `https://docs.google.com/spreadsheets/d/${SHEET_ID}/gviz/tq?tqx=out:csv&sheet=${encodeURIComponent('دليل الأقسام')}`;
 
-    const CATEGORY_STRUCTURE = {
+    let CATEGORY_STRUCTURE = {
       'إلكترونيات': ['سماعات', 'شواحن وباور بانك', 'ساعات ذكية', 'إكسسوارات جوال'],
-      'ملابس': ['ملابس رجالية', 'ملابس نسائية', 'ملابس أولاد', 'ملابس بناتية', 'ملابس رياضية', 'ملابس رسمية'],
+      'ملابس': ['ملابس رجالية', 'ملابس نسائية', 'ملابس ولادي', 'ملابس بناتية', 'ملابس رياضية', 'شيلان'],
+      'إكسسوارات وساعات': ['إكسسوارات', 'حقائب', 'ساعات', 'ساعات نسائية', 'ساعات رجالية'],
       'المكتبة': ['كتب ورقية', 'كتب PDF', 'روايات', 'كتب علم النفس', 'كتب لغة الجسد', 'كتب تطوير الذات', 'كتب ثقافية', 'كتب رياضية', 'كتب دينية وتاريخية', 'كتب مال وأعمال'],
+      'أدوات منزلية': ['فراشات', 'مواكيت', 'لحافات', 'مفروشات وأدوات منزلية'],
+      'عطورات': ['عطورات رجالية', 'عطورات نسائية', 'عود وبخور'],
       'الحزم والباقات': ['باقات كتب', 'حزم متنوعة']
     };
 
@@ -1301,6 +1333,62 @@
           renderSubCats();
           renderProducts();
           renderCart();
+          updateProductsJsonLd(parsed);
+        }
+      } catch (e) {}
+    }
+
+    function updateProductsJsonLd(products) {
+      try {
+        const el = document.getElementById('dynamicProductsSchema');
+        if (!el || !products || !products.length) return;
+        const itemList = {
+          '@context': 'https://schema.org',
+          '@type': 'ItemList',
+          'itemListElement': products.slice(0, 50).map((p, i) => ({
+            '@type': 'ListItem',
+            'position': i + 1,
+            'item': {
+              '@type': 'Product',
+              'name': p.name,
+              'description': p.description || p.name,
+              'category': p.subCategory ? `${p.category} - ${p.subCategory}` : p.category,
+              'image': (p.images && p.images[0]) ? p.images[0] : undefined,
+              'offers': {
+                '@type': 'Offer',
+                'priceCurrency': 'YER',
+                'price': p.price,
+                'availability': (p.status && p.status.includes('نفد')) ? 'https://schema.org/OutOfStock' : 'https://schema.org/InStock'
+              }
+            }
+          }))
+        };
+        el.textContent = JSON.stringify(itemList);
+      } catch (e) {}
+    }
+
+    async function loadCategoriesFromSheets() {
+      try {
+        const res = await fetch(CATEGORIES_CSV_URL + '&t=' + Date.now());
+        if (!res.ok) return;
+        const text = await res.text();
+        const rows = parseCSV(text);
+        if (rows.length >= 2) {
+          const dynamicStructure = {};
+          rows.slice(1).forEach(cols => {
+            const mainCat = (cols[0] || '').trim();
+            const subCat = (cols[1] || '').trim();
+            if (!mainCat) return;
+            if (!dynamicStructure[mainCat]) dynamicStructure[mainCat] = [];
+            if (subCat && !dynamicStructure[mainCat].includes(subCat)) {
+              dynamicStructure[mainCat].push(subCat);
+            }
+          });
+          if (Object.keys(dynamicStructure).length > 0) {
+            CATEGORY_STRUCTURE = dynamicStructure;
+            renderCats();
+            renderSubCats();
+          }
         }
       } catch (e) {}
     }
@@ -2113,6 +2201,7 @@
     renderProducts();
     renderCart();
     renderReviews();
+    loadCategoriesFromSheets();
     loadFromGoogleSheets();
     loadReviewsFromSheets();
   </script>
