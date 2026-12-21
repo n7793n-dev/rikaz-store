@@ -1121,9 +1121,9 @@
     const WHATSAPP_NUMBER = '967785084454';
     const INSTAGRAM_USERNAME = 'rikaz.ye';
     const SHEET_ID = '1uSICFb94eR7Zlu2ppJc6m2P1O_xJtN6ndNT9-yw2mig';
-    const SHEET_CSV_URL = `https://docs.google.com/spreadsheets/d/${SHEET_ID}/gviz/tq?tqx=out:csv`;
-    const REVIEWS_CSV_URL = `https://docs.google.com/spreadsheets/d/${SHEET_ID}/gviz/tq?tqx=out:csv&sheet=${encodeURIComponent('آراء العملاء')}`;
-    const CATEGORIES_CSV_URL = `https://docs.google.com/spreadsheets/d/${SHEET_ID}/gviz/tq?tqx=out:csv&sheet=${encodeURIComponent('دليل الأقسام')}`;
+    const SHEET_CSV_URL = '/api/store?type=products';
+    const REVIEWS_CSV_URL = '/api/store?type=reviews';
+    const CATEGORIES_CSV_URL = '/api/store?type=categories';
 
     let CATEGORY_STRUCTURE = {
       'إلكترونيات': ['سماعات', 'شواحن وباور بانك', 'ساعات ذكية', 'إكسسوارات جوال'],
@@ -1285,7 +1285,7 @@
 
     async function loadFromGoogleSheets() {
       try {
-        const res = await fetch(SHEET_CSV_URL + '&t=' + Date.now());
+        const res = await fetch(SHEET_CSV_URL + (SHEET_CSV_URL.includes('?') ? '&' : '?') + 't=' + Date.now());
         if (!res.ok) return;
         const text = await res.text();
         const rows = parseCSV(text);
@@ -1422,7 +1422,7 @@
 
     async function loadCategoriesFromSheets() {
       try {
-        const res = await fetch(CATEGORIES_CSV_URL + '&t=' + Date.now());
+        const res = await fetch(CATEGORIES_CSV_URL + (CATEGORIES_CSV_URL.includes('?') ? '&' : '?') + 't=' + Date.now());
         if (!res.ok) return;
         const text = await res.text();
         const rows = parseCSV(text);
@@ -1448,7 +1448,7 @@
 
     async function loadReviewsFromSheets() {
       try {
-        const res = await fetch(REVIEWS_CSV_URL + '&t=' + Date.now());
+        const res = await fetch(REVIEWS_CSV_URL + (REVIEWS_CSV_URL.includes('?') ? '&' : '?') + 't=' + Date.now());
         if (!res.ok) { renderReviews(); return; }
         const text = await res.text();
         const rows = parseCSV(text);
