@@ -1,24 +1,35 @@
 export default async function handler(req, res) {
-  const sheetId = process.env.SHEET_ID || '1uSICFb94eR7Zlu2ppJc6m2P1O_xJtN6ndNT9-yw2mig';
-  const type = (req.query.type || 'products').toString();
-
-  let url = `https://docs.google.com/spreadsheets/d/${sheetId}/gviz/tq?tqx=out:csv`;
-  if (type === 'reviews') {
-    url += `&sheet=${encodeURIComponent('آراء العملاء')}`;
-  } else if (type === 'categories') {
-    url += `&sheet=${encodeURIComponent('دليل الأقسام')}`;
+  const sheetId = process.env.SHEET_ID;
+  if (!sheetId) {
+    return res.status(500).json({ error: 'SHEET_ID missing' });
   }
+
+  const allowedTypes = {
+    products: process.env.SHEET_PRODUCTS || 'المنتجات',
+    categories: process.env.SHEET_CATEGORIES || 'الطريق السريع',
+    reviews: process.env.SHEET_REVIEWS || 'آراء بوش',
+  };
+
+  const type = String(req.query?.type || 'products');
+  const sheetName = allowedTypes[type];
+
+  if (!sheetName) {
+    return res.status(400).json({ error: 'Invalid type' });
+  }
+
+  const url = `https://docs.google.com/spreadsheets/d/${encodeURIComponent(sheetId)}/gviz/tq?tqx=out:csv&sheet=${encodeURIComponent(sheetName)}`;
 
   try {
     const response = await fetch(url);
     if (!response.ok) {
-      return res.status(response.status).send('Upstream sheet error');
+      return res.status(response.status).send('خطأ في ورقة البيانات الأصلية');
     }
+
     const csvText = await response.text();
     res.setHeader('Content-Type', 'text/csv; charset=utf-8');
     res.setHeader('Cache-Control', 's-maxage=60, stale-while-revalidate=300');
     return res.status(200).send(csvText);
   } catch (err) {
-    return res.status(500).send('Failed to fetch sheet');
+    return res.status(500).send('فشل في جلب الورقة');
   }
 }
