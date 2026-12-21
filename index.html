@@ -1149,7 +1149,7 @@
       },
       privacy: {
         title: 'الخصوصية وشروط الاستخدام',
-        body: '<p>نحترم خصوصيتك؛ بياناتك المدخلة عند الطلب (الاسم، رقم الجوال، والعنوان) تُستخدم فقط لتجهيز وتوصيل طلبك والتواصل معك، ولا تتم مشاركتها مع أي أطراف خارجية.</p>'
+        body: '<p>نحترم خصوصيتك؛ بياناتك المدخلة عند الطلب (الاسم، رقم الجوال، والعنوان) تُستخدم فقط لتجهيز وتوصيل طلبك والتواصل معك، ولا تتم مشاركتها مع أي أطراف خارجية.</p><p style="margin-top:8px;">عند اختيارك إرفاق الموقع الجغرافي (GPS)، يتم استخدام الإحداثيات لمرة واحدة فقط لإرفاق رابط الخريطة في رسالة طلبك لتسهيل التوصيل، ولا يتم تخزينها في أي قاعدة بيانات لدينا.</p>'
       }
     };
 
@@ -1168,12 +1168,22 @@
       { id: 'p3', name: 'باور بانك شحن سريع 20,000mAh', category: 'إلكترونيات', subCategory: 'شواحن وباور بانك', price: 18500, oldPrice: 0, status: 'متوفر', rating: '4.8', badge: 'عملي', emoji: '🔋', bg: GRADIENTS[3], description: 'شاحن متنقل بقدرة شحن سريع PD ومنفذين USB.', image: '', images: [], sampleUrl: '', usageGuide: '', safetyTip: '', afterPurchase: '' }
     ];
 
+    function isSafeHttpsUrl(url) {
+      if (!url) return false;
+      try {
+        const parsed = new URL(String(url).trim());
+        return parsed.protocol === 'https:';
+      } catch (e) {
+        return false;
+      }
+    }
+
     function parseImageList(raw) {
       if (!raw) return [];
       return String(raw)
         .split(/[\r\n,]+/)
         .map(u => u.trim())
-        .filter(u => u.startsWith('http'));
+        .filter(u => isSafeHttpsUrl(u));
     }
 
     const state = {
@@ -1527,7 +1537,7 @@
 
     function openSampleModal(id) {
       const p = state.products.find(x => x.id === id);
-      if (!p || !p.sampleUrl) return;
+      if (!p || !isSafeHttpsUrl(p.sampleUrl)) return;
       document.getElementById('sampleModalTitle').textContent = `عينة مجانية: ${p.name}`;
       document.getElementById('sampleIframe').src = toEmbedSampleUrl(p.sampleUrl);
       document.getElementById('sampleExternalBtn').href = p.sampleUrl;
@@ -1651,9 +1661,9 @@
         const pct = getDiscountPct(p);
         const savedAmt = p.oldPrice > p.price ? (p.oldPrice - p.price) : 0;
         const catLabel = p.subCategory ? `${p.category} • ${p.subCategory}` : p.category;
-        const hasImgs = (Array.isArray(p.images) && p.images.length > 0) || (p.image && p.image.startsWith('http'));
+        const hasImgs = (Array.isArray(p.images) && p.images.length > 0) || (p.image && isSafeHttpsUrl(p.image));
         const mediaBg = (isBook || hasImgs) ? '#0b1220' : p.bg;
-        const hasSample = p.sampleUrl && p.sampleUrl.startsWith('http');
+        const hasSample = p.sampleUrl && isSafeHttpsUrl(p.sampleUrl);
         const guideHtml = buildProductGuideHtml(p, `guide_card_${p.id}`);
         return `
           <article class="card">
@@ -1696,13 +1706,14 @@
         `;
       }).join('');
 
-      grid.querySelectorAll('.add-btn').forEach(b => b.addEventListener('click', () => addToCart(b.dataset.add)));
+      grid.querySelectorAll('.add-btn').forEach(b => b.addEventListener('click', (e) => { e.stopPropagation(); addToCart(b.dataset.add); }));
       grid.querySelectorAll('[data-share]').forEach(b => b.addEventListener('click', (e) => {
         e.stopPropagation();
         shareProduct(b.dataset.share);
       }));
-      grid.querySelectorAll('[data-sample]').forEach(b => b.addEventListener('click', () => openSampleModal(b.dataset.sample)));
-      grid.querySelectorAll('[data-guide-toggle]').forEach(b => b.addEventListener('click', () => {
+      grid.querySelectorAll('[data-sample]').forEach(b => b.addEventListener('click', (e) => { e.stopPropagation(); openSampleModal(b.dataset.sample); }));
+      grid.querySelectorAll('[data-guide-toggle]').forEach(b => b.addEventListener('click', (e) => {
+        e.stopPropagation();
         const target = document.getElementById(b.dataset.guideToggle);
         if (target) target.classList.toggle('is-open');
       }));
@@ -1763,7 +1774,7 @@
       const pct = getDiscountPct(p);
       const imgs = Array.isArray(p.images) && p.images.length ? p.images : parseImageList(p.image);
       const mediaBg = (isBook || imgs.length) ? '#0b1220' : p.bg;
-      const hasSample = p.sampleUrl && p.sampleUrl.startsWith('http');
+      const hasSample = p.sampleUrl && isSafeHttpsUrl(p.sampleUrl);
       const detailGuideHtml = buildProductGuideHtml(p, `guide_detail_${p.id}`);
       const modal = document.getElementById('detailModal');
       let currentIdx = 0;
@@ -2392,7 +2403,7 @@
         }
 
         const surfaceTargets = document.querySelectorAll(
-          'header, .topbar, .announcement-bar, .search-box, input[type="search"], .hero-trust, .hero-trust span, .identity-banner-text, .trust-item, .review-card'
+          '.topbar, .announcement-bar, .search-box, input[type="search"], .hero-trust, .hero-trust span, .identity-banner-text, .trust-item, .review-card'
         );
         surfaceTargets.forEach(function (el) {
           el.style.backgroundColor = theme.primary + '14';
@@ -2503,7 +2514,7 @@
         }
 
         const surfaceTargets = document.querySelectorAll(
-          'header, .topbar, .announcement-bar, .search-box, input[type="search"], .hero-trust, .hero-trust span, .identity-banner-text, .trust-item, .review-card'
+          '.topbar, .announcement-bar, .search-box, input[type="search"], .hero-trust, .hero-trust span, .identity-banner-text, .trust-item, .review-card'
         );
         surfaceTargets.forEach(function (el) {
           el.style.backgroundColor = '';
