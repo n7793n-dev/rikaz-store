@@ -9,14 +9,13 @@ export default async function handler(req, res) {
   }
 
   const allowedTypes = {
-    products: process.env.SHEET_PRODUCTS || 'المنتجات',
-    categories: process.env.SHEET_CATEGORIES || 'الطريق السريع',
-    reviews: process.env.SHEET_REVIEWS || 'آراء بوش',
+    products: process.env.SHEET_PRODUCTS || 'دليل الأقسام',
+    categories: process.env.SHEET_CATEGORIES || 'دليل الأقسام',
+    reviews: process.env.SHEET_REVIEWS || 'آراء العملاء',
   };
 
   const type = String(req.query?.type || 'products');
   const sheetName = allowedTypes[type];
-
   if (!sheetName) {
     return res.status(400).json({ error: 'Invalid type' });
   }
@@ -37,4 +36,3 @@ export default async function handler(req, res) {
     return res.status(500).send('فشل في جلب الورقة');
   }
 }
-// redeploy
