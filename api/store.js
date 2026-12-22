@@ -25,7 +25,13 @@ export default async function handler(req, res) {
   try {
     const response = await fetch(url);
     if (!response.ok) {
-      return res.status(response.status).send('خطأ في ورقة البيانات الأصلية');
+      return res.status(response.status).json({
+        error: 'خطأ في ورقة البيانات الأصلية',
+        status: response.status,
+        sheetId,
+        sheetName,
+        url,
+      });
     }
 
     const csvText = await response.text();
@@ -33,6 +39,12 @@ export default async function handler(req, res) {
     res.setHeader('Cache-Control', 's-maxage=60, stale-while-revalidate=300');
     return res.status(200).send(csvText);
   } catch (err) {
-    return res.status(500).send('فشل في جلب الورقة');
+    return res.status(500).json({
+      error: 'فشل في جلب الورقة',
+      message: err?.message || String(err),
+      sheetId,
+      sheetName,
+      url,
+    });
   }
 }
