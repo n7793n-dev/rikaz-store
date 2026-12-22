@@ -6,6 +6,24 @@ export default async function handler(req, res) {
     return res.status(405).json({ error: 'Method not allowed' });
   }
 
+  const type = String(req.query?.type || 'products');
+
+  if (type === 'categories') {
+    const categoriesCsv = [
+      'القسم',
+      'ملابس',
+      'إكسسوارات وساعات',
+      'المكتبة',
+    ].join('\n');
+    res.setHeader('Content-Type', 'text/csv; charset=utf-8');
+    return res.status(200).send(categoriesCsv);
+  }
+
+  if (type === 'reviews') {
+    res.setHeader('Content-Type', 'text/csv; charset=utf-8');
+    return res.status(200).send('');
+  }
+
   try {
     const response = await fetch(`${RIKAZ_CSV_URL}&t=${Date.now()}`, {
       cache: 'no-store',
