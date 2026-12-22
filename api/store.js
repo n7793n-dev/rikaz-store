@@ -20,31 +20,38 @@ export default async function handler(req, res) {
     return res.status(400).json({ error: 'Invalid type' });
   }
 
-  const url = `https://docs.google.com/spreadsheets/d/${encodeURIComponent(sheetId)}/gviz/tq?tqx=out:csv&sheet=${encodeURIComponent(sheetName)}`;
+  const encodedId = encodeURIComponent(sheetId);
+  const urls = [
+    `https://docs.google.com/spreadsheets/d/${encodedId}/export?format=csv&sheet=${encodeURIComponent(sheetName)}`,
+    `https://docs.google.com/spreadsheets/d/${encodedId}/gviz/tq?tqx=out:csv&sheet=${encodeURIComponent(sheetName)}`,
+  ];
 
-  try {
-    const response = await fetch(url);
-    if (!response.ok) {
-      return res.status(response.status).json({
-        error: 'خطأ في ورقة البيانات الأصلية',
-        status: response.status,
-        sheetId,
-        sheetName,
-        url,
-      });
-    }
+  const headers = {
+    'User-Agent': 'Mozilla/5.0',
+    'Accept': 'text/csv,*/*',
+  };
 
-    const csvText = await response.text();
-    res.setHeader('Content-Type', 'text/csv; charset=utf-8');
-    res.setHeader('Cache-Control', 's-maxage=60, stale-while-revalidate=300');
-    return res.status(200).send(csvText);
-  } catch (err) {
-    return res.status(500).json({
-      error: 'فشل في جلب الورقة',
-      message: err?.message || String(err),
-      sheetId,
-      sheetName,
-      url,
-    });
+  let lastStatus = 500;
+  let lastUrl = urls[0];
+
+  for (const url of urls) {
+    lastUrl = url;
+    try {
+      const response = await fetch(url, { headers, redirect: 'follow' });
+      lastStatus = response.status;
+      if (response.ok) {
+        const csvText = await response.text();
+        res.setHeader('Content-Type', 'text/csv; charset=utf-8');
+        res.setHeader('Cache-Control', 's-maxage=60, stale-while-revalidate=300');
+        return res.status(200).send(csvText);
+      }
+    } catch (_) {}
   }
+
+  return res.status(lastStatus).json({
+    error: 'تعذر جلب الورقة من Google Sheets',
+    status: lastStatus,
+    sheetName,
+    lastUrl,
+  });
 }
