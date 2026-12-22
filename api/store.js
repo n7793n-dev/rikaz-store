@@ -1,30 +1,35 @@
+const DEFAULT_SHEET_ID = '1uSICFb94eR7Zlu2ppJc6m2P1O_xJtN6ndNT9-yw2mig';
+
 export default async function handler(req, res) {
   if (req.method !== 'GET') {
     return res.status(405).json({ error: 'Method not allowed' });
   }
 
-  const sheetId = process.env.SHEET_ID;
-  if (!sheetId) {
-    return res.status(500).json({ error: 'SHEET_ID missing' });
-  }
-
+  const type = String(req.query?.type || 'products');
   const allowedTypes = {
     products: process.env.SHEET_PRODUCTS || 'دليل الأقسام',
     categories: process.env.SHEET_CATEGORIES || 'دليل الأقسام',
     reviews: process.env.SHEET_REVIEWS || 'آراء العملاء',
   };
-
-  const type = String(req.query?.type || 'products');
   const sheetName = allowedTypes[type];
   if (!sheetName) {
     return res.status(400).json({ error: 'Invalid type' });
   }
 
+  const sheetId = process.env.SHEET_ID || DEFAULT_SHEET_ID;
   const encodedId = encodeURIComponent(sheetId);
+  const directCsv =
+    type === 'products'
+      ? process.env.SHEET_CSV_PRODUCTS
+      : type === 'categories'
+        ? process.env.SHEET_CSV_CATEGORIES
+        : process.env.SHEET_CSV_REVIEWS;
+
   const urls = [
+    directCsv,
     `https://docs.google.com/spreadsheets/d/${encodedId}/export?format=csv&sheet=${encodeURIComponent(sheetName)}`,
     `https://docs.google.com/spreadsheets/d/${encodedId}/gviz/tq?tqx=out:csv&sheet=${encodeURIComponent(sheetName)}`,
-  ];
+  ].filter(Boolean);
 
   const headers = {
     'User-Agent': 'Mozilla/5.0',
@@ -32,7 +37,7 @@ export default async function handler(req, res) {
   };
 
   let lastStatus = 500;
-  let lastUrl = urls[0];
+  let lastUrl = urls[0] || '';
 
   for (const url of urls) {
     lastUrl = url;
