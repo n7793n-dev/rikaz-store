@@ -1961,14 +1961,14 @@
     function requestCurrentLocation(onSuccess, onError, statusEl) {
       if (!navigator.geolocation) {
         if (statusEl) {
-          statusEl.textContent = 'المتصفح لا يدعم تحديد الموقع';
+          statusEl.textContent = "افتح المتجر من متصفح جهازك واسمح بالوصول إلى الموقع ليظهر تلقائياً.";
           statusEl.style.color = 'var(--danger)';
         }
         if (onError) onError();
         return;
       }
       if (statusEl) {
-        statusEl.textContent = 'جاري تحديد الموقع...';
+        statusEl.textContent = "جاري تحديد موقعك... تأكد من فتح الموقع من متصفحك والموافقة على الإذن.";
         statusEl.style.color = '#f3d266';
       }
       navigator.geolocation.getCurrentPosition(
@@ -1977,14 +1977,14 @@
           const lng = pos.coords.longitude.toFixed(6);
           const url = `https://maps.google.com/?q=${lat},${lng}`;
           if (statusEl) {
-            statusEl.textContent = '✓ تم إرفاق الموقع بنجاح';
+            statusEl.textContent = "لإظهار موقعك في الطلب، افتح الرابط من متصفح جهازك واسمح بالوصول إلى الموقع، أو اكتب الحي والشارع يدوياً.";
             statusEl.style.color = 'var(--success)';
           }
           if (onSuccess) onSuccess(url);
         },
         () => {
           if (statusEl) {
-            statusEl.textContent = 'تعذر الوصول للموقع (يمكن الإرسال بالعنوان الكتابي)';
+            statusEl.textContent = "لم يظهر الموقع بعد؛ افتح المتجر من متصفح جهازك وتأكد من تشغيل GPS ثم أعد المحاولة.";
             statusEl.style.color = '#f59e0b';
           }
           if (onError) onError();
