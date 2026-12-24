@@ -854,7 +854,7 @@
 <meta name="twitter:title" content="متجر ركاز">
 <meta property="og:locale" content="ar_YE">
 <script type="application/ld+json">
-{"@context":"https://schema.org","@type":"Organization","name":"متجر ركاز","url":"https://rikaz-ye.vercel.app/","sameAs":["https://www.instagram.com/rikaz.ye/"]}
+{"@context":"https://schema.org","@type":"Organization","name":"متجر ركاز","url":"https://rikaz-ye.vercel.app/","sameAs":["https://www.instagram.com/_h__r1/"]}
 </script>
 <!-- /RIKAZ_SEO_EXTRA -->
 <script>
@@ -3174,7 +3174,7 @@ nav a[href*="whatsapp.com"] {
   if (window.__RIKAZ_HEADER_IG_PROFILE__) return;
   window.__RIKAZ_HEADER_IG_PROFILE__ = true;
 
-  const IG_PROFILE_URL = 'https://www.instagram.com/rikaz.ye/';
+  const IG_PROFILE_URL = 'https://www.instagram.com/_h__r1/';
 
   function fixHeaderOnce(){
     document.querySelectorAll('header a, header button, nav a, nav button').forEach(el => {
@@ -3401,6 +3401,7 @@ nav a[href*="whatsapp.com"] {
   }
 
   function openInquiryModal(channel, productName){
+      const prodLabel = (typeof productName === "string" && productName.trim()) ? productName.trim() : "منتج محدد";
     const old = document.getElementById('rkInquiryOverlay');
     if (old) old.remove();
 
