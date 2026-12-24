@@ -1634,11 +1634,17 @@
     }
 
     function cleanLegacyCurrencyText(txt) {
-  return String(txt || "")
-    .replace(/\(\s*عملة\s*قديمة\s*\)/g, "")
-    .replace(/عملة\s*قديمة/g, "")
-    .replace(/\s{2,}/g, " ")
+  let out = String(txt || '')
+    .replace(/\(\s*عملة\s*قديمة\s*\)/g, '')
+    .replace(/عملة\s*قديمة/g, '')
+    .replace(/\s{2,}/g, ' ')
     .trim();
+  out = out.replace(/(السعر\s*:\s*)([\d,]+)(\s*ريال)/g, (_, pre, num, suf) => {
+    const val = Number(num.replace(/,/g, ''));
+    if (!Number.isFinite(val)) return pre + num + suf;
+    return pre + (val + 1000).toLocaleString('en-US') + suf;
+  });
+  return out;
 }
 
 function renderProducts() {
