@@ -3320,29 +3320,89 @@ nav a[href*="whatsapp.com"] {
   const IG_USER = 'rikaz.ye';
   const clean = v => String(v || '').replace(/\s+/g, ' ').trim();
 
-  function getProductTitle(btn){
-    const attrTitle = clean(
-      btn.getAttribute('data-product') ||
-      btn.getAttribute('data-title') ||
-      btn.dataset?.productTitle ||
-      ''
-    );
-    if (attrTitle) return attrTitle;
+  function isBadLabel(t){
+    return !t || /^(استفسار|واتساب|انستقرام|إنستغرام|instagram|أضف|السلة|خصم|جديد|إغلاق|×|\+|-)$/i.test(t);
+  }
 
-    const box = btn.closest('article, [class*="product"], [class*="card"], [role="dialog"], [aria-modal="true"], .modal');
-    if (!box) return 'غير محدد';
-
-    const heading = box.querySelector('h1, h2, h3, h4, [class*="title"], [class*="product-name"], [class*="name"]');
-    const hText = clean(heading && heading.textContent);
-    if (hText && !/استفسار|واتساب|انستقرام|إنستغرام|أضف|السلة/i.test(hText)) return hText;
+  function pickFromContainer(box){
+    if (!box) return '';
+    const attrs = ['data-product-name','data-product','data-title','data-name','aria-label'];
+    for (const a of attrs) {
+      const val = clean(box.getAttribute && box.getAttribute(a));
+      if (val && !isBadLabel(val) && !/ر\.ي/.test(val)) return val;
+    }
+    const selectors = [
+      'h1','h2','h3','h4',
+      '[class*="product-title"]','[class*="productName"]','[class*="product-name"]',
+      '[class*="title"]','[class*="name"]','strong'
+    ];
+    for (const sel of selectors) {
+      for (const el of box.querySelectorAll(sel)) {
+        if (el.closest('button, a')) continue;
+        const txt = clean(el.textContent);
+        if (txt && txt.length >= 2 && txt.length <= 120 && !isBadLabel(txt) && !/ر\.ي|استفسار|واتساب|انستقرام|إنستغرام/i.test(txt)) {
+          return txt;
+        }
+      }
+    }
+    const img = box.querySelector('img[alt]');
+    const alt = clean(img && img.alt);
+    if (alt && !isBadLabel(alt)) return alt;
 
     const lines = (box.innerText || '')
       .split('\n')
       .map(clean)
-      .filter(l => l && !/ر\.ي|استفسار|واتساب|انستقرام|إنستغرام|أضف|السلة|خصم|جديد|×/i.test(l));
-
-    return lines[0] || 'غير محدد';
+      .filter(l => l && l.length >= 2 && l.length <= 120 && !/ر\.ي|استفسار|واتساب|انستقرام|إنستغرام|أضف|السلة|خصم|جديد|•/i.test(l));
+    return lines[0] || '';
   }
+
+  function getProductTitle(btn){
+    const attr = clean(
+      btn.getAttribute('data-product-name') ||
+      btn.getAttribute('data-product') ||
+      btn.getAttribute('data-title') ||
+      btn.getAttribute('data-name') ||
+      ''
+    );
+    if (attr && !isBadLabel(attr)) return attr;
+
+    const containers = [
+      btn.closest('[role="dialog"], [aria-modal="true"], .modal, [class*="modal"]'),
+      btn.closest('article, [class*="product"], [class*="card"], [class*="item"], li'),
+      btn.parentElement && btn.parentElement.parentElement
+    ].filter(Boolean);
+
+    for (const c of containers) {
+      const found = pickFromContainer(c);
+      if (found) return found;
+    }
+
+    if (window.__RIKAZ_LAST_PRODUCT__) return clean(window.__RIKAZ_LAST_PRODUCT__);
+    return 'المنتج';
+  }
+
+  document.addEventListener('click', function(e){
+    const btn = e.target && e.target.closest ? e.target.closest('button, a, [role="button"]') : null;
+    if (!btn || btn.closest('#rkInquiryOverlay')) return;
+    const t = clean(btn.textContent);
+
+    if (!/استفسار/i.test(t)) {
+      const box = btn.closest('article, [class*="product"], [class*="card"], [role="dialog"], [aria-modal="true"], .modal');
+      const guess = pickFromContainer(box);
+      if (guess) window.__RIKAZ_LAST_PRODUCT__ = guess;
+      return;
+    }
+
+    const isIg = /انستقرام|إنستغرام|instagram/i.test(t) || /instagram/i.test(btn.href || '');
+    const channel = isIg ? 'ig' : 'wa';
+    const productTitle = getProductTitle(btn);
+
+    e.preventDefault();
+    e.stopPropagation();
+    if (e.stopImmediatePropagation) e.stopImmediatePropagation();
+
+    openInquiryModal(channel, productTitle);
+  }, true);
 
   function openInquiryModal(channel, productTitle){
     const old = document.getElementById('rkInquiryOverlay');
@@ -3360,14 +3420,14 @@ nav a[href*="whatsapp.com"] {
         '<strong style="color:#d4af37;font-size:15px">استفسار عن المنتج</strong>' +
         '<button type="button" id="rkInqClose" style="background:none;border:none;color:#cbd5e1;font-size:20px;cursor:pointer">×</button>' +
       '</div>' +
-      '<div style="font-size:13px;color:#cbd5e1;margin-bottom:10px">المنتج: <span style="color:#fff;font-weight:700"></span></div>' +
+      '<div style="font-size:13px;color:#cbd5e1;margin-bottom:10px">المنتج: <span id="rkInqProd" style="color:#fff;font-weight:700"></span></div>' +
       '<textarea id="rkInqText" rows="4" placeholder="اكتب استفسارك هنا..." style="width:100%;box-sizing:border-box;border-radius:10px;border:1px solid rgba(255,255,255,.18);background:#111c36;color:#fff;padding:10px;font-size:14px;resize:vertical"></textarea>' +
       '<div style="display:flex;gap:8px;margin-top:12px">' +
         '<button type="button" id="rkInqSend" style="flex:1;padding:10px 12px;border:none;border-radius:10px;background:#16a34a;color:#fff;font-weight:700;cursor:pointer">إرسال الاستفسار</button>' +
         '<button type="button" id="rkInqCancel" style="padding:10px 12px;border:1px solid rgba(255,255,255,.2);border-radius:10px;background:transparent;color:#e2e8f0;cursor:pointer">إلغاء</button>' +
       '</div>';
 
-    card.querySelector('span').textContent = productTitle;
+    card.querySelector('#rkInqProd').textContent = productTitle;
     overlay.appendChild(card);
     document.body.appendChild(overlay);
 
@@ -3396,22 +3456,6 @@ nav a[href*="whatsapp.com"] {
 
     setTimeout(() => textarea.focus(), 50);
   }
-
-  document.addEventListener('click', function(e){
-    const btn = e.target && e.target.closest ? e.target.closest('button, a') : null;
-    if (!btn || btn.closest('#rkInquiryOverlay')) return;
-    const t = clean(btn.textContent);
-    if (!/استفسار/i.test(t)) return;
-
-    const isIg = /انستقرام|إنستغرام|instagram/i.test(t) || /instagram/i.test(btn.href || '');
-    const channel = isIg ? 'ig' : 'wa';
-
-    e.preventDefault();
-    e.stopPropagation();
-    if (e.stopImmediatePropagation) e.stopImmediatePropagation();
-
-    openInquiryModal(channel, getProductTitle(btn));
-  }, true);
 })();
 </script>
 <!-- /RIKAZ_INQUIRY_BOX -->
