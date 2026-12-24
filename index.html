@@ -3319,63 +3319,86 @@ nav a[href*="whatsapp.com"] {
   const WA_NUM = '967785084454';
   const IG_USER = 'rikaz.ye';
   const clean = v => String(v || '').replace(/\s+/g, ' ').trim();
+  const isPriceOnly = v => /^[(\s]*[0-9,.\s]+(?:\s*(?:ر\.ي|ريال|YER))?[)\s]*$/i.test(clean(v));
 
-  function hashCode(str){
-    let h = 0;
-    for (let i = 0; i < str.length; i++) {
-      h = ((h << 5) - h + str.charCodeAt(i)) | 0;
-    }
-    return String((Math.abs(h) % 899) + 100);
-  }
-
-  function getCardList(){
+  function getCards(){
     return Array.from(document.querySelectorAll('article, [class*="product-card"], [class*="product"], [class*="card"]'))
-      .filter(el => !el.closest('#cartModal, #rkInquiryOverlay, [role="dialog"], [aria-modal="true"]'));
+      .filter(el => !el.closest('#cartModal, #rkInquiryOverlay, [role="dialog"], [aria-modal="true"]') && el.querySelector('img, button, a'));
   }
 
-  function getProductCode(box, title, price){
-    const explicit = clean(box && (box.getAttribute('data-code') || box.getAttribute('data-sku') || box.getAttribute('data-id')));
-    if (explicit) return explicit;
-    const cards = getCardList();
-    const idx = box ? cards.indexOf(box) : -1;
-    if (idx >= 0) return 'RK-' + String(idx + 1).padStart(3, '0');
-    return 'RK-' + hashCode((title || '') + '|' + (price || ''));
+  function tagCardsWithCodes(){
+    const cards = getCards();
+    cards.forEach((card, i) => {
+      const code = 'RK-' + String(i + 1).padStart(3, '0');
+      card.setAttribute('data-rk-code', code);
+      if (!card.querySelector('.rk-code-tag')) {
+        const tag = document.createElement('span');
+        tag.className = 'rk-code-tag';
+        tag.textContent = code;
+        tag.style.cssText = 'position:absolute;opacity:0;pointer-events:none;font-size:1px;';
+        card.appendChild(tag);
+      }
+    });
   }
 
-  function extractInfo(btn){
+  function extractTitleAndCode(btn){
+    tagCardsWithCodes();
     const box = btn.closest('[role="dialog"], [aria-modal="true"], .modal, [class*="modal"]')
       || btn.closest('article, [class*="product-card"], [class*="product"], [class*="card"], li');
 
+    let code = clean(box && box.getAttribute('data-rk-code')) || '';
     let title = '';
-    let price = '';
 
     if (box) {
       const els = box.querySelectorAll('h1,h2,h3,h4,h5,[class*="title"],[class*="name"],strong,b');
       for (const el of els) {
-        if (el.closest('button,a')) continue;
+        if (el.closest('button,a') || el.classList.contains('rk-code-tag')) continue;
         const t = clean(el.textContent);
-        if (t && t.length >= 2 && t.length <= 120 && !/ر\.ي|استفسار|مشاركة|واتساب|انستقرام|إنستغرام|أضف|السلة/i.test(t)) {
+        if (t && t.length >= 2 && t.length <= 120 && !isPriceOnly(t) &&
+            !/ر\.ي|استفسار|مشاركة|واتساب|انستقرام|إنستغرام|أضف|السلة|^RK-\d+$/i.test(t)) {
           title = t;
           break;
         }
       }
-      const pm = (box.innerText || '').match(/([0-9,]+\s*ر\.ي)/);
-      if (pm) price = clean(pm[1]);
+      if (!title) {
+        const img = box.querySelector('img[alt]');
+        const alt = clean(img && img.alt);
+        if (alt && !isPriceOnly(alt) && !/مشاركة|استفسار/i.test(alt)) title = alt;
+      }
     }
 
-    if (!title) {
-      const href = btn.getAttribute('href') || btn.href || '';
-      try {
-        const u = new URL(href, location.origin);
-        const txt = u.searchParams.get('text') || '';
-        const m = txt.match(/المنتج[:：]\s*([^\n]+)/i);
-        if (m) title = clean(m[1]);
-      } catch(_){}
+    if (!title && window.__RIKAZ_LAST_TITLE__ && !isPriceOnly(window.__RIKAZ_LAST_TITLE__)) {
+      title = clean(window.__RIKAZ_LAST_TITLE__);
+    }
+    if (!code && window.__RIKAZ_LAST_CODE__) {
+      code = clean(window.__RIKAZ_LAST_CODE__);
     }
 
-    title = clean(title.replace(/^(🔗|مشاركة|استفسار|منتج\s*من\s*متجر\s*ركاز)[:：\s-]*/i, '')) || 'منتج غير مسمى';
-    const code = getProductCode(box, title, price);
-    return { code, title, price };
+    title = clean(title.replace(/^(🔗|مشاركة|استفسار|الرمز|المنتج|منتج\s*من\s*متجر\s*ركاز)[:：\s-]*/i, ''));
+    if (!title || isPriceOnly(title)) title = 'غير محدد';
+    if (!code) code = 'RK-000';
+    return { code, title };
+  }
+
+  function applyCodeSearch(){
+    const inputs = Array.from(document.querySelectorAll('input[type="search"], input[placeholder*="بحث"], input[aria-label*="بحث"]'));
+    inputs.forEach(inp => {
+      if (inp.dataset.rkSearchBound) return;
+      inp.dataset.rkSearchBound = '1';
+      inp.addEventListener('input', () => {
+        tagCardsWithCodes();
+        const q = clean(inp.value).toUpperCase();
+        const cards = getCards();
+        if (!/^RK-\d*$/i.test(q)) {
+          cards.forEach(c => { c.style.removeProperty('display'); });
+          return;
+        }
+        cards.forEach(c => {
+          const code = (c.getAttribute('data-rk-code') || '').toUpperCase();
+          c.style.display = code.includes(q) ? '' : 'none';
+        });
+      });
+    });
   }
 
   function openInquiryModal(channel, info){
@@ -3389,21 +3412,20 @@ nav a[href*="whatsapp.com"] {
     const card = document.createElement('div');
     card.style.cssText = 'width:100%;max-width:420px;background:#0b1326;color:#f8fafc;border:1px solid rgba(212,175,55,.45);border-radius:16px;padding:18px;box-sizing:border-box;font-family:inherit;';
 
-    const label = `[${info.code}] ${info.title}` + (info.price ? ` (${info.price})` : '');
-
     card.innerHTML =
       '<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px">' +
         '<strong style="color:#d4af37;font-size:15px">استفسار عن المنتج</strong>' +
         '<button type="button" id="rkInqClose" style="background:none;border:none;color:#cbd5e1;font-size:20px;cursor:pointer">×</button>' +
       '</div>' +
-      '<div style="font-size:13px;color:#cbd5e1;margin-bottom:10px">الرمز والمنتج: <span id="rkInqProd" style="color:#fff;font-weight:700"></span></div>' +
+      '<div style="font-size:13px;color:#cbd5e1;margin-bottom:10px">الرمز: <b style="color:#d4af37"></b> • المنتج: <span style="color:#fff;font-weight:700"></span></div>' +
       '<textarea id="rkInqText" rows="4" placeholder="اكتب استفسارك هنا..." style="width:100%;box-sizing:border-box;border-radius:10px;border:1px solid rgba(255,255,255,.18);background:#111c36;color:#fff;padding:10px;font-size:14px;resize:vertical"></textarea>' +
       '<div style="display:flex;gap:8px;margin-top:12px">' +
         '<button type="button" id="rkInqSend" style="flex:1;padding:10px 12px;border:none;border-radius:10px;background:#16a34a;color:#fff;font-weight:700;cursor:pointer">إرسال الاستفسار</button>' +
         '<button type="button" id="rkInqCancel" style="padding:10px 12px;border:1px solid rgba(255,255,255,.2);border-radius:10px;background:transparent;color:#e2e8f0;cursor:pointer">إلغاء</button>' +
       '</div>';
 
-    card.querySelector('#rkInqProd').textContent = label;
+    card.querySelector('b').textContent = info.code;
+    card.querySelector('span').textContent = info.title;
     overlay.appendChild(card);
     document.body.appendChild(overlay);
 
@@ -3420,7 +3442,7 @@ nav a[href*="whatsapp.com"] {
       const msg =
         `مرحباً متجر ركاز، لدي استفسار عن المنتج:\n` +
         `• الرمز: ${info.code}\n` +
-        `• المنتج: ${info.title}` + (info.price ? `\n• السعر: ${info.price}` : '') + `\n` +
+        `• المنتج: ${info.title}\n` +
         `الاستفسار: ${q}`;
 
       if (channel === 'ig') {
@@ -3440,18 +3462,25 @@ nav a[href*="whatsapp.com"] {
     const txt = clean(btn.textContent);
     const href = btn.getAttribute('href') || btn.href || '';
     const isInquiry = /استفسار/i.test(txt) || (/wa\.me|ig\.me|instagram/i.test(href) && /استفسار|مشاركة/i.test(txt + ' ' + href));
-    if (!isInquiry) return;
+
+    if (!isInquiry) {
+      const info = extractTitleAndCode(btn);
+      if (info.title !== 'غير محدد') window.__RIKAZ_LAST_TITLE__ = info.title;
+      if (info.code !== 'RK-000') window.__RIKAZ_LAST_CODE__ = info.code;
+      return;
+    }
 
     const isIg = /انستقرام|إنستغرام|instagram|ig\.me/i.test(txt + ' ' + href);
-    const channel = isIg ? 'ig' : 'wa';
-    const info = extractInfo(btn);
+    const info = extractTitleAndCode(btn);
 
     e.preventDefault();
     e.stopPropagation();
     if (e.stopImmediatePropagation) e.stopImmediatePropagation();
 
-    openInquiryModal(channel, info);
+    openInquiryModal(isIg ? 'ig' : 'wa', info);
   }, true);
+
+  setTimeout(() => { tagCardsWithCodes(); applyCodeSearch(); }, 800);
 })();
 </script>
 <!-- /RIKAZ_INQUIRY_BOX -->
