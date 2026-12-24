@@ -2235,10 +2235,10 @@ function renderProducts() {
           }
           toast('تم تجهيز الرسالة ونسخها — الصقها وأرسلها في إنستغرام');
           const igUrl = getDirectIgUrl(msg);
-          window.open(igUrl, '_blank', 'noopener');
+          try { const w = window.open(igUrl, '_blank', 'noopener'); if (!w) window.location.href = igUrl; } catch (_) { window.location.href = igUrl; }
         } else {
           const url = `https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent(msg)}`;
-          window.open(url, '_blank', 'noopener');
+          try { const w = window.open(url, '_blank', 'noopener'); if (!w) window.location.href = url; } catch (_) { window.location.href = url; }
         }
       });
 
@@ -2574,53 +2574,6 @@ function renderProducts() {
 
 
 
-<!-- RIKAZ_DIRECT_ORDER_HOOK -->
-<script>
-(function(){
-  const WA_NUM = '967785084454';
-  const origOpen = window.openQuickDirectOrder;
-  let lastProd = null;
-  let submittingQuick = false;
 
-  window.openQuickDirectOrder = function(product, channel = 'whatsapp') {
-    lastProd = product || lastProd;
-    if (typeof origOpen === 'function') {
-      try { origOpen(product, channel); } catch (_) {}
-    }
-    const qm = document.getElementById('quickWaModal');
-    if (qm) { qm.classList.remove('hidden'); qm.style.display = 'flex'; }
-    if (!product) return;
-    const base = Number(String(product.price ?? product.amount ?? 0).replace(/[^\d.]/g, '')) || 0;
-    const finalPrice = base ? base + 1000 : 0;
-    const box = document.getElementById('quickWaProductBox');
-    if (box && finalPrice && !box.dataset.rikazPriced) {
-      const div = document.createElement('div');
-      div.style.cssText = 'margin-top:6px;font-weight:700;color:#f3d266;';
-      div.textContent = 'السعر شامل التعديل (+1,000): ' + finalPrice.toLocaleString() + ' ر.ي';
-      box.appendChild(div);
-      box.dataset.rikazPriced = '1';
-    }
-  };
-
-  // اعتراض روابط واتساب الثابتة فقط خارج المودالات وبشرط ألا يكون إرسال نموذج نشطاً
-  document.addEventListener('click', function(e) {
-    if (submittingQuick) return;
-    const a = e.target.closest('a[data-direct-wa="1"]');
-    if (!a || a.closest('#checkoutModal') || a.closest('#quickWaModal') || a.dataset.allowWa === '1') return;
-    e.preventDefault();
-    const qm = document.getElementById('quickWaModal');
-    if (qm) { qm.classList.remove('hidden'); qm.style.display = 'flex'; }
-  }, true);
-
-  document.addEventListener('submit', function(e) {
-    const form = e.target;
-    if (!form || form.id !== 'quickWaForm') return;
-    submittingQuick = true;
-    const btn = document.getElementById('qwaSubmitBtn');
-    if (btn) btn.dataset.allowWa = '1';
-    setTimeout(function() { submittingQuick = false; }, 1500);
-  }, true);
-})();
-</script>
 </body>
 </html>
