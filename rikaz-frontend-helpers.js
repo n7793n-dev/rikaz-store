@@ -38,6 +38,7 @@ function normalizeRikazPrice(rawPrice) {
   const baseAmount = parseFloat(numericMatch[0]);
   if (!Number.isFinite(baseAmount)) return text;
 
+  if (baseAmount < 0 || baseAmount > 100000000) return text;
   const updatedAmount = baseAmount + 1000;
   return `${updatedAmount.toLocaleString('en-US')} ريال`;
 }
