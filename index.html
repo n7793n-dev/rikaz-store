@@ -3002,65 +3002,6 @@ function renderProducts() {
 })();
 </script>
 <!-- /RIKAZ_CART_DIRECT_PARITY -->
-<!-- RIKAZ_HEADER_IG_PROFILE -->
-<style>
-header a[href*="wa.me"],
-header a[href*="whatsapp.com"],
-nav a[href*="wa.me"],
-nav a[href*="whatsapp.com"] {
-  display: none !important;
-}
-</style>
-<script>
-(function(){
-  if (window.__RIKAZ_HEADER_IG_PROFILE__) return;
-  window.__RIKAZ_HEADER_IG_PROFILE__ = true;
-
-  const IG_DIRECT_URL = 'https://ig.me/m/rikaz.ye';
-  let doneOnce = false;
-
-  function patchHeader(){
-    const els = document.querySelectorAll('header a, header button, nav a, nav button');
-    els.forEach(el => {
-      if (el.closest('article, [class*="product-card"], [class*="card"], section, .rk-prod-inq-row')) return;
-      const t = (el.textContent || '').replace(/\s+/g, ' ').trim();
-      const h = (el.getAttribute('href') || '').toLowerCase();
-
-      if (t === 'واتساب' || h.includes('wa.me') || h.includes('whatsapp.com')) {
-        el.style.setProperty('display', 'none', 'important');
-        return;
-      }
-
-      if (t === 'إنستغرام' || t === 'صفحتنا على إنستغرام' || t === 'صفحتنا على إنستغرام' || h.includes('instagram.com/rikaz.ye')) {
-        el.textContent = 'صفحتنا على إنستغرام';
-        if (el.tagName === 'A') {
-          el.setAttribute('href', IG_DIRECT_URL);
-          el.setAttribute('target', '_blank');
-          el.setAttribute('rel', 'noopener noreferrer');
-        }
-        if (!el.dataset.rkIgDirect) {
-          el.dataset.rkIgDirect = '1';
-          el.addEventListener('click', function(e){
-            e.preventDefault();
-            e.stopPropagation();
-            window.open(IG_DIRECT_URL, '_blank', 'noopener,noreferrer');
-          }, true);
-        }
-        doneOnce = true;
-      }
-    });
-  }
-
-  if (document.readyState === 'loading') {
-    document.addEventListener('DOMContentLoaded', patchHeader, { once: true });
-  } else {
-    patchHeader();
-  }
-  if (!doneOnce) setTimeout(patchHeader, 500);
-})();
-</script>
-<!-- /RIKAZ_HEADER_IG_PROFILE -->
-
 <!-- RIKAZ_PRODUCT_INQUIRY_BTNS -->
 <style>
 .rk-prod-inq-row {
@@ -3215,5 +3156,62 @@ nav a[href*="whatsapp.com"] {
 })();
 </script>
 <!-- /RIKAZ_CART_MSG_SYNC -->
+<!-- RIKAZ_HEADER_IG_PROFILE -->
+<style>
+header a[href*="wa.me"],
+header a[href*="whatsapp.com"],
+nav a[href*="wa.me"],
+nav a[href*="whatsapp.com"] {
+  display: none !important;
+}
+</style>
+<script>
+(function(){
+  if (window.__RIKAZ_HEADER_IG_PROFILE__) return;
+  window.__RIKAZ_HEADER_IG_PROFILE__ = true;
+
+  const IG_URL = 'https://ig.me/m/rikaz.ye';
+
+  function fixHeaderOnce(){
+    document.querySelectorAll('header a, header button, nav a, nav button').forEach(el => {
+      if (el.closest('article, [class*="product-card"], [class*="card"], section, .rk-prod-inq-row')) return;
+      const t = (el.textContent || '').replace(/\s+/g, ' ').trim();
+      const h = (el.getAttribute('href') || '').toLowerCase();
+
+      if (t === 'واتساب' || h.includes('wa.me') || h.includes('whatsapp.com')) {
+        el.style.setProperty('display', 'none', 'important');
+        return;
+      }
+
+      if (
+        t.includes('إنستغرام') || t.includes('انستغرام') || t.includes('انستقرام') ||
+        h.includes('instagram.com') || h.includes('ig.me')
+      ) {
+        el.textContent = 'صفحتنا على إنستغرام';
+        if (el.tagName === 'A') {
+          el.setAttribute('href', IG_URL);
+          el.setAttribute('target', '_blank');
+          el.setAttribute('rel', 'noopener noreferrer');
+        }
+        if (!el.dataset.rkCleanIg) {
+          el.dataset.rkCleanIg = '1';
+          el.addEventListener('click', function(){
+            if (el.tagName !== 'A') {
+              window.open(IG_URL, '_blank', 'noopener,noreferrer');
+            }
+          });
+        }
+      }
+    });
+  }
+
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', () => setTimeout(fixHeaderOnce, 250), { once: true });
+  } else {
+    setTimeout(fixHeaderOnce, 250);
+  }
+})();
+</script>
+<!-- /RIKAZ_HEADER_IG_PROFILE -->
 </body>
 </html>
