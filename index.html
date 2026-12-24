@@ -3002,6 +3002,73 @@ function renderProducts() {
 })();
 </script>
 <!-- /RIKAZ_CART_DIRECT_PARITY -->
+<!-- RIKAZ_HEADER_IG_PROFILE -->
+<style>
+header a[href*="wa.me"],
+header a[href*="whatsapp.com"],
+nav a[href*="wa.me"],
+nav a[href*="whatsapp.com"] {
+  display: none !important;
+}
+</style>
+<script>
+(function(){
+  if (window.__RIKAZ_HEADER_IG_PROFILE__) return;
+  window.__RIKAZ_HEADER_IG_PROFILE__ = true;
+
+  const IG_PROFILE_URL = 'https://www.instagram.com/rikaz.ye/';
+  let scheduled = false;
+
+  function patchHeader(){
+    scheduled = false;
+    document.querySelectorAll('header a, header button, nav a, nav button').forEach(el => {
+      if (el.closest('article, [class*="product-card"], [class*="card"], section, .rk-prod-inq-row')) return;
+      const txt = (el.textContent || '').replace(/\s+/g, ' ').trim();
+      const href = (el.getAttribute('href') || '').toLowerCase();
+
+      if (txt === 'واتساب' || href.includes('wa.me') || href.includes('whatsapp.com')) {
+        el.style.setProperty('display', 'none', 'important');
+        return;
+      }
+
+      if (txt === 'إنستغرام' || txt === 'حسابنا على إنستغرام' || href.includes('ig.me/m/rikaz.ye')) {
+        el.textContent = 'حسابنا على إنستغرام';
+        if (el.tagName === 'A') {
+          el.setAttribute('href', IG_PROFILE_URL);
+          el.setAttribute('target', '_blank');
+          el.setAttribute('rel', 'noopener noreferrer');
+        }
+        if (!el.dataset.rkProfileBound) {
+          el.dataset.rkProfileBound = '1';
+          el.addEventListener('click', function(e){
+            e.preventDefault();
+            e.stopPropagation();
+            window.open(IG_PROFILE_URL, '_blank', 'noopener,noreferrer');
+          }, true);
+        }
+      }
+    });
+  }
+
+  function schedulePatch(){
+    if (scheduled) return;
+    scheduled = true;
+    requestAnimationFrame(patchHeader);
+  }
+
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', patchHeader, { once: true });
+  } else {
+    patchHeader();
+  }
+
+  const obs = new MutationObserver(schedulePatch);
+  obs.observe(document.body || document.documentElement, { childList: true, subtree: true });
+  setTimeout(() => obs.disconnect(), 15000);
+})();
+</script>
+<!-- /RIKAZ_HEADER_IG_PROFILE -->
+
 <!-- RIKAZ_PRODUCT_INQUIRY_BTNS -->
 <style>
 .rk-prod-inq-row {
@@ -3037,6 +3104,7 @@ function renderProducts() {
 
   const WA_NUM = '967785084454';
   const IG_URL = 'https://ig.me/m/rikaz.ye';
+  let timer = null;
 
   function getTitle(card){
     const h = card.querySelector('h1, h2, h3, h4, [class*="title"], [class*="name"]');
@@ -3070,8 +3138,6 @@ function renderProducts() {
   }
 
   function inject(){
-    document.querySelectorAll('.rk-prod-inq-row').forEach(r => r.remove());
-
     const cards = Array.from(document.querySelectorAll('article, [class*="product-card"], [class*="card"]'))
       .filter(el => {
         const text = el.innerText || '';
@@ -3079,6 +3145,8 @@ function renderProducts() {
         return !Array.from(el.querySelectorAll('article, [class*="product-card"], [class*="card"]'))
           .some(child => child !== el && /ر\.ي/.test(child.innerText || '') && /للسلة|واتساب|إنستغرام/.test(child.innerText || ''));
       });
+
+    document.querySelectorAll('.rk-prod-inq-row').forEach(r => r.remove());
 
     cards.forEach(card => {
       const title = getTitle(card);
@@ -3105,79 +3173,22 @@ function renderProducts() {
     });
   }
 
-  inject();
-  let timer = null;
-  const obs = new MutationObserver(() => {
+  function scheduleInject(){
     clearTimeout(timer);
-    timer = setTimeout(inject, 150);
-  });
+    timer = setTimeout(inject, 250);
+  }
+
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', inject, { once: true });
+  } else {
+    inject();
+  }
+
+  const obs = new MutationObserver(scheduleInject);
   obs.observe(document.body || document.documentElement, { childList: true, subtree: true });
+  setTimeout(() => obs.disconnect(), 15000);
 })();
 </script>
 <!-- /RIKAZ_PRODUCT_INQUIRY_BTNS -->
-<!-- RIKAZ_HEADER_IG_PROFILE -->
-<style>
-header a[href*="wa.me"],
-header a[href*="whatsapp.com"],
-nav a[href*="wa.me"],
-nav a[href*="whatsapp.com"] {
-  display: none !important;
-}
-</style>
-<script>
-(function(){
-  if (window.__RIKAZ_HEADER_IG_PROFILE__) return;
-  window.__RIKAZ_HEADER_IG_PROFILE__ = true;
-
-  const IG_PROFILE_URL = 'https://www.instagram.com/rikaz.ye/';
-
-  function syncHeaderProfileLink(){
-    const nodes = Array.from(document.querySelectorAll('header a, header button, nav a, nav button, a, button'));
-    nodes.forEach(el => {
-      if (el.closest('article, [class*="product-card"], [class*="card"], section, .rk-prod-inq-row')) return;
-      const rect = el.getBoundingClientRect();
-      if (rect.top > 320 && !el.closest('header, nav')) return;
-
-      const txt = (el.textContent || '').replace(/\s+/g, ' ').trim();
-      const href = (el.getAttribute('href') || '').toLowerCase();
-
-      if (txt === 'واتساب' || href.includes('wa.me') || href.includes('whatsapp.com')) {
-        el.style.setProperty('display', 'none', 'important');
-        return;
-      }
-
-      const isHeaderIg =
-        txt === 'إنستغرام' ||
-        txt === 'حسابنا على إنستغرام' ||
-        href.includes('ig.me/m/rikaz.ye') ||
-        (href.includes('instagram.com') && !el.closest('[class*="hero"]'));
-
-      if (isHeaderIg) {
-        el.textContent = 'حسابنا على إنستغرام';
-        if (el.tagName === 'A') {
-          el.setAttribute('href', IG_PROFILE_URL);
-          el.setAttribute('target', '_blank');
-          el.setAttribute('rel', 'noopener noreferrer');
-        }
-        if (!el.dataset.rkProfileHardBound) {
-          el.dataset.rkProfileHardBound = '1';
-          el.addEventListener('click', function(e){
-            e.preventDefault();
-            e.stopPropagation();
-            if (typeof e.stopImmediatePropagation === 'function') e.stopImmediatePropagation();
-            window.location.assign(IG_PROFILE_URL);
-          }, true);
-        }
-      }
-    });
-  }
-
-  syncHeaderProfileLink();
-  setInterval(syncHeaderProfileLink, 600);
-  const obs = new MutationObserver(syncHeaderProfileLink);
-  obs.observe(document.body || document.documentElement, { childList: true, subtree: true });
-})();
-</script>
-<!-- /RIKAZ_HEADER_IG_PROFILE -->
 </body>
 </html>
