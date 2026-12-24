@@ -2936,5 +2936,86 @@ function renderProducts() {
 })();
 </script>
 <!-- /RIKAZ_UI_CONTROLLER -->
+<!-- RIKAZ_ORDER_PATCH -->
+<script>
+(function(){
+  const WA_NUM = '967785084454';
+  const IG_URL = 'https://ig.me/m/rikaz.ye';
+
+  function fixHeaderLinks(){
+    const header = document.querySelector('header');
+    if (!header) return;
+    header.querySelectorAll('a, button').forEach(function(el){
+      const t = (el.textContent || '').trim();
+      const href = (el.getAttribute('href') || '').toLowerCase();
+      const waUrl = 'https://wa.me/' + WA_NUM + '?text=' + encodeURIComponent('مرحباً متجر ركاز، أود الاستفسار.');
+      if (t === 'واتساب' || href.includes('wa.me') || href.includes('whatsapp')) {
+        if (el.tagName === 'A') {
+          el.setAttribute('href', waUrl);
+          el.setAttribute('target', '_blank');
+          el.setAttribute('rel', 'noopener noreferrer');
+        }
+      } else if (t === 'إنستغرام' || href.includes('instagram.com') || href.includes('ig.me')) {
+        if (el.tagName === 'A') {
+          el.setAttribute('href', IG_URL);
+          el.setAttribute('target', '_blank');
+          el.setAttribute('rel', 'noopener noreferrer');
+        }
+      }
+    });
+  }
+
+  function dedupeModalWaButtons(){
+    const modals = document.querySelectorAll('#checkoutModal, #quickWaModal, [class*="modal"], [role="dialog"]');
+    modals.forEach(function(m){
+      const btns = Array.from(m.querySelectorAll('button, a')).filter(function(b){
+        return /اطلب عبر واتساب|إرسال الطلب عبر واتساب/.test((b.textContent || '').trim());
+      });
+      if (btns.length > 1) {
+        btns.slice(1).forEach(function(extra){ extra.remove(); });
+      }
+    });
+  }
+
+  function enrichOrderText(){
+    const modals = document.querySelectorAll('#checkoutModal, #quickWaModal, [class*="modal"], [role="dialog"]');
+    modals.forEach(function(m){
+      const box = m.querySelector('pre, textarea, .order-summary, [class*="summary"], [class*="preview"]');
+      if (!box) return;
+      const txt = (box.textContent || '').trim();
+      if (txt && !/رقم الطلب|المنتجات:|التوصيل:|الإجمالي:/.test(txt) && /طلب سلة|الإجمالي/.test(txt)) {
+        const name = (m.querySelector('input[name*="name"], input[placeholder*="الاسم"]')?.value || '').trim();
+        const phone = (m.querySelector('input[type="tel"], input[name*="phone"], input[placeholder*="الجوال"]')?.value || '').trim();
+        const addr = (m.querySelector('input[name*="address"], textarea[name*="address"], input[placeholder*="العنوان"]')?.value || '').trim();
+        const pay = (m.querySelector('select')?.value || 'الدفع عند الاستلام').trim();
+        const lines = [
+          'طلب جديد من متجر ركاز',
+          txt,
+          name ? 'العميل: ' + name : '',
+          phone ? 'الجوال: ' + phone : '',
+          addr ? 'العنوان: ' + addr : '',
+          'طريقة الدفع: ' + pay
+        ].filter(Boolean).join('\n');
+        box.textContent = lines;
+      }
+    });
+  }
+
+  function run(){
+    try { fixHeaderLinks(); } catch(e){}
+    try { dedupeModalWaButtons(); } catch(e){}
+    try { enrichOrderText(); } catch(e){}
+  }
+
+  const obs = new MutationObserver(function(){ run(); });
+  obs.observe(document.documentElement, { childList: true, subtree: true });
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', run, { once: true });
+  } else {
+    run();
+  }
+})();
+</script>
+<!-- /RIKAZ_ORDER_PATCH -->
 </body>
 </html>
