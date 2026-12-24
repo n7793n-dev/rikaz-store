@@ -3121,32 +3121,55 @@ function renderProducts() {
 })();
 </script>
 <!-- /RIKAZ_PRODUCT_INQUIRY_BTNS -->
-<!-- RIKAZ_KEEP_IG_HEADER -->
+<!-- RIKAZ_HEADER_IG_PROFILE -->
 <script>
 (function(){
-  if (window.__RIKAZ_KEEP_IG_HEADER__) return;
-  window.__RIKAZ_KEEP_IG_HEADER__ = true;
+  if (window.__RIKAZ_HEADER_IG_PROFILE__) return;
+  window.__RIKAZ_HEADER_IG_PROFILE__ = true;
 
-  function removeHeaderWa(){
+  const IG_PROFILE_URL = 'https://www.instagram.com/rikaz.ye/';
+
+  function syncHeaderButtons(){
     const header = document.querySelector('header');
     if (!header) return;
+
     header.querySelectorAll('a, button').forEach(el => {
+      if (el.closest('article, [class*="product-card"], [class*="card"]')) return;
       const txt = (el.textContent || '').replace(/\s+/g, ' ').trim();
       const href = (el.getAttribute('href') || '').toLowerCase();
-      const isWa = /^واتساب$/i.test(txt) || href.includes('wa.me') || href.includes('whatsapp');
-      if (isWa) el.remove();
+
+      if (/^واتساب$/i.test(txt) || href.includes('wa.me') || href.includes('whatsapp')) {
+        el.style.setProperty('display', 'none', 'important');
+        el.remove();
+        return;
+      }
+
+      const isHeaderIg = /^إنستغرام$/i.test(txt) || /^حسابنا على إنستغرام$/i.test(txt) || href.includes('ig.me') || href.includes('instagram.com');
+      if (isHeaderIg) {
+        el.textContent = 'حسابنا على إنستغرام';
+        if (el.tagName === 'A') {
+          el.setAttribute('href', IG_PROFILE_URL);
+          el.setAttribute('target', '_blank');
+          el.setAttribute('rel', 'noopener noreferrer');
+        }
+        if (!el.dataset.rkProfileBound) {
+          el.dataset.rkProfileBound = '1';
+          el.addEventListener('click', function(e){
+            e.preventDefault();
+            e.stopImmediatePropagation();
+            window.open(IG_PROFILE_URL, '_blank', 'noopener,noreferrer');
+          }, true);
+        }
+      }
     });
   }
 
-  removeHeaderWa();
-  let t = null;
-  const obs = new MutationObserver(() => {
-    clearTimeout(t);
-    t = setTimeout(removeHeaderWa, 150);
-  });
+  syncHeaderButtons();
+  setInterval(syncHeaderButtons, 800);
+  const obs = new MutationObserver(syncHeaderButtons);
   obs.observe(document.body || document.documentElement, { childList: true, subtree: true });
 })();
 </script>
-<!-- /RIKAZ_KEEP_IG_HEADER -->
+<!-- /RIKAZ_HEADER_IG_PROFILE -->
 </body>
 </html>
