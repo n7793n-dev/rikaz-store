@@ -3463,6 +3463,8 @@ nav a[href*="whatsapp.com"] {
   document.addEventListener('click', function(e){
     const btn = e.target && e.target.closest ? e.target.closest('button,a,[role="button"]') : null;
     if (!btn || btn.closest('#rkInquiryOverlay')) return;
+    const rawHref = btn.getAttribute('href') || btn.href || '';
+    if (btn.id === 'igLink' || /instagram\.com\/rikaz\.ye/i.test(rawHref)) return;
     const cls = btn.className || '';
     const txt = clean(btn.textContent);
     const href = btn.getAttribute('href') || btn.href || '';
@@ -3476,7 +3478,10 @@ nav a[href*="whatsapp.com"] {
     e.stopPropagation();
     if (e.stopImmediatePropagation) e.stopImmediatePropagation();
 
-    openInquiryModal(isIg ? 'ig' : 'wa', productName);
+    const cardEl = btn.closest('.product-card, .card, article, [data-product-id], [data-product-name]');
+    const domTitle = (cardEl?.querySelector('.product-title, .card-title, h2, h3, [data-product-name]')?.textContent || cardEl?.dataset?.productName || '').trim();
+    const resolvedProd = (productName && !/منتج محدد|منتج من متجر ركاز/i.test(String(productName).trim())) ? String(productName).trim() : (domTitle || 'منتج محدد');
+    openInquiryModal(isIg ? 'ig' : 'wa', resolvedProd);
   }, true);
 })();
 </script>
