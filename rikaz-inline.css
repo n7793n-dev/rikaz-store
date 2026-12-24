@@ -71,3 +71,21 @@
   font-size: 11.5px;
   color: var(--muted);
 }
+
+.rk-btn-p12-mb8 {
+  width: 100%;
+  justify-content: center;
+  padding: 12px;
+  margin-bottom: 8px;
+}
+.rk-btn-p10-full {
+  width: 100%;
+  justify-content: center;
+  padding: 10px;
+}
+.rk-op-45 {
+  opacity: 0.45;
+}
+.rk-gold-text {
+  color: #fbbf24;
+}

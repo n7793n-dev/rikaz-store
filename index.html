@@ -1104,10 +1104,10 @@ window.__rkSafeUrl = function(u, fallback){
       <div id="orderSuccessView" class="hidden" style="text-align:center;">
         <h4 style="color:var(--success);margin-bottom:10px;">تم تجهيز طلبك!</h4>
         <pre id="orderReceiptSummary" style="background:var(--surface);border:1px solid var(--border);padding:12px;border-radius:10px;text-align:right;font-size:12px;white-space:pre-wrap;font-family:inherit;margin-bottom:12px;"></pre>
-        <a id="waSendLink" href="#" target="_blank" rel="noopener noreferrer" class="btn btn-wa" style="width:100%;justify-content:center;padding:12px;margin-bottom:8px;">فتح واتساب وإرسال الطلب</a>
-        <a id="igSendLink" href="#" target="_blank" rel="noopener noreferrer" class="btn btn-ig-card" style="width:100%;justify-content:center;padding:12px;margin-bottom:8px;">فتح إنستغرام وإرسال الطلب</button>
+        <a id="waSendLink" href="#" target="_blank" rel="noopener noreferrer" class="btn btn-wa rk-btn-p12-mb8">فتح واتساب وإرسال الطلب</a>
+        <a id="igSendLink" href="#" target="_blank" rel="noopener noreferrer" class="btn btn-ig-card rk-btn-p12-mb8">فتح إنستغرام وإرسال الطلب</button>
 <div id="igClipNote" style="font-size:12px;opacity:.92;margin:6px 0 10px;text-align:center;">تم نسخ تفاصيل الطلب إلى الحافظة — الصقها في الخاص وأرسلها.</div></a>
-        <button id="doneOrderBtn" type="button" class="btn btn-outline" style="width:100%;justify-content:center;padding:10px;">العودة للمتجر</button>
+        <button id="doneOrderBtn" type="button" class="btn btn-outline rk-btn-p10-full">العودة للمتجر</button>
       </div>
     </div>
   </div>
@@ -1154,7 +1154,7 @@ window.__rkSafeUrl = function(u, fallback){
         <li>اضغط <strong>تثبيت</strong> وستظهر أيقونة المتجر على شاشتك فوراً!</li>
       </ol>
       <button id="nativeInstallBtn" type="button" class="btn btn-accent hidden" style="width:100%;justify-content:center;padding:11px;margin-bottom:8px;">تثبيت الآن</button>
-      <button id="okInstallBtn" type="button" class="btn btn-dark" style="width:100%;justify-content:center;padding:10px;">فهمت</button>
+      <button id="okInstallBtn" type="button" class="btn btn-dark rk-btn-p10-full">فهمت</button>
     </div>
   </div>
   <div id="toastEl" class="toast hidden"></div>
@@ -1756,7 +1756,7 @@ function renderProducts() {
                 <div class="card-actions">
                   <a href="${getDirectWaUrl(p)}" data-wa-order="${p.id}" target="_blank" rel="noopener noreferrer" class="btn btn-wa rk-disabled" ${soldOut ? '' : ''}>اطلب الآن عبر واتساب</a>
                   <a href="${getDirectIgUrl('مرحباً متجر ركاز، أرغب في طلب: ' + p.name)}" data-ig-order="${p.id}" target="_blank" rel="noopener noreferrer" class="btn btn-ig-card rk-disabled" ${soldOut ? '' : ''}>اطلب الآن عبر إنستغرام</a>
-                  <button type="button" data-add="${p.id}" ${soldOut ? 'disabled style="opacity:0.45;"' : ''} class="btn btn-dark add-btn">${soldOut ? 'نفد' : '+ للسلة'}</button>
+                  <button type="button" data-add="${p.id}" ${soldOut ? 'disabled' : ''} class="btn btn-dark add-btn rk-op-45">${soldOut ? 'نفد' : '+ للسلة'}</button>
                 </div>
               </div>
             </div>
@@ -1883,7 +1883,7 @@ function renderProducts() {
         <div class="rk-flex-wrap-8">
           <a href="${getDirectWaUrl(p)}" data-wa-order="${p.id}" target="_blank" rel="noopener noreferrer" class="btn btn-wa rk-flex-1-pad rk-disabled" ${soldOut ? '' : ''}>اطلب الآن عبر واتساب</a>
           <a href="${getDirectIgUrl('مرحباً متجر ركاز، أرغب في طلب: ' + p.name)}" data-ig-order="${p.id}" target="_blank" rel="noopener noreferrer" class="btn btn-ig-card rk-flex-1-pad rk-disabled" ${soldOut ? '' : ''}>اطلب الآن عبر إنستغرام</a>
-          <button id="detailAddBtn" type="button" ${soldOut ? 'disabled style="opacity:0.45;"' : ''} class="btn btn-dark" style="padding:11px 14px;">+ للسلة</button>
+          <button id="detailAddBtn" type="button" ${soldOut ? 'disabled' : ''} class="btn btn-dark rk-op-45" style="padding:11px 14px;">+ للسلة</button>
         </div>
       `;
       modal.classList.remove('hidden');
