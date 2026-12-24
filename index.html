@@ -1294,23 +1294,20 @@
     }
 
     async function loadFromGoogleSheets() {
+    const grid = document.getElementById("productsGrid");
     try {
-      const items = typeof loadRikazProducts === "function"
-        ? await loadRikazProducts()
-        : (await (await fetch("/api/products")).json()).items || [];
-      if (!Array.isArray(items) || !items.length) return;
-      state.products = items.map((item) => {
-        const imgs = Array.isArray(item.images) && item.images.length
-          ? item.images
-          : (typeof parseImageList === "function" ? parseImageList(item.image) : (item.image ? [item.image] : []));
+      const res = await fetch("/api/products");
+      const data = await res.json();
+      if (!data.ok || !Array.isArray(data.items)) throw new Error("API bad response");
+      state.products = data.items.map((item) => {
+        const imgs = Array.isArray(item.images) && item.images.length ? item.images : (item.image ? [item.image] : []);
         return { ...item, images: imgs, image: item.image || imgs[0] || "" };
       });
-      localStorage.setItem("rikaz_products_backup_v3", JSON.stringify(state.products));
       if (typeof renderCats === "function") renderCats();
       if (typeof renderSubCats === "function") renderSubCats();
       if (typeof renderProducts === "function") renderProducts();
     } catch (e) {
-      console.error("loadFromGoogleSheets error:", e);
+      if (grid) grid.innerHTML = '<div style="padding:16px;color:#b91c1c">خطأ التحميل: ' + String(e.message || e) + '</div>';
     }
   }
 
