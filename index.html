@@ -2822,5 +2822,100 @@ function renderProducts() {
   mountCartIgButton();
 })();
 </script>
+<!-- RIKAZ_CONTACT_AND_INQUIRY_HOOK -->
+<script>
+(function(){
+  const WA_NUM = '967785084454';
+  const IG_URL = 'https://ig.me/m/rikaz.ye';
+
+  function isHeaderOrHeroContact(el){
+    return Boolean(el.closest('header, nav, .hero, [class*="hero"], #hero'));
+  }
+
+  function extractCardInfo(card){
+    if (!card) return { name: 'منتج', price: '' };
+    const h = card.querySelector('h1,h2,h3,h4,strong,b,[class*="title"],[class*="name"]');
+    const name = (h && h.textContent ? h.textContent.trim() : '') || 'منتج';
+    const m = (card.textContent || '').match(/([0-9][0-9,]{2,})\s*ر/);
+    const price = m ? m[1] + ' ر.ي' : '';
+    return { name, price };
+  }
+
+  // استثناء أزرار التواصل في الهيدر والهيرو من فتح شاشة إدخال البيانات
+  document.addEventListener('click', function(e){
+    const el = e.target.closest('a, button');
+    if (!el || !isHeaderOrHeroContact(el)) return;
+    if (el.closest('#quickWaModal, #checkoutModal')) return;
+
+    const txt = (el.textContent || '').trim();
+    const href = (el.getAttribute('href') || '').toLowerCase();
+    const isWa = href.includes('wa.me') || /واتساب/.test(txt);
+    const isIg = href.includes('instagram.com') || href.includes('ig.me') || /إنستغرام|انستا/.test(txt);
+    if (!isWa && !isIg) return;
+
+    e.preventDefault();
+    e.stopImmediatePropagation();
+
+    if (isWa) {
+      const url = `https://wa.me/${WA_NUM}?text=${encodeURIComponent('مرحباً متجر ركاز، عندي استفسار عام.')}`;
+      window.open(url, '_blank', 'noopener') || (window.location.href = url);
+    } else {
+      const msg = 'مرحباً متجر ركاز، عندي استفسار عام.';
+      if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(msg).catch(function(){});
+      window.open(IG_URL, '_blank', 'noopener') || (window.location.href = IG_URL);
+    }
+  }, true);
+
+  // إضافة أزرار (استفسار عبر واتساب / استفسار عبر إنستغرام) داخل بطاقات المنتجات
+  function mountProductInquiryBtns(){
+    const cards = document.querySelectorAll('[data-product-id], .product-card, .card, article');
+    cards.forEach(function(card){
+      if (card.closest('#quickWaModal, #checkoutModal')) return;
+      if (card.querySelector('.rikaz-inquiry-row')) return;
+
+      const info = extractCardInfo(card);
+      if (!info.name || info.name === 'متجر ركاز') return;
+
+      const row = document.createElement('div');
+      row.className = 'rikaz-inquiry-row';
+      row.style.cssText = 'display:flex;gap:6px;flex-wrap:wrap;margin-top:8px;';
+
+      const waBtn = document.createElement('button');
+      waBtn.type = 'button';
+      waBtn.className = 'btn btn-wa';
+      waBtn.textContent = 'استفسار عبر واتساب';
+      waBtn.style.cssText = 'flex:1;min-width:120px;justify-content:center;padding:8px 10px;font-size:12px;';
+      waBtn.addEventListener('click', function(ev){
+        ev.preventDefault();
+        ev.stopPropagation();
+        const msg = `استفسار عن منتج من متجر ركاز:\nالمنتج: ${info.name}${info.price ? '\nالسعر الظاهر: ' + info.price : ''}`;
+        const url = `https://wa.me/${WA_NUM}?text=${encodeURIComponent(msg)}`;
+        window.open(url, '_blank', 'noopener') || (window.location.href = url);
+      });
+
+      const igBtn = document.createElement('button');
+      igBtn.type = 'button';
+      igBtn.className = 'btn btn-ig-card';
+      igBtn.textContent = 'استفسار عبر إنستغرام';
+      igBtn.style.cssText = 'flex:1;min-width:120px;justify-content:center;padding:8px 10px;font-size:12px;';
+      igBtn.addEventListener('click', function(ev){
+        ev.preventDefault();
+        ev.stopPropagation();
+        const msg = `استفسار عن منتج من متجر ركاز:\nالمنتج: ${info.name}${info.price ? '\nالسعر الظاهر: ' + info.price : ''}`;
+        if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(msg).catch(function(){});
+        window.open(IG_URL, '_blank', 'noopener') || (window.location.href = IG_URL);
+      });
+
+      row.appendChild(waBtn);
+      row.appendChild(igBtn);
+      card.appendChild(row);
+    });
+  }
+
+  const obs = new MutationObserver(mountProductInquiryBtns);
+  obs.observe(document.documentElement, { childList: true, subtree: true });
+  mountProductInquiryBtns();
+})();
+</script>
 </body>
 </html>
