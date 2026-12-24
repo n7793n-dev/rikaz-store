@@ -1953,7 +1953,7 @@ function renderProducts() {
 
     function getTotals() {
       const subtotal = state.cart.reduce((s, c) => {
-        const p = state.products.find(x => String(x.id) === String(c.id));
+        const p = (state.products || []).find(x => String(x.id) === String(c.id)) || c;
         return s + (p ? p.price * c.qty : 0);
       }, 0);
       const shipping = state.cart.length ? Number(state.shippingFee) : 0;
@@ -3401,7 +3401,7 @@ nav a[href*="whatsapp.com"] {
   }
 
   function openInquiryModal(channel, productName){
-      const prodLabel = (typeof productName === "string" && productName.trim()) ? productName.trim() : "منتج محدد";
+      const prodName = (typeof productName === "string" && productName.trim()) ? productName.trim() : "منتج محدد";
     const old = document.getElementById('rkInquiryOverlay');
     if (old) old.remove();
 
