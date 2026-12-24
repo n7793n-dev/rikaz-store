@@ -1064,7 +1064,8 @@
         <h4 style="color:var(--success);margin-bottom:10px;">تم تجهيز طلبك!</h4>
         <pre id="orderReceiptSummary" style="background:var(--surface);border:1px solid var(--border);padding:12px;border-radius:10px;text-align:right;font-size:12px;white-space:pre-wrap;font-family:inherit;margin-bottom:12px;"></pre>
         <a id="waSendLink" href="#" target="_blank" rel="noopener" class="btn btn-wa" style="width:100%;justify-content:center;padding:12px;margin-bottom:8px;">فتح واتساب وإرسال الطلب</a>
-        <a id="igSendLink" href="#" target="_blank" rel="noopener" class="btn btn-ig-card" style="width:100%;justify-content:center;padding:12px;margin-bottom:8px;">فتح إنستغرام وإرسال الطلب</button><div style='font-size:12px;opacity:.9;margin-top:6px'>تم نسخ تفاصيل الطلب إلى الحافظة — الصقها في الخاص وأرسلها.</div><button style='display:none'></a>
+        <a id="igSendLink" href="#" target="_blank" rel="noopener" class="btn btn-ig-card" style="width:100%;justify-content:center;padding:12px;margin-bottom:8px;">فتح إنستغرام وإرسال الطلب</button>
+<div id="igClipNote" style="font-size:12px;opacity:.92;margin:6px 0 10px;text-align:center;">تم نسخ تفاصيل الطلب إلى الحافظة — الصقها في الخاص وأرسلها.</div></a>
         <button id="doneOrderBtn" type="button" class="btn btn-outline" style="width:100%;justify-content:center;padding:10px;">العودة للمتجر</button>
       </div>
     </div>
@@ -2568,23 +2569,55 @@ function renderProducts() {
   </script>
   <script defer src="/_vercel/insights/script.js"></script>
   <script src="./rikaz-frontend-helpers.js"></script>
+
 <!-- RIKAZ_DIRECT_ORDER_HOOK -->
 <script>
-document.addEventListener('click', function(e) {
-  const a = e.target.closest('a[href*="wa.me"], a[href*="whatsapp.com"]');
-  if (a && !a.closest('#checkoutModal') && a.dataset.allowWa !== '1') {
-    e.preventDefault();
+(function(){
+  function openCheckoutWithProduct(prod){
     const m = document.getElementById('checkoutModal');
     if (m) { m.classList.remove('hidden'); m.style.display = 'flex'; }
+    if (!prod) return;
+    const title = prod.name || prod.title || 'منتج';
+    const basePrice = Number(prod.price || prod.amount || 0);
+    const unitPrice = basePrice ? basePrice + 1000 : 0;
+    const shipping = 1000;
+    const total = unitPrice + shipping;
+    const box = m ? m.querySelector('pre, textarea, #orderSummary, .order-preview, [id*="summary"]') : null;
+    const line = `- ${title} (1) - ${unitPrice.toLocaleString()} ر.ي`;
+    if (box) {
+      const txt = box.tagName === 'TEXTAREA' ? box.value : box.textContent;
+      if (txt.includes('المنتجات:')) {
+        const updated = txt
+          .replace(/المنتجات:\s*/m, `المنتجات:
+${line}
+`)
+          .replace(/المجموع الفرعي:\s*0\s*ر\.ي/, `المجموع الفرعي: ${unitPrice.toLocaleString()} ر.ي`)
+          .replace(/التوصيل:\s*0\s*ر\.ي/, `التوصيل: ${shipping.toLocaleString()} ر.ي`)
+          .replace(/الإجمالي:\s*0\s*ر\.ي/, `الإجمالي: ${total.toLocaleString()} ر.ي`);
+        if (box.tagName === 'TEXTAREA') box.value = updated; else box.textContent = updated;
+      }
+    }
+    const waLink = m ? m.querySelector('a[href*="wa.me"]') : null;
+    if (waLink) {
+      const msg = encodeURIComponent(`طلب مباشر من متجر ركاز:
+${line}
+التوصيل: ${shipping.toLocaleString()} ر.ي
+الإجمالي: ${total.toLocaleString()} ر.ي`);
+      waLink.href = `https://wa.me/967785084454?text=${msg}`;
+      waLink.dataset.allowWa = '1';
+    }
   }
-}, true);
-window.openQuickDirectOrder = function(product, channel = 'whatsapp') {
-  try {
-    if (product && typeof addToCart === 'function') addToCart(product.id ?? product);
-  } catch (_) {}
-  const m = document.getElementById('checkoutModal');
-  if (m) { m.classList.remove('hidden'); m.style.display = 'flex'; }
-};
+  document.addEventListener('click', function(e) {
+    const a = e.target.closest('a[href*="wa.me"], a[href*="whatsapp.com"]');
+    if (a && !a.closest('#checkoutModal') && a.dataset.allowWa !== '1') {
+      e.preventDefault();
+      openCheckoutWithProduct(null);
+    }
+  }, true);
+  window.openQuickDirectOrder = function(product, channel = 'whatsapp') {
+    openCheckoutWithProduct(product);
+  };
+})();
 </script>
 </body>
 </html>
