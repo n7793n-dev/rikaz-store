@@ -2570,52 +2570,42 @@ function renderProducts() {
   <script defer src="/_vercel/insights/script.js"></script>
   <script src="./rikaz-frontend-helpers.js"></script>
 
+
 <!-- RIKAZ_DIRECT_ORDER_HOOK -->
 <script>
 (function(){
-  function openCheckoutWithProduct(prod){
+  function openModalWithProduct(prod){
     const m = document.getElementById('checkoutModal');
+    if (prod) {
+      try {
+        const id = prod.id ?? prod.sku ?? prod.name ?? Date.now();
+        const price = Number(prod.price || prod.amount || 0) + 1000;
+        if (typeof state === 'object' && state && Array.isArray(state.cart)) {
+          const existing = state.cart.find(c => String(c.id) === String(id));
+          if (existing) existing.qty = (existing.qty || 1) + 1;
+          else state.cart.push({ id, qty: 1, _directTitle: prod.name || prod.title || 'منتج', _directPrice: price });
+        }
+        if (typeof renderCart === 'function') renderCart();
+        const totalEl = document.getElementById('checkoutTotalDisplay');
+        if (totalEl && (!totalEl.textContent || totalEl.textContent.trim().startsWith('0'))) {
+          const ship = (typeof state === 'object' && state && state.shippingFee) ? Number(state.shippingFee) : 1000;
+          totalEl.textContent = (price + ship).toLocaleString() + ' ر.ي';
+        }
+      } catch (_) {}
+    }
     if (m) { m.classList.remove('hidden'); m.style.display = 'flex'; }
-    if (!prod) return;
-    const title = prod.name || prod.title || 'منتج';
-    const basePrice = Number(prod.price || prod.amount || 0);
-    const unitPrice = basePrice ? basePrice + 1000 : 0;
-    const shipping = 1000;
-    const total = unitPrice + shipping;
-    const box = m ? m.querySelector('pre, textarea, #orderSummary, .order-preview, [id*="summary"]') : null;
-    const line = `- ${title} (1) - ${unitPrice.toLocaleString()} ر.ي`;
-    if (box) {
-      const txt = box.tagName === 'TEXTAREA' ? box.value : box.textContent;
-      if (txt.includes('المنتجات:')) {
-        const updated = txt
-          .replace(/المنتجات:\s*/m, `المنتجات:
-${line}
-`)
-          .replace(/المجموع الفرعي:\s*0\s*ر\.ي/, `المجموع الفرعي: ${unitPrice.toLocaleString()} ر.ي`)
-          .replace(/التوصيل:\s*0\s*ر\.ي/, `التوصيل: ${shipping.toLocaleString()} ر.ي`)
-          .replace(/الإجمالي:\s*0\s*ر\.ي/, `الإجمالي: ${total.toLocaleString()} ر.ي`);
-        if (box.tagName === 'TEXTAREA') box.value = updated; else box.textContent = updated;
-      }
-    }
-    const waLink = m ? m.querySelector('a[href*="wa.me"]') : null;
-    if (waLink) {
-      const msg = encodeURIComponent(`طلب مباشر من متجر ركاز:
-${line}
-التوصيل: ${shipping.toLocaleString()} ر.ي
-الإجمالي: ${total.toLocaleString()} ر.ي`);
-      waLink.href = `https://wa.me/967785084454?text=${msg}`;
-      waLink.dataset.allowWa = '1';
-    }
   }
+
   document.addEventListener('click', function(e) {
     const a = e.target.closest('a[href*="wa.me"], a[href*="whatsapp.com"]');
     if (a && !a.closest('#checkoutModal') && a.dataset.allowWa !== '1') {
       e.preventDefault();
-      openCheckoutWithProduct(null);
+      openModalWithProduct(null);
     }
   }, true);
-  window.openQuickDirectOrder = function(product, channel = 'whatsapp') {
-    openCheckoutWithProduct(product);
+
+  window.openQuickDirectOrder = function(product) {
+    openModalWithProduct(product);
   };
 })();
 </script>
