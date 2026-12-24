@@ -1355,7 +1355,7 @@
       try { if (typeof renderProducts === 'function') renderProducts(); } catch (err) { const g = document.getElementById('productsGrid'); if (g) g.innerHTML = '<div style="padding:16px;color:#f87171">ERR: ' + err.message + '</div>'; }
     } catch (e) {
       if (grid) {
-        grid.innerHTML = '<div style="padding:16px;color:#b91c1c">خطأ التحميل: ' + String(e.message || e) + '</div>';
+        grid.innerHTML = '<div style="padding:16px;color:#b91c1c">خطأ التحميل: ' + escapeHtml(String(e.message || e)) + '</div>';
       }
     }
   }
@@ -1567,7 +1567,7 @@
       const sheetCats = state.products.map(p => p.category);
       const cats = ['الكل', 'المفضلة', 'العروض والخصومات', 'الأكثر مبيعاً', ...new Set([...baseCats, ...sheetCats])];
       const el = document.getElementById('categoryTabs');
-      el.innerHTML = cats.map(c => `<button type="button" data-cat="${c}" class="cat-btn ${c === state.selectedCategory ? 'active' : ''}">${c}</button>`).join('');
+      el.innerHTML = cats.map(c => `<button type="button" data-cat="${escapeHtml(c)}" class="cat-btn ${c === state.selectedCategory ? 'active' : ''}">${c}</button>`).join('');
       el.querySelectorAll('.cat-btn').forEach(b => b.addEventListener('click', () => {
         state.selectedCategory = b.dataset.cat;
         state.selectedSubCategory = 'الكل';
