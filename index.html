@@ -2307,7 +2307,8 @@ function renderProducts() {
       document.addEventListener('click', (e) => {
         const igLink = e.target.closest('a[data-ig-order], a.btn-ig-card');
         if (igLink && igLink.id !== 'igSendLink') {
-          const prod = resolveProductFromClickTarget(igLink);
+          if (igLink.id === 'igLink') return;
+    const prod = resolveProductFromClickTarget(igLink);
           if (prod) {
             e.preventDefault();
             window.openQuickDirectOrder(prod, 'instagram');
