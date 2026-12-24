@@ -861,6 +861,15 @@
 </script>
 <!-- /RIKAZ_SEO_EXTRA -->
 <script>
+
+window.__rkSafeJson = function(raw, fallback){
+  try{
+    if(raw == null) return fallback;
+    const val = typeof raw === "string" ? JSON.parse(raw) : raw;
+    return (val && typeof val === "object") ? val : fallback;
+  }catch(_){ return fallback; }
+};
+
 window.__rkSafeUrl = function(u, fallback){
   try{
     const str = String(u || "").trim();
