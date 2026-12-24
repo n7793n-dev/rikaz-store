@@ -1,0 +1,3 @@
+User-agent: *
+Allow: /
+Sitemap: https://rikaz-ye.netlify.app/sitemap.xml
