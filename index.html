@@ -2568,5 +2568,23 @@ function renderProducts() {
   </script>
   <script defer src="/_vercel/insights/script.js"></script>
   <script src="./rikaz-frontend-helpers.js"></script>
+<!-- RIKAZ_DIRECT_ORDER_HOOK -->
+<script>
+document.addEventListener('click', function(e) {
+  const a = e.target.closest('a[href*="wa.me"], a[href*="whatsapp.com"]');
+  if (a && !a.closest('#checkoutModal') && a.dataset.allowWa !== '1') {
+    e.preventDefault();
+    const m = document.getElementById('checkoutModal');
+    if (m) { m.classList.remove('hidden'); m.style.display = 'flex'; }
+  }
+}, true);
+window.openQuickDirectOrder = function(product, channel = 'whatsapp') {
+  try {
+    if (product && typeof addToCart === 'function') addToCart(product.id ?? product);
+  } catch (_) {}
+  const m = document.getElementById('checkoutModal');
+  if (m) { m.classList.remove('hidden'); m.style.display = 'flex'; }
+};
+</script>
 </body>
 </html>
