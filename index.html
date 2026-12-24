@@ -2751,66 +2751,82 @@ function renderProducts() {
   ensureCartWaBtn();
 })();
 </script>
+
 <!-- RIKAZ_CART_IG_BTN_HOOK -->
 <script>
 (function(){
-  function ensureCartIgBtn(){
+  const IG_URL = 'https://ig.me/m/rikaz.ye';
+
+  function buildCartMsg(modal){
+    const vals = Array.from(modal.querySelectorAll('input, select, textarea'))
+      .map(el => (el.value || '').trim())
+      .filter(Boolean);
+    const totalEl = document.getElementById('checkoutTotalDisplay');
+    const totalTxt = totalEl ? (totalEl.textContent || '').trim() : '';
+    return `طلب سلة من متجر ركاز (إنستغرام)\n${totalTxt ? 'الإجمالي: ' + totalTxt + '\n' : ''}البيانات: ${vals.join(' | ')}`;
+  }
+
+  function sendToIg(modal){
+    const msg = buildCartMsg(modal);
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(msg).catch(function(){});
+    }
+    const igLinkEl = document.getElementById('igSendLink');
+    const attrUrl = (igLinkEl && igLinkEl.getAttribute('href') && igLinkEl.getAttribute('href') !== '#')
+      ? igLinkEl.getAttribute('href')
+      : '';
+    const url = attrUrl || IG_URL;
+    try {
+      const w = window.open(url, '_blank', 'noopener');
+      if (!w) window.location.href = url;
+    } catch (_) {
+      window.location.href = url;
+    }
+  }
+
+  function mountCartIgButton(){
+    const form = document.getElementById('checkoutForm');
     const modal = document.getElementById('checkoutModal');
-    if (!modal) return;
-    if (document.getElementById('rikazCartIgBtn')) return;
+    if (!form || !modal) return;
 
-    const btn = document.createElement('button');
-    btn.type = 'button';
-    btn.id = 'rikazCartIgBtn';
-    btn.className = 'btn btn-ig-card';
-    btn.textContent = 'اطلب عبر إنستغرام';
-    btn.style.cssText = 'width:100%;justify-content:center;padding:12px;margin-top:8px;';
-
-    const waBtn = document.getElementById('rikazCartWaBtn');
-    const submitBtn = modal.querySelector('button[type="submit"], #waSendLink');
-    const anchor = waBtn || submitBtn;
-    if (anchor && anchor.parentNode) {
-      anchor.parentNode.insertBefore(btn, anchor.nextSibling);
-    } else {
-      (modal.querySelector('form') || modal).appendChild(btn);
+    let btn = document.getElementById('rikazCartIgCheckoutBtn');
+    if (!btn) {
+      btn = document.createElement('button');
+      btn.type = 'button';
+      btn.id = 'rikazCartIgCheckoutBtn';
+      btn.className = 'btn btn-ig-card';
+      btn.textContent = 'اطلب عبر إنستغرام';
+      btn.style.cssText = 'display:flex;width:100%;justify-content:center;padding:12px;margin-top:8px;';
+      btn.addEventListener('click', function(){ sendToIg(modal); });
     }
 
-    btn.addEventListener('click', function(){
-      const vals = Array.from(modal.querySelectorAll('input, select, textarea'))
-        .map(el => (el.value || '').trim())
-        .filter(Boolean);
-      const totalEl = document.getElementById('checkoutTotalDisplay');
-      const totalTxt = totalEl ? (totalEl.textContent || '').trim() : '';
-      const msg = `طلب سلة من متجر ركاز (إنستغرام)\n${totalTxt ? 'الإجمالي: ' + totalTxt + '\n' : ''}البيانات: ${vals.join(' | ')}`;
+    const waBtn = document.getElementById('rikazCartWaBtn') || form.querySelector('button[type="submit"]');
+    if (waBtn && waBtn.parentNode) {
+      if (waBtn.nextSibling !== btn) waBtn.parentNode.insertBefore(btn, waBtn.nextSibling);
+    } else if (btn.parentNode !== form) {
+      form.appendChild(btn);
+    }
 
-      if (navigator.clipboard && navigator.clipboard.writeText) {
-        navigator.clipboard.writeText(msg).catch(function(){});
-      }
-
-      const igLinkEl = document.getElementById('igSendLink');
-      const attrUrl = (igLinkEl && igLinkEl.getAttribute('href') && igLinkEl.getAttribute('href') !== '#')
-        ? igLinkEl.getAttribute('href')
-        : '';
-      const igUrl = attrUrl || 'https://ig.me/m/rikaz.ye';
-
-      try {
-        const w = window.open(igUrl, '_blank', 'noopener');
-        if (!w) window.location.href = igUrl;
-      } catch (_) {
-        window.location.href = igUrl;
-      }
-    });
+    const igLink = document.getElementById('igSendLink');
+    if (igLink && !igLink.dataset.rikazBound) {
+      igLink.dataset.rikazBound = '1';
+      igLink.addEventListener('click', function(e){
+        e.preventDefault();
+        sendToIg(modal);
+      });
+    }
   }
 
   document.addEventListener('click', function(e){
     if (e.target.closest('[data-open-cart], #openCartBtn, .cart-btn')) {
-      setTimeout(ensureCartIgBtn, 120);
+      setTimeout(mountCartIgButton, 60);
+      setTimeout(mountCartIgButton, 250);
     }
   }, true);
 
-  const obs = new MutationObserver(ensureCartIgBtn);
+  const obs = new MutationObserver(mountCartIgButton);
   obs.observe(document.documentElement, { childList: true, subtree: true });
-  ensureCartIgBtn();
+  mountCartIgButton();
 })();
 </script>
 </body>
