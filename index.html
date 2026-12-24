@@ -2571,42 +2571,44 @@ function renderProducts() {
   <script src="./rikaz-frontend-helpers.js"></script>
 
 
+
 <!-- RIKAZ_DIRECT_ORDER_HOOK -->
 <script>
 (function(){
-  function openModalWithProduct(prod){
-    const m = document.getElementById('checkoutModal');
-    if (prod) {
-      try {
-        const id = prod.id ?? prod.sku ?? prod.name ?? Date.now();
-        const price = Number(prod.price || prod.amount || 0) + 1000;
-        if (typeof state === 'object' && state && Array.isArray(state.cart)) {
-          const existing = state.cart.find(c => String(c.id) === String(id));
-          if (existing) existing.qty = (existing.qty || 1) + 1;
-          else state.cart.push({ id, qty: 1, _directTitle: prod.name || prod.title || 'منتج', _directPrice: price });
-        }
-        if (typeof renderCart === 'function') renderCart();
-        const totalEl = document.getElementById('checkoutTotalDisplay');
-        if (totalEl && (!totalEl.textContent || totalEl.textContent.trim().startsWith('0'))) {
-          const ship = (typeof state === 'object' && state && state.shippingFee) ? Number(state.shippingFee) : 1000;
-          totalEl.textContent = (price + ship).toLocaleString() + ' ر.ي';
-        }
-      } catch (_) {}
+  const origOpen = window.openQuickDirectOrder;
+  window.openQuickDirectOrder = function(product, channel = 'whatsapp') {
+    if (typeof origOpen === 'function') {
+      try { origOpen(product, channel); } catch (_) {}
     }
-    if (m) { m.classList.remove('hidden'); m.style.display = 'flex'; }
-  }
+    const qm = document.getElementById('quickWaModal');
+    if (qm) { qm.classList.remove('hidden'); qm.style.display = 'flex'; }
+    if (!product) return;
+    const base = Number(String(product.price ?? product.amount ?? 0).replace(/[^\d.]/g, '')) || 0;
+    const finalPrice = base ? base + 1000 : 0;
+    const box = document.getElementById('quickWaProductBox');
+    if (box && finalPrice) {
+      const priceStr = finalPrice.toLocaleString() + ' ر.ي';
+      if (!box.dataset.rikazPriced) {
+        const div = document.createElement('div');
+        div.style.cssText = 'margin-top:6px;font-weight:700;color:#f3d266;';
+        div.textContent = 'السعر شامل التعديل (+1,000): ' + priceStr;
+        box.appendChild(div);
+        box.dataset.rikazPriced = '1';
+      }
+    }
+    const totalEl = document.getElementById('checkoutTotalDisplay');
+    if (totalEl && finalPrice) {
+      totalEl.textContent = (finalPrice + 1000).toLocaleString() + ' ر.ي';
+    }
+  };
 
   document.addEventListener('click', function(e) {
-    const a = e.target.closest('a[href*="wa.me"], a[href*="whatsapp.com"]');
-    if (a && !a.closest('#checkoutModal') && a.dataset.allowWa !== '1') {
-      e.preventDefault();
-      openModalWithProduct(null);
-    }
+    const a = e.target.closest('a[data-direct-wa="1"], a[href*="wa.me"], a[href*="whatsapp.com"]');
+    if (!a || a.closest('#checkoutModal') || a.closest('#quickWaModal') || a.dataset.allowWa === '1') return;
+    e.preventDefault();
+    const qm = document.getElementById('quickWaModal');
+    if (qm) { qm.classList.remove('hidden'); qm.style.display = 'flex'; }
   }, true);
-
-  window.openQuickDirectOrder = function(product) {
-    openModalWithProduct(product);
-  };
 })();
 </script>
 </body>
