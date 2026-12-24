@@ -16,3 +16,27 @@
   padding: 16px;
   color: #f87171;
 }
+
+.rk-pill-card {
+  background: #1c2331;
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  border-radius: 10px;
+  padding: 8px 10px;
+  font-weight: 600;
+}
+.rk-disabled {
+  pointer-events: none;
+  opacity: 0.45;
+}
+.rk-flex-1-pad {
+  flex: 1;
+  padding: 11px;
+}
+.rk-mt-8 {
+  margin-top: 8px;
+}
+.rk-flex-wrap-8 {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
