@@ -1373,7 +1373,7 @@
             'item': {
               '@type': 'Product',
               'name': p.name,
-              'description': p.description || p.name,
+              'description': cleanLegacyCurrencyText(p.description) || p.name,
               'category': p.subCategory ? `${p.category} - ${p.subCategory}` : p.category,
               'image': (p.images && p.images[0]) ? p.images[0] : undefined,
               'offers': {
@@ -1633,7 +1633,15 @@
       return 0;
     }
 
-    function renderProducts() {
+    function cleanLegacyCurrencyText(txt) {
+  return String(txt || "")
+    .replace(/\(\s*عملة\s*قديمة\s*\)/g, "")
+    .replace(/عملة\s*قديمة/g, "")
+    .replace(/\s{2,}/g, " ")
+    .trim();
+}
+
+function renderProducts() {
       const q = state.searchQuery.trim().toLowerCase();
       let list = state.products.filter(p => {
         let matchCat = true;
@@ -1647,7 +1655,7 @@
           matchCat = p.category === state.selectedCategory;
         }
         const matchSub = state.selectedSubCategory === 'الكل' || p.subCategory === state.selectedSubCategory;
-        const matchQ = !q || String(p.name || '').toLowerCase().includes(q) || String(p.description || '').toLowerCase().includes(q) || String(p.category || '').toLowerCase().includes(q) || (p.subCategory && p.subCategory.toLowerCase().includes(q));
+        const matchQ = !q || String(p.name || '').toLowerCase().includes(q) || String(cleanLegacyCurrencyText(p.description) || '').toLowerCase().includes(q) || String(p.category || '').toLowerCase().includes(q) || (p.subCategory && p.subCategory.toLowerCase().includes(q));
         return matchCat && matchSub && matchQ;
       });
       if (state.sortBy === 'price-asc') list = [...list].sort((a, b) => a.price - b.price);
@@ -1689,7 +1697,7 @@
                   ${p.rating ? `<span class="rating">★ ${escapeHtml(p.rating)}</span>` : ''}
                 </div>
                 <div class="card-title" data-detail="${p.id}">${escapeHtml(p.name)}</div>
-                <div class="card-desc">${escapeHtml(p.description)}</div>
+                <div class="card-desc">${escapeHtml(cleanLegacyCurrencyText(p.description))}</div>
                 <span class="card-delivery">${getDeliveryLabel(p)}</span>
               </div>
               <div class="card-foot">
@@ -1819,7 +1827,7 @@
         <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;">
           <h3 style="font-size:17px;font-weight:800;">${escapeHtml(p.name)}</h3>${p.rating ? `<span class="rating">★ ${escapeHtml(p.rating)}</span>` : ''}
         </div>
-        <p style="font-size:13px;color:var(--muted);margin-bottom:10px;">${escapeHtml(p.description)}</p>
+        <p style="font-size:13px;color:var(--muted);margin-bottom:10px;">${escapeHtml(cleanLegacyCurrencyText(p.description))}</p>
         <div style="margin-bottom:12px;"><span class="card-delivery">${getDeliveryLabel(p)}</span></div>
         <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:14px;padding:12px;background:var(--surface);border:1px solid var(--border);border-radius:12px;">
           <div>
