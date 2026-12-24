@@ -1296,50 +1296,67 @@
     async function loadFromGoogleSheets() {
     const grid = document.getElementById("productsGrid");
     try {
-      const res = await fetch("/api/products");
+      const res = await fetch("/api/products", { cache: "no-store" });
       const data = await res.json();
-      if (!data.ok || !Array.isArray(data.items)) throw new Error("API bad response");
-      const pick = (obj, keys) => {
-        for (const k of Object.keys(obj)) {
-          if (keys.some((t) => k.includes(t))) return obj[k];
+      if (!data || !data.ok || !Array.isArray(data.items)) {
+        throw new Error("API bad response");
+      }
+      const getVal = (obj, keys) => {
+        for (const k of keys) {
+          if (obj[k] !== undefined && obj[k] !== null && String(obj[k]).trim() !== "") return obj[k];
+        }
+        const entries = Object.entries(obj);
+        for (const t of keys) {
+          const hit = entries.find(([k, v]) => k.includes(t) && v !== undefined && v !== null && String(v).trim() !== "");
+          if (hit) return hit[1];
         }
         return "";
       };
+
       state.products = data.items.map((item, idx) => {
         const imgs = Array.isArray(item.images) && item.images.length
           ? item.images
           : (item.image ? [item.image] : []);
-        const name = item.name || pick(item, ["اسم", "المنتج", "عنوان"]) || ("منتج " + (idx + 1));
-        const category = item.category || pick(item, ["القسم", "التصنيف", "فئة"]) || "عام";
-        const subCategory = item.subCategory || pick(item, ["الفرع", "تصنيف فرعي"]) || "";
-        const description = item.description || pick(item, ["الوصف", "تفاصيل"]) || "";
-        const priceNum = Number(String(item.price ?? "").replace(/[^\d.]/g, "")) || 0;
-        const oldNum = Number(String(item.oldPrice ?? pick(item, ["السابق", "القديم"]) ?? "").replace(/[^\d.]/g, "")) || 0;
+        const rawPrice = item.price ?? getVal(item, ["السعر", "سعر"]);
+        const priceNum = Number(String(rawPrice ?? "").replace(/[^\d.]/g, "")) || 0;
+        const oldPriceNum = Number(String(getVal(item, ["السعر السابق", "السابق", "القديم"]) ?? "").replace(/[^\d.]/g, "")) || 0;
+        const name = String(getVal(item, ["اسم المنتج", "الاسم", "اسم", "عنوان"]) || ("منتج " + (idx + 1))).trim();
+        const category = String(getVal(item, ["القسم", "التصنيف", "الفئة", "فئة"]) || "الكل").trim();
+        const subCategory = String(getVal(item, ["القسم الفرعي", "الفرعي", "تصنيف فرعي"]) || "").trim();
+        const description = String(getVal(item, ["الوصف", "وصف", "تفاصيل"]) || "").trim();
+        const badge = String(getVal(item, ["الشارة", "شارة", "مميز"]) || "").trim();
+        const idVal = getVal(item, ["المعرف", "الرقم", "id"]) || (idx + 1);
+
         return {
           ...item,
-          id: item.id ?? (idx + 1),
+          id: idVal,
           name,
           category,
           subCategory,
           description,
+          badge,
           images: imgs,
           image: item.image || imgs[0] || "",
           price: priceNum,
-          oldPrice: oldNum > priceNum ? oldNum : 0
+          oldPrice: oldPriceNum > priceNum ? oldPriceNum : 0
         };
       });
-      localStorage.setItem("rikaz_products_backup_v3", JSON.stringify(state.products));
+
+      state.selectedCategory = "الكل";
+      state.selectedSubCategory = "الكل";
+      state.searchQuery = "";
+
+      try {
+        localStorage.setItem("rikaz_products_backup_v3", JSON.stringify(state.products));
+      } catch (_) {}
+
       if (typeof renderCats === "function") renderCats();
       if (typeof renderSubCats === "function") renderSubCats();
-      try {
-        if (typeof renderCats === "function") renderCats();
-        if (typeof renderSubCats === "function") renderSubCats();
-        if (typeof renderProducts === "function") renderProducts();
-      } catch (renderErr) {
-        if (grid) grid.innerHTML = '<div style="padding:16px;color:#b91c1c">خطأ رسم: ' + String(renderErr.message || renderErr) + '</div>';
-      }
+      if (typeof renderProducts === "function") renderProducts();
     } catch (e) {
-      if (grid) grid.innerHTML = '<div style="padding:16px;color:#b91c1c">خطأ التحميل: ' + String(e.message || e) + '</div>';
+      if (grid) {
+        grid.innerHTML = '<div style="padding:16px;color:#b91c1c">خطأ التحميل: ' + String(e.message || e) + '</div>';
+      }
     }
   }
 
