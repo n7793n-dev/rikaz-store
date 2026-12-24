@@ -3201,7 +3201,7 @@ nav a[href*="whatsapp.com"] {
           el.dataset.rkCleanIg = '1';
           el.addEventListener('click', function(){
             if (el.tagName !== 'A') {
-              window.open(IG_PROFILE_URL, '_blank', 'noopener,noreferrer');
+              window.location.assign(IG_PROFILE_URL);
             }
           });
         }
@@ -3401,7 +3401,8 @@ nav a[href*="whatsapp.com"] {
   }
 
   function openInquiryModal(channel, productName){
-      const prodName = (typeof productName === "string" && productName.trim()) ? productName.trim() : "منتج محدد";
+      const activeCardTitle = (document.querySelector('.product-card:hover .product-title, .modal.active .product-title, [data-product-name]')?.textContent || '').trim();
+      const prodName = (typeof productName === "string" && productName.trim() && !/منتج محدد|منتج من متجر ركاز/i.test(productName.trim())) ? productName.trim() : (activeCardTitle || "منتج محدد");
     const old = document.getElementById('rkInquiryOverlay');
     if (old) old.remove();
 
