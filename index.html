@@ -3170,7 +3170,7 @@ nav a[href*="whatsapp.com"] {
   if (window.__RIKAZ_HEADER_IG_PROFILE__) return;
   window.__RIKAZ_HEADER_IG_PROFILE__ = true;
 
-  const IG_URL = 'https://ig.me/m/rikaz.ye';
+  const IG_PROFILE_URL = 'https://www.instagram.com/rikaz.ye/';
 
   function fixHeaderOnce(){
     document.querySelectorAll('header a, header button, nav a, nav button').forEach(el => {
@@ -3189,7 +3189,7 @@ nav a[href*="whatsapp.com"] {
       ) {
         el.textContent = 'صفحتنا على إنستغرام';
         if (el.tagName === 'A') {
-          el.setAttribute('href', IG_URL);
+          el.setAttribute('href', IG_PROFILE_URL);
           el.setAttribute('target', '_blank');
           el.setAttribute('rel', 'noopener noreferrer');
         }
@@ -3197,7 +3197,7 @@ nav a[href*="whatsapp.com"] {
           el.dataset.rkCleanIg = '1';
           el.addEventListener('click', function(){
             if (el.tagName !== 'A') {
-              window.open(IG_URL, '_blank', 'noopener,noreferrer');
+              window.open(IG_PROFILE_URL, '_blank', 'noopener,noreferrer');
             }
           });
         }
