@@ -3357,5 +3357,130 @@ nav a[href*="whatsapp.com"] {
 })();
 </script>
 <!-- /RIKAZ_CART_MSG_SYNC -->
+<!-- RIKAZ_FORCE_FIX -->
+<script>
+(function(){
+  if (window.__RIKAZ_FORCE_FIX__) return;
+  window.__RIKAZ_FORCE_FIX__ = true;
+
+  const IG_PROFILE = 'https://www.instagram.com/rikaz.ye/';
+  const WA_NUM = '967785084454';
+
+  function clean(v){ return String(v || '').replace(/\s+/g, ' ').trim(); }
+
+  function patchButtons(){
+    document.querySelectorAll('a, button').forEach(el => {
+      const t = clean(el.textContent);
+      const h = (el.getAttribute('href') || '').toLowerCase();
+      if (t.includes('انستقرام') || t.includes('انستغرام') || t.includes('إنستغرام') || h.includes('ig.me') || h.includes('instagram.com')) {
+        if (!el.closest('[class*="rk-prod-inq-row"]')) {
+          el.textContent = 'صفحتنا على إنستغرام';
+          if (el.tagName === 'A') {
+            el.setAttribute('href', IG_PROFILE);
+            el.setAttribute('target', '_blank');
+            el.setAttribute('rel', 'noopener noreferrer');
+          }
+        }
+      }
+    });
+  }
+
+  function collectProducts(){
+    const items = [];
+    const seen = new Set();
+    document.querySelectorAll('[class*="cart"] li, [class*="cart-item"], [class*="drawer"] li, tr').forEach(row => {
+      const tx = clean(row.innerText);
+      if (!/ر\.ي/.test(tx) || tx.length > 350) return;
+      if (/^(الإجمالي|المجموع|الدفع عند الاستلام)/i.test(tx)) return;
+      const lines = (row.innerText || '').split('\n').map(clean).filter(Boolean);
+      const title = lines[0] || 'منتج';
+      const priceM = tx.match(/[0-9,]+\s*ر\.ي/);
+      const qtyM = tx.match(/(?:×|x|الكمية[:\s]*)(\d+)/i);
+      const key = title + '|' + (priceM ? priceM[0] : '');
+      if (seen.has(key)) return;
+      seen.add(key);
+
+      let cat = '';
+      document.querySelectorAll('article, [class*="card"]').forEach(card => {
+        if (cat) return;
+        if ((card.innerText || '').includes(title.slice(0, 18))) {
+          const m = (card.innerText || '').match(/([^\n]*•[^\n]*)/);
+          if (m) cat = clean(m[1]);
+        }
+      });
+
+      items.push({
+        title,
+        qty: qtyM ? qtyM[1] : '1',
+        cat: cat || lines.find(l => l.includes('•')) || 'غير محدد',
+        price: priceM ? priceM[0] : ''
+      });
+    });
+    return items;
+  }
+
+  function buildFullCartMsg(oldText){
+    const raw = String(oldText || '');
+    const items = collectProducts();
+    const totalM = raw.match(/(?:الإجمالي(?:\s*المطلوب)?|المجموع)[:\s]*([^\n]+)/i);
+    const nameM = raw.match(/(?:الاسم)[:\s]*([^\n]+)/i);
+    const phoneM = raw.match(/(?:الجوال|رقم الجوال|الهاتف)[:\s]*([^\n]+)/i);
+    const addrM = raw.match(/(?:العنوان)[:\s]*([^\n]+)/i);
+    const locM = raw.match(/(https?:\/\/\S*(?:maps|goo\.gl)\S*)/i);
+    const payM = raw.match(/(?:طريقة الدفع)[:\s]*([^\n]+)/i);
+
+    const out = ['مرحباً متجر ركاز، أرغب في طلب:'];
+    if (items.length) {
+      items.forEach((it, i) => {
+        out.push(`${i + 1}. المنتج: ${it.title} (الكمية: ${it.qty})`);
+        out.push(`   • القسم: ${it.cat}`);
+        if (it.price) out.push(`   • السعر: ${it.price}`);
+      });
+    }
+    if (totalM) out.push(`• الإجمالي المطلوب: ${clean(totalM[1])}`);
+
+    out.push('', 'بيانات العميل:');
+    if (nameM) out.push(`• الاسم: ${clean(nameM[1])}`);
+    if (phoneM) out.push(`• رقم الجوال: ${clean(phoneM[1])}`);
+    if (addrM) out.push(`• العنوان: ${clean(addrM[1])}`);
+    if (locM) out.push(`• الموقع الجغرافي: ${clean(locM[1])}`);
+    out.push(`• طريقة الدفع: ${payM ? clean(payM[1]) : 'الدفع عند الاستلام'}`);
+    return out.join('\n');
+  }
+
+  document.addEventListener('click', function(e){
+    const target = e.target && e.target.closest ? e.target.closest('a, button') : null;
+    if (!target) return;
+    const t = clean(target.textContent);
+    const h = (target.getAttribute('href') || '').toLowerCase();
+
+    if (!target.closest('[class*="rk-prod-inq-row"]') && (t.includes('انستقرام') || t.includes('انستغرام') || t.includes('إنستغرام') || h.includes('ig.me') || h.includes('instagram.com'))) {
+      e.preventDefault();
+      e.stopPropagation();
+      if (e.stopImmediatePropagation) e.stopImmediatePropagation();
+      window.location.href = IG_PROFILE;
+      return;
+    }
+
+    if (h.includes('wa.me') || h.includes('whatsapp.com')) {
+      try {
+        const u = new URL(target.href);
+        const txt = u.searchParams.get('text') || '';
+        if (/طلب جديد من متجر ركاز|الإجمالي المطلوب/i.test(txt) && !txt.includes('المنتج:')) {
+          e.preventDefault();
+          e.stopPropagation();
+          if (e.stopImmediatePropagation) e.stopImmediatePropagation();
+          u.searchParams.set('text', buildFullCartMsg(txt));
+          window.open(u.toString(), '_blank', 'noopener,noreferrer');
+        }
+      } catch (_) {}
+    }
+  }, true);
+
+  setTimeout(patchButtons, 400);
+  setTimeout(patchButtons, 1500);
+})();
+</script>
+<!-- /RIKAZ_FORCE_FIX -->
 </body>
 </html>
