@@ -3424,7 +3424,7 @@ nav a[href*="whatsapp.com"] {
         '<button class="rk-auto-80016f" type="button" id="rkInqCancel">إلغاء</button>' +
       '</div>';
 
-    card.querySelector('#rkInqProd').textContent = productName;
+    card.querySelector('#rkInqProd').textContent = prodName;
     overlay.appendChild(card);
     document.body.appendChild(overlay);
 
@@ -3438,7 +3438,7 @@ nav a[href*="whatsapp.com"] {
     card.querySelector('#rkInqSend').onclick = () => {
       const q = clean(ta.value);
       if (!q) { ta.focus(); return; }
-      const msg = `مرحباً متجر ركاز، أريد استفساراً عن هذا المنتج: ${productName}\nالاستفسار: ${q}`;
+      const msg = `مرحباً متجر ركاز، أريد استفساراً عن هذا المنتج: ${prodName}\nالاستفسار: ${q}`;
 
       if (channel === 'ig') {
         if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(msg).catch(() => {});
