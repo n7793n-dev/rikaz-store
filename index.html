@@ -2573,12 +2573,14 @@ function renderProducts() {
 
 
 
+
 <!-- RIKAZ_DIRECT_ORDER_HOOK -->
 <script>
 (function(){
   const WA_NUM = '967785084454';
   const origOpen = window.openQuickDirectOrder;
   let lastProd = null;
+  let submittingQuick = false;
 
   window.openQuickDirectOrder = function(product, channel = 'whatsapp') {
     lastProd = product || lastProd;
@@ -2600,41 +2602,23 @@ function renderProducts() {
     }
   };
 
-  function buildWaUrlFromForm(form) {
-    const inputs = Array.from(form.querySelectorAll('input, select, textarea'));
-    const vals = inputs.map(el => (el.value || '').trim()).filter(Boolean);
-    const prodName = lastProd ? (lastProd.name || lastProd.title || 'منتج') : 'طلب مباشر';
-    const base = lastProd ? (Number(String(lastProd.price ?? lastProd.amount ?? 0).replace(/[^\d.]/g, '')) || 0) : 0;
-    const priceLine = base ? `\nالسعر: ${(base + 1000).toLocaleString()} ر.ي (+1,000 توصيل)` : '';
-    const msg = `طلب جديد من *متجر ركاز*\nالمنتج: ${prodName}${priceLine}\nالبيانات: ${vals.join(' | ')}`;
-    return `https://wa.me/${WA_NUM}?text=${encodeURIComponent(msg)}`;
-  }
+  // اعتراض روابط واتساب الثابتة فقط خارج المودالات وبشرط ألا يكون إرسال نموذج نشطاً
+  document.addEventListener('click', function(e) {
+    if (submittingQuick) return;
+    const a = e.target.closest('a[data-direct-wa="1"]');
+    if (!a || a.closest('#checkoutModal') || a.closest('#quickWaModal') || a.dataset.allowWa === '1') return;
+    e.preventDefault();
+    const qm = document.getElementById('quickWaModal');
+    if (qm) { qm.classList.remove('hidden'); qm.style.display = 'flex'; }
+  }, true);
 
   document.addEventListener('submit', function(e) {
     const form = e.target;
     if (!form || form.id !== 'quickWaForm') return;
-    const url = buildWaUrlFromForm(form);
+    submittingQuick = true;
     const btn = document.getElementById('qwaSubmitBtn');
-    if (btn) { btn.disabled = false; btn.textContent = 'إرسال الطلب عبر واتساب'; }
-    try {
-      const w = window.open(url, '_blank', 'noopener');
-      if (!w) window.location.href = url;
-    } catch (_) {
-      window.location.href = url;
-    }
-  }, true);
-
-  document.addEventListener('click', function(e) {
-    const btn = e.target.closest('#qwaSubmitBtn');
-    if (!btn) return;
-    const form = document.getElementById('quickWaForm');
-    if (!form) return;
-    setTimeout(function() {
-      if (btn.disabled) {
-        btn.disabled = false;
-        window.location.href = buildWaUrlFromForm(form);
-      }
-    }, 350);
+    if (btn) btn.dataset.allowWa = '1';
+    setTimeout(function() { submittingQuick = false; }, 1500);
   }, true);
 })();
 </script>
