@@ -1412,7 +1412,7 @@
     }
 
     async function shareProduct(id) {
-      const p = state.products.find(x => x.id === id);
+      const p = state.products.find(x => String(x.id) === String(id));
       if (!p) return;
       const shareUrl = getProductShareUrl(p.id);
       if (navigator.share) {
@@ -1544,7 +1544,7 @@
     }
 
     function openSampleModal(id) {
-      const p = state.products.find(x => x.id === id);
+      const p = state.products.find(x => String(x.id) === String(id));
       if (!p || !isSafeHttpsUrl(p.sampleUrl)) return;
       document.getElementById('sampleModalTitle').textContent = `عينة مجانية: ${p.name}`;
       document.getElementById('sampleIframe').src = toEmbedSampleUrl(p.sampleUrl);
@@ -1784,7 +1784,7 @@ function renderProducts() {
     });
 
     function openDetailModal(id) {
-      const p = state.products.find(x => x.id === id);
+      const p = state.products.find(x => String(x.id) === String(id));
       if (!p) return;
       const isBook = p.category === 'المكتبة' || p.category === 'مكتبة';
       const soldOut = p.status && p.status.includes('نفد');
@@ -1891,7 +1891,7 @@ function renderProducts() {
     }
 
     function addToCart(id) {
-      const p = state.products.find(x => x.id === id);
+      const p = state.products.find(x => String(x.id) === String(id));
       if (p && p.status && p.status.includes('نفد')) return;
       const item = state.cart.find(c => c.id === id);
       if (item) item.qty += 1;
@@ -1912,7 +1912,7 @@ function renderProducts() {
 
     function getTotals() {
       const subtotal = state.cart.reduce((s, c) => {
-        const p = state.products.find(x => x.id === c.id);
+        const p = state.products.find(x => String(x.id) === String(c.id));
         return s + (p ? p.price * c.qty : 0);
       }, 0);
       const shipping = state.cart.length ? Number(state.shippingFee) : 0;
@@ -1938,7 +1938,7 @@ function renderProducts() {
       btn.disabled = false;
       btn.style.opacity = '1';
       container.innerHTML = state.cart.map(c => {
-        const p = state.products.find(x => x.id === c.id);
+        const p = state.products.find(x => String(x.id) === String(c.id));
         if (!p) return '';
         return `
           <div class="cart-row">
@@ -2081,7 +2081,7 @@ function renderProducts() {
       const { subtotal, shipping, total } = getTotals();
       const orderNum = 'RKZ-' + Math.floor(1000 + Math.random() * 9000);
       const lines = state.cart.map(c => {
-        const p = state.products.find(x => x.id === c.id);
+        const p = state.products.find(x => String(x.id) === String(c.id));
         return p ? `• ${p.name} (×${c.qty}) — ${fmt(p.price * c.qty)}` : '';
       }).filter(Boolean).join('\n');
 
