@@ -3360,8 +3360,8 @@ nav a[href*="whatsapp.com"] {
 <!-- RIKAZ_FORCE_FIX -->
 <script>
 (function(){
-  if (window.__RIKAZ_CART_INJECT_V3__) return;
-  window.__RIKAZ_CART_INJECT_V3__ = true;
+  if (window.__RIKAZ_CART_MODAL_FULL__) return;
+  window.__RIKAZ_CART_MODAL_FULL__ = true;
 
   const IG_PROFILE = 'https://www.instagram.com/rikaz.ye/';
   const WA_NUM = '967785084454';
@@ -3375,16 +3375,10 @@ nav a[href*="whatsapp.com"] {
     return r.width > 120 && r.height > 120 && st.display !== 'none' && st.visibility !== 'hidden' && st.opacity !== '0';
   }
 
-  function findCartScopes(){
-    return Array.from(document.querySelectorAll('[class*="cart"], [id*="cart"], [class*="drawer"], [class*="checkout"], [role="dialog"], [aria-modal="true"]'))
-      .filter(isVisible)
-      .sort((a, b) => (b.innerText || '').length - (a.innerText || '').length);
-  }
-
   function getCatalogMap(){
     const map = new Map();
     document.querySelectorAll('article, [class*="product-card"]').forEach(card => {
-      if (card.closest('[class*="cart"], [id*="cart"], [class*="drawer"], [role="dialog"]')) return;
+      if (card.closest('[role="dialog"], [aria-modal="true"], [class*="modal"]')) return;
       const h = card.querySelector('h1, h2, h3, h4, [class*="title"], [class*="name"]');
       const title = clean(h && h.textContent);
       if (!title) return;
@@ -3399,79 +3393,112 @@ nav a[href*="whatsapp.com"] {
     return map;
   }
 
-  function extractAllCartItems(scopes){
+  function snapshotCart(){
+    const modals = Array.from(document.querySelectorAll('[role="dialog"], [aria-modal="true"], [class*="modal"], [class*="drawer"]')).filter(isVisible);
+    const cartBox = modals.find(m => /سلة المشتريات/i.test(m.innerText || ''));
+    if (!cartBox) return null;
+
     const catalog = getCatalogMap();
+    const rows = Array.from(cartBox.querySelectorAll('div, li, tr')).filter(el => {
+      const tx = clean(el.innerText || '');
+      if (!/ر\.ي/.test(tx) || tx.length > 260) return false;
+      if (/المجموع الفرعي|التوصيل|رسوم التوصيل|الإجمالي|إتمام الطلب|إغلاق/i.test(tx)) return false;
+      const hasPriceChild = Array.from(el.children).some(ch => /ر\.ي/.test(ch.innerText || ''));
+      return !hasPriceChild || el.querySelector('button');
+    });
+
     const items = [];
     const seen = new Set();
+    rows.forEach(r => {
+      const lines = (r.innerText || '').split('\n').map(clean).filter(Boolean);
+      const price = lines.find(l => /[0-9,]+\s*ر\.ي/.test(l)) || '';
+      const qtyLine = lines.find(l => /^\d+$/.test(l));
+      const qty = qtyLine ? Number(qtyLine) : 1;
+      const title = lines.find(l => l !== price && !/^\d+$/.test(l) && !/^[+-]$/.test(l)) || '';
+      if (!title || !price) return;
+      const key = title.toLowerCase() + '|' + price;
+      if (seen.has(key)) return;
+      seen.add(key);
 
-    (scopes || []).forEach(scope => {
-      const rows = Array.from(scope.querySelectorAll('[class*="cart-item"], [class*="cart_item"], [data-cart-item], li, tr, [class*="item"]'))
-        .filter(el => {
-          if (el.closest('header, nav, footer')) return false;
-          const tx = clean(el.innerText || '');
-          if (!/ر\.ي/.test(tx) || tx.length > 550) return false;
-          if (/^(الإجمالي|المجموع|الدفع عند الاستلام|إتمام الطلب|تأكيد الطلب|إرسال)/i.test(tx)) return false;
-          const nested = Array.from(el.querySelectorAll('[class*="cart-item"], [class*="cart_item"], [data-cart-item], li, tr'))
-            .filter(ch => ch !== el && /ر\.ي/.test(ch.innerText || ''));
-          return nested.length === 0;
-        });
-
-      rows.forEach((row, idx) => {
-        const lines = (row.innerText || '').split('\n').map(clean).filter(Boolean);
-        const title = lines.find(l => !/ر\.ي|^(×|x|\d+|حذف|إزالة|الكمية|\+|-)/i.test(l)) || lines[0] || '';
-        if (!title) return;
-        const tx = clean(row.innerText || '');
-        const qtyM = tx.match(/(?:×|x|الكمية[:\s]*)(\d+)/i);
-        const qty = qtyM ? Number(qtyM[1]) : 1;
-        const priceM = tx.match(/[0-9,]+\s*ر\.ي/);
-        const price = priceM ? priceM[0] : '';
-        const key = title.toLowerCase();
-        const meta = catalog.get(key) || Array.from(catalog.entries()).find(([k]) => k.includes(key.slice(0, 18)) || key.includes(k.slice(0, 18)))?.[1] || {};
-        const cat = lines.find(l => l.includes('•')) || meta.cat || 'غير محدد';
-        const sig = `${idx}|${key}|${qty}|${price}`;
-        if (seen.has(sig)) return;
-        seen.add(sig);
-        items.push({ title, qty, cat, price: price || meta.price || '' });
+      const meta = catalog.get(title.toLowerCase()) ||
+        Array.from(catalog.entries()).find(([k]) => k.includes(title.slice(0, 16).toLowerCase()) || title.toLowerCase().includes(k.slice(0, 16)))?.[1] ||
+        {};
+      items.push({
+        title,
+        qty,
+        price,
+        cat: meta.cat || 'غير محدد'
       });
     });
 
-    return items.slice(0, 30);
+    const fullTxt = cartBox.innerText || '';
+    const subM = fullTxt.match(/المجموع الفرعي[^\n]*\n?([0-9,]+\s*ر\.ي)/i) || fullTxt.match(/المجموع الفرعي[:\s]*([0-9,]+\s*ر\.ي)/i);
+    const delivM = fullTxt.match(/التوصيل[^\n]*\n?([^\n]+)/i);
+    const feeM = fullTxt.match(/رسوم التوصيل[^\n]*\n?([0-9,]+\s*ر\.ي)/i);
+    const totalM = fullTxt.match(/الإجمالي[^\n]*\n?([0-9,]+\s*ر\.ي)/i) || fullTxt.match(/الإجمالي[:\s]*([0-9,]+\s*ر\.ي)/i);
+
+    if (!items.length) return null;
+    return {
+      items,
+      subtotal: subM ? clean(subM[1]) : '',
+      delivery: delivM ? clean(delivM[1]) : '',
+      deliveryFee: feeM ? clean(feeM[1]) : '',
+      total: totalM ? clean(totalM[1]) : ''
+    };
   }
 
-  function buildSummary(scopes){
-    const items = extractAllCartItems(scopes);
-    const scopeText = (scopes || []).map(s => s.innerText || '').join('\n');
-    const totalM = scopeText.match(/(?:الإجمالي(?:\s*المطلوب)?|المجموع)[:\s]*([0-9,]+\s*ر\.ي)/i);
-    const lines = ['مرحباً متجر ركاز، أرغب في طلب:'];
-    items.forEach((it, i) => {
-      lines.push(`${i + 1}. المنتج: ${it.title}${it.qty > 1 ? ` (الكمية: ${it.qty})` : ''}`);
-      lines.push(`   • القسم: ${it.cat}`);
-      if (it.price) lines.push(`   • السعر: ${it.price}`);
-    });
-    if (totalM) lines.push(`• الإجمالي المطلوب: ${clean(totalM[1])}`);
-    return lines.join('\n');
-  }
-
-  function injectIntoOpenModal(summary){
-    if (!summary) return;
+  function renderCartInCheckoutModal(snap){
+    if (!snap || !snap.items.length) return;
     const modals = Array.from(document.querySelectorAll('[role="dialog"], [aria-modal="true"], [class*="modal"]')).filter(isVisible);
-    modals.forEach(m => {
-      m.querySelectorAll('textarea, input[type="text"]').forEach(inp => {
-        const lbl = clean((inp.labels && inp.labels[0] && inp.labels[0].innerText) || inp.placeholder || inp.name || '');
-        if (/منتج|طلب|ملاحظ|تفاصيل|سلة/i.test(lbl) && !inp.value.includes('1. المنتج:')) {
-          inp.value = summary;
-          inp.dispatchEvent(new Event('input', { bubbles: true }));
-          inp.dispatchEvent(new Event('change', { bubbles: true }));
-        }
-      });
-    });
+    const modal = modals.find(m => /إدخال بيانات الطلب عبر واتساب/i.test(m.innerText || ''));
+    if (!modal) return;
+
+    const summaryBox = Array.from(modal.querySelectorAll('div')).find(d =>
+      /المنتج:/i.test(d.innerText || '') && /القسم:/i.test(d.innerText || '') && /السعر:/i.test(d.innerText || '') && (d.innerText || '').length < 600
+    );
+    if (!summaryBox) return;
+
+    const htmlItems = snap.items.map((it, idx) =>
+      `<div style="padding:6px 0;border-bottom:1px solid rgba(255,255,255,.08)">
+        <div><b>${idx + 1}. المنتج:</b> ${it.title}${it.qty > 1 ? ` × ${it.qty}` : ''}</div>
+        <div style="opacity:.9"><b>القسم:</b> ${it.cat}</div>
+        <div style="opacity:.9"><b>السعر:</b> ${it.price}</div>
+      </div>`
+    ).join('');
+
+    summaryBox.innerHTML = htmlItems +
+      (snap.delivery ? `<div style="padding-top:6px"><b>التوصيل:</b> ${snap.delivery}</div>` : '') +
+      (snap.total ? `<div><b>الإجمالي:</b> ${snap.total}</div>` : '');
   }
 
-  function findDirectTrigger(){
-    return Array.from(document.querySelectorAll('button, a')).find(el => {
-      if (el.closest('[class*="cart"], [id*="cart"], [class*="drawer"], [class*="checkout"], [role="dialog"]')) return false;
-      return /اطلب عبر واتساب|طلب مباشر|اطلب الآن/i.test(clean(el.textContent));
-    }) || null;
+  function buildFinalWaMessage(snap, modal){
+    const lines = ['مرحباً متجر ركاز، أرغب في طلب:'];
+    if (snap && snap.items && snap.items.length) {
+      snap.items.forEach((it, idx) => {
+        lines.push(`• المنتج: ${it.title}${it.qty > 1 ? ` (الكمية: ${it.qty})` : ''}`);
+        lines.push(`  • القسم: ${it.cat}`);
+        lines.push(`  • السعر: ${it.price}`);
+      });
+      if (snap.delivery) lines.push(`• التوصيل: ${snap.delivery}`);
+      if (snap.total) lines.push(`• الإجمالي المطلوب: ${snap.total}`);
+    }
+
+    const inputs = modal ? Array.from(modal.querySelectorAll('input, textarea, select')) : [];
+    const vals = inputs.map(i => clean(i.value)).filter(Boolean);
+    const name = clean((inputs[0] && inputs[0].value) || '');
+    const phone = clean((inputs[1] && inputs[1].value) || '');
+    const addr = clean((inputs[2] && inputs[2].value) || '');
+    const pay = clean((inputs.find(i => i.tagName === 'SELECT') && inputs.find(i => i.tagName === 'SELECT').value) || 'الدفع عند الاستلام');
+    const note = clean((inputs.find(i => i.tagName === 'TEXTAREA') && inputs.find(i => i.tagName === 'TEXTAREA').value) || '');
+
+    lines.push('', 'بيانات العميل:');
+    if (name) lines.push(`• الاسم: ${name}`);
+    if (phone) lines.push(`• رقم الجوال: ${phone}`);
+    if (addr) lines.push(`• العنوان: ${addr}`);
+    if (window.__RIKAZ_GEO_URL__) lines.push(`• الموقع الجغرافي: ${window.__RIKAZ_GEO_URL__}`);
+    lines.push(`• طريقة الدفع: ${pay}`);
+    if (note) lines.push(`• ملاحظات: ${note}`);
+    return lines.join('\n');
   }
 
   function patchHeaderIg(){
@@ -3505,31 +3532,24 @@ nav a[href*="whatsapp.com"] {
       return;
     }
 
-    const scopes = findCartScopes();
-    const inCart = scopes.some(sc => sc.contains(target));
-    const isCartSend = inCart && (/واتساب|إتمام|تأكيد|طلب/i.test(t) || h.includes('wa.me') || h.includes('whatsapp.com'));
-
-    if (isCartSend && !target.dataset.rkBridged) {
-      const summary = buildSummary(scopes);
-      window.__RIKAZ_CART_SUMMARY__ = summary;
-      const directBtn = findDirectTrigger();
-
-      if (directBtn) {
-        e.preventDefault();
-        e.stopPropagation();
-        if (e.stopImmediatePropagation) e.stopImmediatePropagation();
-        target.dataset.rkBridged = '1';
-        setTimeout(() => { delete target.dataset.rkBridged; }, 600);
-        directBtn.click();
-        setTimeout(() => injectIntoOpenModal(summary), 180);
-        setTimeout(() => injectIntoOpenModal(summary), 500);
-        return;
+    if (/إتمام الطلب وإدخال البيانات/i.test(t)) {
+      const snap = snapshotCart();
+      if (snap) {
+        window.__RIKAZ_CART_SNAP__ = snap;
+        setTimeout(() => renderCartInCheckoutModal(snap), 180);
+        setTimeout(() => renderCartInCheckoutModal(snap), 500);
       }
+    }
 
+    if (/إرسال الطلب عبر واتساب/i.test(t) && window.__RIKAZ_CART_SNAP__) {
+      const modal = target.closest('[role="dialog"], [aria-modal="true"], [class*="modal"]');
+      const snap = window.__RIKAZ_CART_SNAP__;
+      const msg = buildFinalWaMessage(snap, modal);
       e.preventDefault();
       e.stopPropagation();
       if (e.stopImmediatePropagation) e.stopImmediatePropagation();
-      window.open('https://wa.me/' + WA_NUM + '?text=' + encodeURIComponent(summary), '_blank', 'noopener,noreferrer');
+      window.__RIKAZ_CART_SNAP__ = null;
+      window.open('https://wa.me/' + WA_NUM + '?text=' + encodeURIComponent(msg), '_blank', 'noopener,noreferrer');
     }
   }, true);
 
