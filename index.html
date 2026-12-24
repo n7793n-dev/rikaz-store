@@ -2893,5 +2893,84 @@ function renderProducts() {
 })();
 </script>
 <!-- /RIKAZ_UI_CONTROLLER -->
+<!-- RIKAZ_FINAL_CART_SYNC -->
+<script>
+(function(){
+  if (window.__RIKAZ_FINAL_CART_SYNC__) return;
+  window.__RIKAZ_FINAL_CART_SYNC__ = true;
+
+  const WA_NUM = '967785084454';
+  const IG_URL = 'https://ig.me/m/rikaz.ye';
+
+  function syncModal(){
+    const modal = document.getElementById('checkoutModal');
+    if (!modal) return;
+
+    // إخفاء زر الواتساب المكرر داخل السلة
+    const dupWa = document.getElementById('waSubmitBtn');
+    if (dupWa) dupWa.style.display = 'none';
+
+    const btns = Array.from(modal.querySelectorAll('button, a'));
+    const waBtns = btns.filter(b => /واتساب/.test((b.textContent || '').trim()));
+    if (waBtns.length > 1) {
+      waBtns.slice(1).forEach(b => { b.style.display = 'none'; });
+    }
+
+    // إبقاء زر إنستغرام يفتح الخاص مباشرة مع نسخ ملخص سريع إن أمكن
+    btns.forEach(b => {
+      const t = (b.textContent || '').trim();
+      if (/إنستغرام/.test(t) && !b.dataset.rkIgOk) {
+        b.dataset.rkIgOk = '1';
+        b.addEventListener('click', function(){
+          try {
+            const total = (modal.innerText.match(/([0-9,]+)\s*ر\.ي/) || [])[0] || '';
+            const txt = 'طلب سلة من متجر ركاز' + (total ? ' - الإجمالي: ' + total : '');
+            navigator.clipboard && navigator.clipboard.writeText && navigator.clipboard.writeText(txt).catch(()=>{});
+          } catch(_){}
+        }, { passive: true });
+      }
+    });
+
+    // إرسال طلب السلة الكامل إلى واتساب
+    const mainWa = waBtns[0] || modal.querySelector('button[type="submit"], #submitOrderBtn');
+    if (mainWa && !mainWa.dataset.rkWaOk) {
+      mainWa.dataset.rkWaOk = '1';
+      mainWa.addEventListener('click', function(e){
+        const text = modal.innerText || '';
+        const total = (text.match(/([0-9,]+)\s*ر\.ي/) || [])[0] || '';
+        const inputs = Array.from(modal.querySelectorAll('input, textarea'));
+        const name = (inputs[0]?.value || '').trim();
+        const phone = (inputs[1]?.value || '').trim();
+        const addr = (inputs[inputs.length - 1]?.value || '').trim();
+        const pay = (modal.querySelector('select')?.value || 'الدفع عند الاستلام (داخل صنعاء)').trim();
+        const items = Array.from(modal.querySelectorAll('li, tr, [class*="cart-item"], [class*="item"]'))
+          .map(el => (el.innerText || '').replace(/\s+/g, ' ').trim())
+          .filter(t => t && t.length < 150 && !/الإجمالي|إغلاق|حذف|واتساب|إنستغرام/.test(t))
+          .slice(0, 10);
+
+        if (!total && !items.length) return;
+        e.preventDefault();
+        e.stopImmediatePropagation();
+
+        const msg = [
+          'طلب جديد من متجر ركاز',
+          items.length ? 'المنتجات:\n• ' + items.join('\n• ') : '',
+          total ? 'الإجمالي: ' + total : '',
+          name ? 'الاسم: ' + name : '',
+          phone ? 'الجوال: ' + phone : '',
+          addr ? 'العنوان: ' + addr : '',
+          'طريقة الدفع: ' + pay
+        ].filter(Boolean).join('\n');
+
+        window.location.href = 'https://wa.me/' + WA_NUM + '?text=' + encodeURIComponent(msg);
+      }, true);
+    }
+  }
+
+  document.addEventListener('click', () => setTimeout(syncModal, 80), true);
+  setTimeout(syncModal, 400);
+})();
+</script>
+<!-- /RIKAZ_FINAL_CART_SYNC -->
 </body>
 </html>
