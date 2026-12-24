@@ -3320,64 +3320,52 @@ nav a[href*="whatsapp.com"] {
   const IG_USER = 'rikaz.ye';
   const clean = v => String(v || '').replace(/\s+/g, ' ').trim();
 
-  function isPriceOrNoise(t){
-    const v = clean(t);
-    if (!v) return true;
-    if (/^[(\s]*[0-9,.\s]+(?:\s*(?:ر\.ي|ريال|YER))?[)\s]*$/i.test(v)) return true;
-    if (/^(مشاركة|استفسار|واتساب|انستقرام|إنستغرام|instagram|أضف|السلة|خصم|جديد|إغلاق|×|\+|-|🔗|RK-\d+)$/i.test(v)) return true;
+  function isJunk(v){
+    const t = clean(v);
+    if (!t || t.length < 3) return true;
+    if (/^[(\s]*[0-9,.\s]+(?:\s*(?:ر\.ي|ريال|YER))?[)\s]*$/i.test(t)) return true;
+    if (/^(مشاركة|استفسار|واتساب|انستقرام|إنستغرام|instagram|أضف|السلة|خصم|جديد|إغلاق|×|\+|-|🔗|RK-\d+|هذا المنتج)$/i.test(t)) return true;
     return false;
   }
 
-  function sanitizeTitle(v){
+  function sanitize(v){
     let t = clean(v);
     t = t.replace(/^(مرحباً?\s*متجر\s*ركاز[،,\s]*(أريد\s*استفساراً?\s*عن\s*(هذا\s*)?المنتج|لدي\s*استفسار\s*عن\s*(المنتج|منتج))[:：]?\s*)/i, '');
     t = t.replace(/^(🔗|مشاركة|استفسار|المنتج|الرمز\s*[:：]?\s*RK-\d+|منتج\s*من\s*متجر\s*ركاز)[:：\s-]*/i, '');
     t = t.replace(/\s*\([0-9,.\s]+(?:\s*(?:ر\.ي|ريال|YER))?\)\s*$/i, '');
     t = clean(t);
-    return isPriceOrNoise(t) ? '' : t;
+    return isJunk(t) ? '' : t;
+  }
+
+  function extractFromNode(node){
+    if (!node) return '';
+    const inner = String(node.innerText || '');
+    const lines = inner.split(/\r?\n/).map(clean).filter(Boolean);
+    for (const raw of lines) {
+      const cand = sanitize(raw.split(/•|\|/)[0]);
+      if (cand && !/ر\.ي|السعر|أضف إلى السلة|استفسار|مشاركة/i.test(cand)) {
+        return cand;
+      }
+    }
+    const img = node.querySelector && node.querySelector('img[alt]');
+    const alt = sanitize(img && img.alt);
+    if (alt) return alt;
+    return '';
   }
 
   function getTitleFromDesc(btn){
-    const scopes = [
-      btn.closest('[role="dialog"], [aria-modal="true"], .modal, [class*="modal"]'),
-      btn.closest('article, [class*="product-card"], [class*="product"], [class*="card"], li'),
-      btn.parentElement && btn.parentElement.closest('div')
-    ].filter(Boolean);
-
-    for (const box of scopes) {
-      const descSelectors = [
-        '[class*="desc"]', '[class*="description"]', '[class*="details"]',
-        'p', 'h1', 'h2', 'h3', 'h4', '[class*="title"]', '[class*="name"]'
-      ];
-      for (const sel of descSelectors) {
-        for (const el of box.querySelectorAll(sel)) {
-          if (el.closest('button, a') || el.classList.contains('rk-code-tag')) continue;
-          const raw = clean(el.textContent);
-          const line = raw.split(/\n|•|\|/)[0];
-          const t = sanitizeTitle(line);
-          if (t && t.length >= 3 && t.length <= 140 && !/ر\.ي|السعر/i.test(t)) {
-            return t;
-          }
-        }
-      }
-
-      const img = box.querySelector('img[alt]');
-      const alt = sanitizeTitle(img && img.alt);
-      if (alt) return alt;
+    let cur = btn.parentElement;
+    for (let step = 0; step < 7 && cur && cur !== document.body; step++) {
+      const found = extractFromNode(cur);
+      if (found) return found;
+      cur = cur.parentElement;
     }
 
-    const href = btn.getAttribute('href') || btn.href || '';
-    try {
-      const u = new URL(href, location.origin);
-      const txt = u.searchParams.get('text') || '';
-      const m = txt.match(/المنتج[:：]\s*([^\n]+)/i);
-      if (m) {
-        const t = sanitizeTitle(m[1]);
-        if (t) return t;
-      }
-    } catch(_){}
+    const modal = document.querySelector('[role="dialog"]:not(#rkInquiryOverlay), [aria-modal="true"]:not(#rkInquiryOverlay), .modal.show, .modal.open');
+    const fromModal = extractFromNode(modal);
+    if (fromModal) return fromModal;
 
-    const last = sanitizeTitle(window.__RIKAZ_LAST_TITLE__);
+    const last = sanitize(window.__RIKAZ_LAST_TITLE__);
     return last || 'هذا المنتج';
   }
 
