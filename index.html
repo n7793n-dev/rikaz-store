@@ -3318,14 +3318,30 @@ nav a[href*="whatsapp.com"] {
 
   const WA_NUM = '967785084454';
   const IG_USER = 'rikaz.ye';
-
   const clean = v => String(v || '').replace(/\s+/g, ' ').trim();
 
   function getProductTitle(btn){
+    const attrTitle = clean(
+      btn.getAttribute('data-product') ||
+      btn.getAttribute('data-title') ||
+      btn.dataset?.productTitle ||
+      ''
+    );
+    if (attrTitle) return attrTitle;
+
     const box = btn.closest('article, [class*="product"], [class*="card"], [role="dialog"], [aria-modal="true"], .modal');
-    if (!box) return 'المنتج';
-    const el = box.querySelector('h1, h2, h3, h4, [class*="title"], [class*="name"]');
-    return clean(el && el.textContent) || 'المنتج';
+    if (!box) return 'غير محدد';
+
+    const heading = box.querySelector('h1, h2, h3, h4, [class*="title"], [class*="product-name"], [class*="name"]');
+    const hText = clean(heading && heading.textContent);
+    if (hText && !/استفسار|واتساب|انستقرام|إنستغرام|أضف|السلة/i.test(hText)) return hText;
+
+    const lines = (box.innerText || '')
+      .split('\n')
+      .map(clean)
+      .filter(l => l && !/ر\.ي|استفسار|واتساب|انستقرام|إنستغرام|أضف|السلة|خصم|جديد|×/i.test(l));
+
+    return lines[0] || 'غير محدد';
   }
 
   function openInquiryModal(channel, productTitle){
@@ -3385,8 +3401,7 @@ nav a[href*="whatsapp.com"] {
     const btn = e.target && e.target.closest ? e.target.closest('button, a') : null;
     if (!btn || btn.closest('#rkInquiryOverlay')) return;
     const t = clean(btn.textContent);
-    const isInquiry = /استفسار/i.test(t);
-    if (!isInquiry) return;
+    if (!/استفسار/i.test(t)) return;
 
     const isIg = /انستقرام|إنستغرام|instagram/i.test(t) || /instagram/i.test(btn.href || '');
     const channel = isIg ? 'ig' : 'wa';
