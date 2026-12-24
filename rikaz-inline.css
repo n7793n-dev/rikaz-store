@@ -1,0 +1,18 @@
+.rk-btn-full {
+  width: 100%;
+  justify-content: center;
+  padding: 12px;
+}
+.rk-btn-compact {
+  width: 100%;
+  justify-content: center;
+  padding: 10px;
+}
+.rk-note-muted {
+  font-size: 11px;
+  color: var(--muted);
+}
+.rk-box-error {
+  padding: 16px;
+  color: #f87171;
+}
