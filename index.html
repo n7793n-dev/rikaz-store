@@ -1306,7 +1306,12 @@
         return { ...item, images: imgs, image: item.image || imgs[0] || "" };
       });
       localStorage.setItem("rikaz_products_backup_v3", JSON.stringify(state.products));
-    } catch (e) {}
+      if (typeof renderCats === "function") renderCats();
+      if (typeof renderSubCats === "function") renderSubCats();
+      if (typeof renderProducts === "function") renderProducts();
+    } catch (e) {
+      console.error("loadFromGoogleSheets error:", e);
+    }
   }
 
     function updateProductsJsonLd(products) {
