@@ -3002,39 +3002,6 @@ function renderProducts() {
 })();
 </script>
 <!-- /RIKAZ_CART_DIRECT_PARITY -->
-<!-- RIKAZ_HEADER_IG_PROFILE -->
-<style>
-/* إخفاء رابط واتساب في الهيدر فقط وليس داخل كروت المنتجات */
-header a[href*="wa.me"],
-header a[href*="whatsapp.com"],
-nav a[href*="wa.me"],
-nav a[href*="whatsapp.com"] {
-  display: none !important;
-}
-</style>
-<script>
-(function(){
-  if (window.__RIKAZ_HEADER_IG_PROFILE__) return;
-  window.__RIKAZ_HEADER_IG_PROFILE__ = true;
-  const IG_URL = 'https://www.instagram.com/rikaz.ye/';
-  function runHeader(){
-    document.querySelectorAll('header a, header button, nav a, nav button').forEach(el => {
-      if (el.closest('article, [class*="product-card"], [class*="card"], section')) return;
-      const t = (el.textContent || '').replace(/\s+/g, ' ').trim();
-      const h = (el.getAttribute('href') || '').toLowerCase();
-      if (t === 'واتساب' || h.includes('wa.me')) el.style.setProperty('display', 'none', 'important');
-      if (t === 'إنستغرام' || h.includes('ig.me')) {
-        el.textContent = 'حسابنا على إنستغرام';
-        if (el.tagName === 'A') { el.href = IG_URL; el.target = '_blank'; el.rel = 'noopener noreferrer'; }
-      }
-    });
-  }
-  runHeader();
-  setInterval(runHeader, 1000);
-})();
-</script>
-<!-- /RIKAZ_HEADER_IG_PROFILE -->
-
 <!-- RIKAZ_PRODUCT_INQUIRY_BTNS -->
 <style>
 .rk-prod-inq-row {
@@ -3148,5 +3115,69 @@ nav a[href*="whatsapp.com"] {
 })();
 </script>
 <!-- /RIKAZ_PRODUCT_INQUIRY_BTNS -->
+<!-- RIKAZ_HEADER_IG_PROFILE -->
+<style>
+header a[href*="wa.me"],
+header a[href*="whatsapp.com"],
+nav a[href*="wa.me"],
+nav a[href*="whatsapp.com"] {
+  display: none !important;
+}
+</style>
+<script>
+(function(){
+  if (window.__RIKAZ_HEADER_IG_PROFILE__) return;
+  window.__RIKAZ_HEADER_IG_PROFILE__ = true;
+
+  const IG_PROFILE_URL = 'https://www.instagram.com/rikaz.ye/';
+
+  function syncHeaderProfileLink(){
+    const nodes = Array.from(document.querySelectorAll('header a, header button, nav a, nav button, a, button'));
+    nodes.forEach(el => {
+      if (el.closest('article, [class*="product-card"], [class*="card"], section, .rk-prod-inq-row')) return;
+      const rect = el.getBoundingClientRect();
+      if (rect.top > 320 && !el.closest('header, nav')) return;
+
+      const txt = (el.textContent || '').replace(/\s+/g, ' ').trim();
+      const href = (el.getAttribute('href') || '').toLowerCase();
+
+      if (txt === 'واتساب' || href.includes('wa.me') || href.includes('whatsapp.com')) {
+        el.style.setProperty('display', 'none', 'important');
+        return;
+      }
+
+      const isHeaderIg =
+        txt === 'إنستغرام' ||
+        txt === 'حسابنا على إنستغرام' ||
+        href.includes('ig.me/m/rikaz.ye') ||
+        (href.includes('instagram.com') && !el.closest('[class*="hero"]'));
+
+      if (isHeaderIg) {
+        el.textContent = 'حسابنا على إنستغرام';
+        if (el.tagName === 'A') {
+          el.setAttribute('href', IG_PROFILE_URL);
+          el.setAttribute('target', '_blank');
+          el.setAttribute('rel', 'noopener noreferrer');
+        }
+        if (!el.dataset.rkProfileHardBound) {
+          el.dataset.rkProfileHardBound = '1';
+          el.addEventListener('click', function(e){
+            e.preventDefault();
+            e.stopPropagation();
+            if (typeof e.stopImmediatePropagation === 'function') e.stopImmediatePropagation();
+            window.location.assign(IG_PROFILE_URL);
+          }, true);
+        }
+      }
+    });
+  }
+
+  syncHeaderProfileLink();
+  setInterval(syncHeaderProfileLink, 600);
+  const obs = new MutationObserver(syncHeaderProfileLink);
+  obs.observe(document.body || document.documentElement, { childList: true, subtree: true });
+})();
+</script>
+<!-- /RIKAZ_HEADER_IG_PROFILE -->
 </body>
 </html>
