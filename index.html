@@ -1630,7 +1630,7 @@
           matchCat = p.category === state.selectedCategory;
         }
         const matchSub = state.selectedSubCategory === 'الكل' || p.subCategory === state.selectedSubCategory;
-        const matchQ = !q || p.name.toLowerCase().includes(q) || p.description.toLowerCase().includes(q) || p.category.toLowerCase().includes(q) || (p.subCategory && p.subCategory.toLowerCase().includes(q));
+        const matchQ = !q || String(p.name || '').toLowerCase().includes(q) || String(p.description || '').toLowerCase().includes(q) || String(p.category || '').toLowerCase().includes(q) || (p.subCategory && p.subCategory.toLowerCase().includes(q));
         return matchCat && matchSub && matchQ;
       });
       if (state.sortBy === 'price-asc') list = [...list].sort((a, b) => a.price - b.price);
