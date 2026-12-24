@@ -3002,9 +3002,41 @@ function renderProducts() {
 })();
 </script>
 <!-- /RIKAZ_CART_DIRECT_PARITY -->
+<!-- RIKAZ_HEADER_IG_PROFILE -->
+<style>
+/* إخفاء رابط واتساب في الهيدر فقط وليس داخل كروت المنتجات */
+header a[href*="wa.me"],
+header a[href*="whatsapp.com"],
+nav a[href*="wa.me"],
+nav a[href*="whatsapp.com"] {
+  display: none !important;
+}
+</style>
+<script>
+(function(){
+  if (window.__RIKAZ_HEADER_IG_PROFILE__) return;
+  window.__RIKAZ_HEADER_IG_PROFILE__ = true;
+  const IG_URL = 'https://www.instagram.com/rikaz.ye/';
+  function runHeader(){
+    document.querySelectorAll('header a, header button, nav a, nav button').forEach(el => {
+      if (el.closest('article, [class*="product-card"], [class*="card"], section')) return;
+      const t = (el.textContent || '').replace(/\s+/g, ' ').trim();
+      const h = (el.getAttribute('href') || '').toLowerCase();
+      if (t === 'واتساب' || h.includes('wa.me')) el.style.setProperty('display', 'none', 'important');
+      if (t === 'إنستغرام' || h.includes('ig.me')) {
+        el.textContent = 'حسابنا على إنستغرام';
+        if (el.tagName === 'A') { el.href = IG_URL; el.target = '_blank'; el.rel = 'noopener noreferrer'; }
+      }
+    });
+  }
+  runHeader();
+  setInterval(runHeader, 1000);
+})();
+</script>
+<!-- /RIKAZ_HEADER_IG_PROFILE -->
+
 <!-- RIKAZ_PRODUCT_INQUIRY_BTNS -->
 <style>
-#rkInquiryBtn { display: none !important; }
 .rk-prod-inq-row {
   display: grid;
   grid-template-columns: 1fr 1fr;
@@ -3013,21 +3045,23 @@ function renderProducts() {
 }
 .rk-btn-wa-inq,
 .rk-btn-ig-inq {
-  display: inline-flex;
+  display: flex;
+  flex-direction: column;
   align-items: center;
   justify-content: center;
-  gap: 6px;
-  padding: 9px 10px;
+  gap: 2px;
+  padding: 8px 10px;
   border-radius: 12px;
-  font-size: 13px;
-  font-weight: 700;
   text-decoration: none;
   cursor: pointer;
   border: none;
   color: #fff;
+  line-height: 1.2;
 }
 .rk-btn-wa-inq { background: #16a34a; }
 .rk-btn-ig-inq { background: #e11d48; }
+.rk-inq-main { font-size: 13px; font-weight: 700; }
+.rk-inq-sub  { font-size: 10px; font-weight: 500; opacity: 0.92; }
 </style>
 <script>
 (function(){
@@ -3037,65 +3071,58 @@ function renderProducts() {
   const WA_NUM = '967785084454';
   const IG_URL = 'https://ig.me/m/rikaz.ye';
 
-  function cleanHeaderInquiry(){
-    const header = document.querySelector('header');
-    if (!header) return;
-    header.querySelectorAll('a, button').forEach(el => {
-      const t = (el.textContent || '').replace(/\s+/g, ' ').trim();
-      if (t === 'استفسار') el.remove();
-    });
-  }
-
-  function getProductTitle(card){
+  function getTitle(card){
     const h = card.querySelector('h1, h2, h3, h4, [class*="title"], [class*="name"]');
-    const t = (h && h.textContent || '').replace(/\s+/g, ' ').trim();
-    return t || 'منتج من متجر ركاز';
+    return ((h && h.textContent) || 'منتج من متجر ركاز').replace(/\s+/g, ' ').trim();
   }
 
-  function getProductPrice(card){
+  function getPrice(card){
     const m = (card.innerText || '').match(/[0-9,]+\s*ر\.ي/);
     return m ? m[0].trim() : '';
   }
 
-  function injectButtons(){
-    cleanHeaderInquiry();
+  function buildBtn(cls, href, subText, onClick){
+    const a = document.createElement('a');
+    a.className = cls;
+    a.href = href;
+    a.target = '_blank';
+    a.rel = 'noopener noreferrer';
 
-    // احذف أي صفوف مكررة أولاً ثم أبقِ واحداً فقط في أعمق كرت منتج
-    const allRows = Array.from(document.querySelectorAll('.rk-prod-inq-row'));
-    const candidates = Array.from(document.querySelectorAll('article, [class*="product-card"], [class*="card"]'))
+    const main = document.createElement('span');
+    main.className = 'rk-inq-main';
+    main.textContent = 'استفسار عن المنتج';
+
+    const sub = document.createElement('span');
+    sub.className = 'rk-inq-sub';
+    sub.textContent = subText;
+
+    a.appendChild(main);
+    a.appendChild(sub);
+    if (onClick) a.addEventListener('click', onClick);
+    return a;
+  }
+
+  function inject(){
+    document.querySelectorAll('.rk-prod-inq-row').forEach(r => r.remove());
+
+    const cards = Array.from(document.querySelectorAll('article, [class*="product-card"], [class*="card"]'))
       .filter(el => {
         const text = el.innerText || '';
-        const hasProd = /ر\.ي/.test(text) && /للسلة|واتساب/.test(text);
-        if (!hasProd) return false;
-        const hasNestedProd = Array.from(el.querySelectorAll('article, [class*="product-card"], [class*="card"]'))
-          .some(child => child !== el && /ر\.ي/.test(child.innerText || '') && /للسلة|واتساب/.test(child.innerText || ''));
-        return !hasNestedProd;
+        if (!(/ر\.ي/.test(text) && /للسلة|واتساب|إنستغرام/.test(text))) return false;
+        return !Array.from(el.querySelectorAll('article, [class*="product-card"], [class*="card"]'))
+          .some(child => child !== el && /ر\.ي/.test(child.innerText || '') && /للسلة|واتساب|إنستغرام/.test(child.innerText || ''));
       });
 
-    allRows.forEach(r => r.remove());
-
-    candidates.forEach(card => {
-      const title = getProductTitle(card);
-      const price = getProductPrice(card);
+    cards.forEach(card => {
+      const title = getTitle(card);
+      const price = getPrice(card);
       const msg = 'مرحباً متجر ركاز، لدي استفسار عن المنتج: ' + title + (price ? ' (' + price + ')' : '');
 
       const row = document.createElement('div');
       row.className = 'rk-prod-inq-row';
 
-      const wa = document.createElement('a');
-      wa.className = 'rk-btn-wa-inq';
-      wa.target = '_blank';
-      wa.rel = 'noopener noreferrer';
-      wa.href = 'https://wa.me/' + WA_NUM + '?text=' + encodeURIComponent(msg);
-      wa.textContent = 'استفسار عن المنتج';
-
-      const ig = document.createElement('a');
-      ig.className = 'rk-btn-ig-inq';
-      ig.target = '_blank';
-      ig.rel = 'noopener noreferrer';
-      ig.href = IG_URL;
-      ig.textContent = 'استفسار عن المنتج';
-      ig.addEventListener('click', function(){
+      const wa = buildBtn('rk-btn-wa-inq', 'https://wa.me/' + WA_NUM + '?text=' + encodeURIComponent(msg), 'عبر واتساب');
+      const ig = buildBtn('rk-btn-ig-inq', IG_URL, 'عبر إنستغرام', function(){
         try {
           if (navigator.clipboard && navigator.clipboard.writeText) {
             navigator.clipboard.writeText(msg).catch(() => {});
@@ -3111,41 +3138,15 @@ function renderProducts() {
     });
   }
 
-  injectButtons();
+  inject();
   let timer = null;
   const obs = new MutationObserver(() => {
     clearTimeout(timer);
-    timer = setTimeout(injectButtons, 150);
+    timer = setTimeout(inject, 150);
   });
   obs.observe(document.body || document.documentElement, { childList: true, subtree: true });
 })();
 </script>
 <!-- /RIKAZ_PRODUCT_INQUIRY_BTNS -->
-<!-- RIKAZ_HEADER_IG_PROFILE -->
-<style>
-a[href*="wa.me"], a[href*="whatsapp.com"] { display: none !important; }
-</style>
-<script>
-(function(){
-  if (window.__RIKAZ_HEADER_IG_PROFILE__) return;
-  window.__RIKAZ_HEADER_IG_PROFILE__ = true;
-  const IG_URL = 'https://www.instagram.com/rikaz.ye/';
-  function run(){
-    document.querySelectorAll('a, button').forEach(el => {
-      if (el.closest('article, [class*="product-card"], [class*="card"], section')) return;
-      const t = (el.textContent || '').replace(/\s+/g, ' ').trim();
-      const h = (el.getAttribute('href') || '').toLowerCase();
-      if (t === 'واتساب' || h.includes('wa.me')) el.style.setProperty('display', 'none', 'important');
-      if (t === 'إنستغرام' || h.includes('ig.me')) {
-        el.textContent = 'حسابنا على إنستغرام';
-        if (el.tagName === 'A') { el.href = IG_URL; el.target = '_blank'; el.rel = 'noopener noreferrer'; }
-      }
-    });
-  }
-  run();
-  setInterval(run, 1000);
-})();
-</script>
-<!-- /RIKAZ_HEADER_IG_PROFILE -->
 </body>
 </html>
