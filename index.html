@@ -3360,13 +3360,72 @@ nav a[href*="whatsapp.com"] {
 <!-- RIKAZ_CART_MODAL_SEND -->
 <script>
 (function(){
-  if (window.__RIKAZ_CART_MODAL_SEND__) return;
-  window.__RIKAZ_CART_MODAL_SEND__ = true;
+  if (window.__RIKAZ_CART_STORE_V6__) return;
+  window.__RIKAZ_CART_STORE_V6__ = true;
 
   const WA_NUM = '967785084454';
-  const IG_URL = 'https://www.instagram.com/rikaz.ye/';
 
   function clean(v){ return String(v || '').replace(/\s+/g, ' ').trim(); }
+
+  function fmtPrice(val){
+    if (val === undefined || val === null || val === '') return '';
+    if (typeof val === 'number') return val.toLocaleString('en-US') + ' ر.ي';
+    const t = clean(val);
+    return /ر\.ي/.test(t) ? t : t + ' ر.ي';
+  }
+
+  function loadBackupCatalog(){
+    const map = new Map();
+    try {
+      const raw = localStorage.getItem('rikaz_products_backup_v3');
+      const arr = raw ? JSON.parse(raw) : [];
+      if (Array.isArray(arr)) {
+        arr.forEach(pr => {
+          const title = clean(pr.title || pr.name || pr.productName || '');
+          if (!title) return;
+          const cat = clean(pr.category || pr.section || '');
+          const sub = clean(pr.subCategory || pr.subcategory || pr.sub_category || '');
+          const fullCat = [cat, sub].filter(Boolean).join(' • ') || 'غير محدد';
+          map.set(title.toLowerCase(), { cat: fullCat, price: fmtPrice(pr.price || pr.unitPrice || '') });
+        });
+      }
+    } catch (_) {}
+    return map;
+  }
+
+  function readStoreCart(){
+    const catalog = loadBackupCatalog();
+    try {
+      const raw = localStorage.getItem('rikaz_store_v6');
+      if (!raw) return null;
+      const st = JSON.parse(raw);
+      const cartArr = Array.isArray(st) ? st : (st && (st.cart || st.cartItems || st.items || (st.state && st.state.cart))) || [];
+      if (!Array.isArray(cartArr) || !cartArr.length) return null;
+
+      const items = cartArr.map(entry => {
+        const pr = (entry && (entry.product || entry.item)) || entry || {};
+        const title = clean(pr.title || pr.name || pr.productName || entry.title || '');
+        if (!title) return null;
+        const qty = Number(entry.qty || entry.quantity || entry.count || pr.qty || 1) || 1;
+        const meta = catalog.get(title.toLowerCase()) || {};
+        const cat = clean(pr.category || entry.category || '');
+        const sub = clean(pr.subCategory || pr.subcategory || entry.subCategory || '');
+        const fullCat = [cat, sub].filter(Boolean).join(' • ') || meta.cat || 'غير محدد';
+        const price = fmtPrice(pr.price || entry.price || meta.price || '');
+        return { title, qty, cat: fullCat, price };
+      }).filter(Boolean);
+
+      if (!items.length) return null;
+      return {
+        items,
+        delivery: clean((st && (st.delivery || st.deliveryZone || st.shipping)) || ''),
+        deliveryFee: fmtPrice((st && (st.deliveryFee || st.shippingFee)) || ''),
+        total: fmtPrice((st && (st.total || st.grandTotal)) || '')
+      };
+    } catch (_) {
+      return null;
+    }
+  }
 
   function isVisible(el){
     if (!el) return false;
@@ -3375,67 +3434,25 @@ nav a[href*="whatsapp.com"] {
     return r.width > 120 && r.height > 120 && st.display !== 'none' && st.visibility !== 'hidden' && st.opacity !== '0';
   }
 
-  function getCatalogMap(){
-    const map = new Map();
-    document.querySelectorAll('article, [class*="product-card"], [class*="card"]').forEach(card => {
-      if (card.closest('[role="dialog"], [aria-modal="true"], [class*="modal"]')) return;
-      const h = card.querySelector('h1, h2, h3, h4, [class*="title"], [class*="name"]');
-      const title = clean(h && h.textContent);
-      if (!title) return;
-      const txt = card.innerText || '';
-      const catM = txt.match(/([^\n]*•[^\n]*)/);
-      const priceM = txt.match(/[0-9,]+\s*ر\.ي/);
-      map.set(title.toLowerCase(), {
-        cat: catM ? clean(catM[1]) : '',
-        price: priceM ? clean(priceM[0]) : ''
-      });
-    });
-    return map;
-  }
-
-  function readCartSnapshot(){
-    const catalog = getCatalogMap();
-    const keys = Object.keys(localStorage || {}).filter(k => /cart|basket|rikaz/i.test(k));
-    for (const k of keys) {
-      try {
-        const raw = JSON.parse(localStorage.getItem(k));
-        const arr = Array.isArray(raw) ? raw : (raw && Array.isArray(raw.items) ? raw.items : null);
-        if (arr && arr.length) {
-          return arr.slice(0, 25).map(it => {
-            const title = clean(it.title || it.name || it.productName || '');
-            const qty = Number(it.qty || it.quantity || it.count || 1) || 1;
-            const meta = catalog.get(title.toLowerCase()) || {};
-            const priceVal = it.price || it.unitPrice || meta.price || '';
-            const price = typeof priceVal === 'number' ? priceVal.toLocaleString('en-US') + ' ر.ي' : clean(priceVal);
-            return {
-              title,
-              qty,
-              cat: clean(it.category || it.subCategory || it.section || meta.cat || 'غير محدد'),
-              price
-            };
-          }).filter(x => x.title);
-        }
-      } catch (_) {}
-    }
-    return [];
-  }
-
-  function buildMessage(modal, items){
+  function buildMessage(modal, snap){
     const inputs = modal ? Array.from(modal.querySelectorAll('input, textarea, select')) : [];
     const name = clean((inputs[0] && inputs[0].value) || '');
     const phone = clean((inputs[1] && inputs[1].value) || '');
     const addr = clean((inputs[2] && inputs[2].value) || '');
     const pay = clean((inputs.find(i => i.tagName === 'SELECT') && inputs.find(i => i.tagName === 'SELECT').value) || 'الدفع عند الاستلام');
     const note = clean((inputs.find(i => i.tagName === 'TEXTAREA') && inputs.find(i => i.tagName === 'TEXTAREA').value) || '');
+
     const totalM = (modal && modal.innerText || '').match(/([0-9,]+\s*ر\.ي)\s*الإجمالي المطلوب|الإجمالي المطلوب[:\s]*([0-9,]+\s*ر\.ي)/i);
-    const total = totalM ? clean(totalM[1] || totalM[2]) : '';
+    const total = (totalM && clean(totalM[1] || totalM[2])) || (snap && snap.total) || '';
 
     const lines = ['مرحباً متجر ركاز، أرغب في طلب:'];
-    items.forEach((it, idx) => {
+    (snap.items || []).forEach((it, idx) => {
       lines.push(`${idx + 1}. المنتج: ${it.title}${it.qty > 1 ? ` (الكمية: ${it.qty})` : ''}`);
       lines.push(`   • القسم: ${it.cat}`);
       if (it.price) lines.push(`   • السعر: ${it.price}`);
     });
+    if (snap.delivery) lines.push(`• التوصيل: ${snap.delivery}`);
+    if (snap.deliveryFee) lines.push(`• رسوم التوصيل: ${snap.deliveryFee}`);
     if (total) lines.push(`• الإجمالي المطلوب: ${total}`);
 
     lines.push('', 'بيانات العميل:');
@@ -3454,27 +3471,25 @@ nav a[href*="whatsapp.com"] {
     const t = clean(btn.textContent);
 
     if (t === 'إتمام الطلب وإدخال البيانات') {
-      const snap = readCartSnapshot();
-      if (snap.length) window.__RIKAZ_LAST_CART__ = snap;
+      const snap = readStoreCart();
+      if (snap && snap.items.length) window.__RIKAZ_STORE_SNAP__ = snap;
     }
 
     if (t === 'إرسال الطلب عبر واتساب') {
+      const snap = window.__RIKAZ_STORE_SNAP__ || readStoreCart();
+      if (!snap || !snap.items || !snap.items.length) return;
       const modal = btn.closest('[role="dialog"], [aria-modal="true"], [class*="modal"]') ||
         Array.from(document.querySelectorAll('[role="dialog"], [aria-modal="true"], [class*="modal"]')).find(isVisible);
-      const items = (window.__RIKAZ_LAST_CART__ && window.__RIKAZ_LAST_CART__.length)
-        ? window.__RIKAZ_LAST_CART__
-        : readCartSnapshot();
-      if (items.length) {
-        e.preventDefault();
-        e.stopPropagation();
-        if (e.stopImmediatePropagation) e.stopImmediatePropagation();
-        const msg = buildMessage(modal, items);
-        window.open('https://wa.me/' + WA_NUM + '?text=' + encodeURIComponent(msg), '_blank', 'noopener,noreferrer');
-      }
+      e.preventDefault();
+      e.stopPropagation();
+      if (e.stopImmediatePropagation) e.stopImmediatePropagation();
+      const msg = buildMessage(modal, snap);
+      window.__RIKAZ_STORE_SNAP__ = null;
+      window.open('https://wa.me/' + WA_NUM + '?text=' + encodeURIComponent(msg), '_blank', 'noopener,noreferrer');
     }
   }, true);
 })();
 </script>
-<!-- /RIKAZ_CART_MODAL_SEND -->
+<!-- /RIKAZ_CART_STORE_V6 -->
 </body>
 </html>
