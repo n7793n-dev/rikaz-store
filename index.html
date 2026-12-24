@@ -2695,5 +2695,58 @@ function renderProducts() {
   }, true);
 })();
 </script>
+<!-- RIKAZ_CART_WA_BTN_HOOK -->
+<script>
+(function(){
+  const WA_NUM = '967785084454';
+
+  function ensureCartWaBtn(){
+    const modal = document.getElementById('checkoutModal');
+    if (!modal) return;
+    if (document.getElementById('rikazCartWaBtn')) return;
+
+    const form = modal.querySelector('form') || modal;
+    const btn = document.createElement('button');
+    btn.type = 'button';
+    btn.id = 'rikazCartWaBtn';
+    btn.className = 'btn btn-wa';
+    btn.textContent = 'اطلب عبر واتساب';
+    btn.style.cssText = 'width:100%;justify-content:center;padding:12px;margin-top:10px;';
+
+    const submitBtn = modal.querySelector('button[type="submit"], #waSendLink');
+    if (submitBtn && submitBtn.parentNode) {
+      submitBtn.parentNode.insertBefore(btn, submitBtn.nextSibling);
+    } else {
+      form.appendChild(btn);
+    }
+
+    btn.addEventListener('click', function(){
+      const vals = Array.from(modal.querySelectorAll('input, select, textarea'))
+        .map(el => (el.value || '').trim())
+        .filter(Boolean);
+      const totalEl = document.getElementById('checkoutTotalDisplay');
+      const totalTxt = totalEl ? (totalEl.textContent || '').trim() : '';
+      const msg = `طلب سلة من *متجر ركاز*\n${totalTxt ? 'الإجمالي: ' + totalTxt + '\n' : ''}البيانات: ${vals.join(' | ')}`;
+      const url = `https://wa.me/${WA_NUM}?text=${encodeURIComponent(msg)}`;
+      try {
+        const w = window.open(url, '_blank', 'noopener');
+        if (!w) window.location.href = url;
+      } catch (_) {
+        window.location.href = url;
+      }
+    });
+  }
+
+  document.addEventListener('click', function(e){
+    if (e.target.closest('[data-open-cart], #openCartBtn, .cart-btn')) {
+      setTimeout(ensureCartWaBtn, 120);
+    }
+  }, true);
+
+  const obs = new MutationObserver(ensureCartWaBtn);
+  obs.observe(document.documentElement, { childList: true, subtree: true });
+  ensureCartWaBtn();
+})();
+</script>
 </body>
 </html>
