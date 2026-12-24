@@ -1118,6 +1118,7 @@
   <div id="toastEl" class="toast hidden"></div>
 
   <script>
+  <script src="/rikaz-frontend-helpers.js"></script>
     const WHATSAPP_NUMBER = '967785084454';
     const INSTAGRAM_USERNAME = 'rikaz.ye';
     const SHEET_CSV_URL = '/api/store?type=products';
@@ -1293,64 +1294,20 @@
     }
 
     async function loadFromGoogleSheets() {
-      try {
-        const res = await fetch(SHEET_CSV_URL + (SHEET_CSV_URL.includes('?') ? '&' : '?') + 't=' + Date.now());
-        if (!res.ok) return;
-        const text = await res.text();
-        const rows = parseCSV(text);
-        if (rows.length < 2) return;
-
-        const headers = rows[0].map(h => (h || '').trim());
-        const findCol = (names, fallbackIdx) => {
-          const found = headers.findIndex(h => names.includes(h));
-          return found !== -1 ? found : fallbackIdx;
-        };
-
-        const idxUsage = findCol(['طريقة الاستخدام', 'دليل الاستخدام', 'طريقة_الاستخدام', 'how_to_use'], 12);
-        const idxSafety = findCol(['تنبيه الاستخدام', 'تنبيه السلامة / العناية', 'تنبيه_الاستخدام', 'safety_tip'], 13);
-        const idxAfter = findCol(['ميزة ما بعد الشراء', 'ما بعد البيع / الاستبدال', 'ميزة_ما_بعد_الشراء', 'after_purchase'], 14);
-
-        const parsed = rows.slice(1).map((cols, idx) => {
-          const name = (cols[0] || '').trim();
-          let category = (cols[1] || 'متنوع').trim();
-          if (category === 'مكتبة') category = 'المكتبة';
-          const price = Number((cols[2] || '0').replace(/[^\d.]/g, '')) || 0;
-          const badge = (cols[3] || '').trim();
-          const emoji = (cols[4] || '📦').trim();
-          const description = (cols[5] || '').trim();
-          const subCategory = (cols[6] || '').trim();
-          const rawImage = (cols[7] || '').trim();
-          const images = parseImageList(rawImage);
-          const image = images[0] || '';
-          const oldPrice = Number((cols[8] || '0').replace(/[^\d.]/g, '')) || 0;
-          const status = (cols[9] || 'متوفر').trim();
-          const rating = (cols[10] || '').trim();
-          const sampleUrl = (cols[11] || '').trim();
-          const usageGuide = (cols[idxUsage] || '').trim();
-          const safetyTip = (cols[idxSafety] || '').trim();
-          const afterPurchase = (cols[idxAfter] || '').trim();
-          if (!name || !price) return null;
-          return {
-            id: 's_' + (idx + 1),
-            name, category, subCategory, price, oldPrice, status, rating,
-            badge, emoji, image, images, sampleUrl,
-            usageGuide, safetyTip, afterPurchase,
-            bg: GRADIENTS[idx % GRADIENTS.length],
-            description
-          };
-        }).filter(Boolean);
-        if (parsed.length > 0) {
-          state.products = parsed;
-          try { localStorage.setItem('rikaz_products_backup_v3', JSON.stringify(parsed)); } catch (e) {}
-          renderCats();
-          renderSubCats();
-          renderProducts();
-          renderCart();
-          updateProductsJsonLd(parsed);
-          checkInitialProductParam();
-        }
-      } catch (e) {}
-    }
+    try {
+      const items = typeof loadRikazProducts === "function"
+        ? await loadRikazProducts()
+        : (await (await fetch("/api/products")).json()).items || [];
+      if (!Array.isArray(items) || !items.length) return;
+      state.products = items.map((item) => {
+        const imgs = Array.isArray(item.images) && item.images.length
+          ? item.images
+          : (typeof parseImageList === "function" ? parseImageList(item.image) : (item.image ? [item.image] : []));
+        return { ...item, images: imgs, image: item.image || imgs[0] || "" };
+      });
+      localStorage.setItem("rikaz_products_backup_v3", JSON.stringify(state.products));
+    } catch (e) {}
+  }
 
     function updateProductsJsonLd(products) {
       try {
