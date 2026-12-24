@@ -860,6 +860,17 @@
 {"@context":"https://schema.org","@type":"Organization","name":"متجر ركاز","url":"https://rikaz-ye.vercel.app/","sameAs":["https://www.instagram.com/rikaz.ye/"]}
 </script>
 <!-- /RIKAZ_SEO_EXTRA -->
+<script>
+window.__rkSafeUrl = function(u, fallback){
+  try{
+    const str = String(u || "").trim();
+    if(!str) return fallback || "#";
+    if(str.startsWith("/") || str.startsWith("#")) return str;
+    const parsed = new URL(str, location.origin);
+    return (parsed.protocol === "https:" || parsed.protocol === "http:") ? parsed.href : (fallback || "#");
+  }catch(_){ return fallback || "#"; }
+};
+</script>
 </head>
 <body>
 <h1 class="rk-seo-h1" style="position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;">متجر ركاز</h1><!-- RIKAZ_H1_SEO -->
@@ -877,8 +888,8 @@
       </div>
       <div class="actions">
         <button id="openInstallBtn" type="button" class="btn btn-outline">تطبيق</button>
-        <a href="#checkoutForm" data-direct-wa="1" target="_blank" rel="noopener" class="btn btn-wa">واتساب</a>
-        <a href="https://instagram.com/rikaz.ye" target="_blank" rel="noopener" class="btn btn-ig">إنستغرام</a>
+        <a href="#checkoutForm" data-direct-wa="1" target="_blank" rel="noopener noreferrer" class="btn btn-wa">واتساب</a>
+        <a href="https://instagram.com/rikaz.ye" target="_blank" rel="noopener noreferrer" class="btn btn-ig">إنستغرام</a>
         <button id="openCartBtn" type="button" class="btn btn-dark">
           <span>السلة</span>
           <span id="cartBadge" class="badge">0</span>
@@ -898,8 +909,8 @@
       <div class="hero-btns">
         <a href="#catalogSection" class="btn btn-accent">تصفح المنتجات</a>
         <a href="#trustSection" class="btn btn-outline">كيف نضمن حقك؟</a>
-        <a href="#checkoutForm" data-direct-wa="1" target="_blank" rel="noopener" class="btn btn-wa">تواصل عبر واتساب</a>
-        <a href="https://instagram.com/rikaz.ye" target="_blank" rel="noopener" class="btn btn-ig">تواصل عبر إنستغرام</a>
+        <a href="#checkoutForm" data-direct-wa="1" target="_blank" rel="noopener noreferrer" class="btn btn-wa">تواصل عبر واتساب</a>
+        <a href="https://instagram.com/rikaz.ye" target="_blank" rel="noopener noreferrer" class="btn btn-ig">تواصل عبر إنستغرام</a>
         <button type="button" class="btn btn-outline customer-palette-btn" onclick="toggleCustomerPalette()">🎨 ألوان الواجهة</button>
       </div>
       <div class="hero-trust">
@@ -937,7 +948,7 @@
         <h3>عينة مجانية للبداية — جرّب جودة ملفاتنا قبل الشراء</h3>
         <p>متردد قبل شراء كتاب أو ملف PDF؟ تصفح صفحات العينة داخل المتجر أو اطلبها مجاناً على واتساب لتتأكد من وضوح التنسيق وجودة المحتوى قبل أن تدفع أي مبلغ.</p>
       </div>
-      <a href="#quickWaModal" data-orig-wa="1?text=%D9%85%D8%B1%D8%AD%D8%A8%D8%A7%D9%8B%20%D9%85%D8%AA%D8%AC%D8%B1%20%D8%B1%D9%83%D8%A7%D8%B2%D8%8C%20%D8%A3%D8%B1%D8%BA%D8%A8%20%D9%81%D9%8A%20%D8%A7%D9%84%D8%AD%D8%B5%D9%88%D9%84%20%D8%B9%D9%84%D9%89%20%D8%B9%D9%8A%D9%86%D8%A9%20%D9%85%D8%AC%D8%A7%D9%86%D9%8A%D8%A9%20(PDF)%20%D9%84%D8%AA%D8%AC%D8%B1%D8%A8%D8%A9%20%D8%AC%D9%88%D8%AF%D8%A9%20%D8%A7%D9%84%D9%85%D9%84%D9%81%D8%A7%D8%AA%20%D9%82%D8%A8%D9%84%20%D8%A7%D9%84%D8%B4%D8%B1%D8%A7%D8%A1." target="_blank" rel="noopener" class="btn btn-accent" data-wa-url="https://wa.me/967785084454?text=%D9%85%D8%B1%D8%AD%D8%A8%D8%A7%D9%8B%20%D9%85%D8%AA%D8%AC%D8%B1%20%D8%B1%D9%83%D8%A7%D8%B2%D8%8C%20%D8%A3%D8%B1%D8%BA%D8%A8%20%D9%81%D9%8A%20%D8%A7%D9%84%D8%AD%D8%B5%D9%88%D9%84%20%D8%B9%D9%84%D9%89%20%D8%B9%D9%8A%D9%86%D8%A9%20%D9%85%D8%AC%D8%A7%D9%86%D9%8A%D8%A9%20(PDF)%20%D9%84%D8%AA%D8%AC%D8%B1%D8%A8%D8%A9%20%D8%AC%D9%88%D8%AF%D8%A9%20%D8%A7%D9%84%D9%85%D9%84%D9%81%D8%A7%D8%AA%20%D9%82%D8%A8%D9%84%20%D8%A7%D9%84%D8%B4%D8%B1%D8%A7%D8%A1.">اطلب عينة مجانية عبر واتساب</a>
+      <a href="#quickWaModal" data-orig-wa="1?text=%D9%85%D8%B1%D8%AD%D8%A8%D8%A7%D9%8B%20%D9%85%D8%AA%D8%AC%D8%B1%20%D8%B1%D9%83%D8%A7%D8%B2%D8%8C%20%D8%A3%D8%B1%D8%BA%D8%A8%20%D9%81%D9%8A%20%D8%A7%D9%84%D8%AD%D8%B5%D9%88%D9%84%20%D8%B9%D9%84%D9%89%20%D8%B9%D9%8A%D9%86%D8%A9%20%D9%85%D8%AC%D8%A7%D9%86%D9%8A%D8%A9%20(PDF)%20%D9%84%D8%AA%D8%AC%D8%B1%D8%A8%D8%A9%20%D8%AC%D9%88%D8%AF%D8%A9%20%D8%A7%D9%84%D9%85%D9%84%D9%81%D8%A7%D8%AA%20%D9%82%D8%A8%D9%84%20%D8%A7%D9%84%D8%B4%D8%B1%D8%A7%D8%A1." target="_blank" rel="noopener noreferrer" class="btn btn-accent" data-wa-url="https://wa.me/967785084454?text=%D9%85%D8%B1%D8%AD%D8%A8%D8%A7%D9%8B%20%D9%85%D8%AA%D8%AC%D8%B1%20%D8%B1%D9%83%D8%A7%D8%B2%D8%8C%20%D8%A3%D8%B1%D8%BA%D8%A8%20%D9%81%D9%8A%20%D8%A7%D9%84%D8%AD%D8%B5%D9%88%D9%84%20%D8%B9%D9%84%D9%89%20%D8%B9%D9%8A%D9%86%D8%A9%20%D9%85%D8%AC%D8%A7%D9%86%D9%8A%D8%A9%20(PDF)%20%D9%84%D8%AA%D8%AC%D8%B1%D8%A8%D8%A9%20%D8%AC%D9%88%D8%AF%D8%A9%20%D8%A7%D9%84%D9%85%D9%84%D9%81%D8%A7%D8%AA%20%D9%82%D8%A8%D9%84%20%D8%A7%D9%84%D8%B4%D8%B1%D8%A7%D8%A1.">اطلب عينة مجانية عبر واتساب</a>
     </section>
 
     <section class="section-block" id="trustSection">
@@ -1016,8 +1027,8 @@
       </div>
       <iframe id="sampleIframe" class="sample-frame" title="معاينة العينة المجانية"></iframe>
       <div style="display:flex;flex-wrap:wrap;gap:8px;">
-        <a id="sampleOrderWaBtn" href="#" target="_blank" rel="noopener" class="btn btn-wa" style="flex:1;padding:11px;">أعجبتني العينة — اطلب النسخة الكاملة</a>
-        <a id="sampleExternalBtn" href="#" target="_blank" rel="noopener" class="btn btn-outline" style="padding:11px;">فتح في نافذة مستقلة</a>
+        <a id="sampleOrderWaBtn" href="#" target="_blank" rel="noopener noreferrer" class="btn btn-wa" style="flex:1;padding:11px;">أعجبتني العينة — اطلب النسخة الكاملة</a>
+        <a id="sampleExternalBtn" href="#" target="_blank" rel="noopener noreferrer" class="btn btn-outline" style="padding:11px;">فتح في نافذة مستقلة</a>
       </div>
     </div>
   </div>
@@ -1086,8 +1097,8 @@
       <div id="orderSuccessView" class="hidden" style="text-align:center;">
         <h4 style="color:var(--success);margin-bottom:10px;">تم تجهيز طلبك!</h4>
         <pre id="orderReceiptSummary" style="background:var(--surface);border:1px solid var(--border);padding:12px;border-radius:10px;text-align:right;font-size:12px;white-space:pre-wrap;font-family:inherit;margin-bottom:12px;"></pre>
-        <a id="waSendLink" href="#" target="_blank" rel="noopener" class="btn btn-wa" style="width:100%;justify-content:center;padding:12px;margin-bottom:8px;">فتح واتساب وإرسال الطلب</a>
-        <a id="igSendLink" href="#" target="_blank" rel="noopener" class="btn btn-ig-card" style="width:100%;justify-content:center;padding:12px;margin-bottom:8px;">فتح إنستغرام وإرسال الطلب</button>
+        <a id="waSendLink" href="#" target="_blank" rel="noopener noreferrer" class="btn btn-wa" style="width:100%;justify-content:center;padding:12px;margin-bottom:8px;">فتح واتساب وإرسال الطلب</a>
+        <a id="igSendLink" href="#" target="_blank" rel="noopener noreferrer" class="btn btn-ig-card" style="width:100%;justify-content:center;padding:12px;margin-bottom:8px;">فتح إنستغرام وإرسال الطلب</button>
 <div id="igClipNote" style="font-size:12px;opacity:.92;margin:6px 0 10px;text-align:center;">تم نسخ تفاصيل الطلب إلى الحافظة — الصقها في الخاص وأرسلها.</div></a>
         <button id="doneOrderBtn" type="button" class="btn btn-outline" style="width:100%;justify-content:center;padding:10px;">العودة للمتجر</button>
       </div>
@@ -1166,7 +1177,7 @@
       },
       contact: {
         title: 'التواصل وخدمة العملاء',
-        body: '<p>نسعد بخدمتكم والرد على استفساراتكم وطلباتكم يومياً عبر واتساب أو الاتصال (نرد عادةً خلال دقائق):</p><p style="margin:10px 0;font-weight:800;">رقم خدمة العملاء: +967 785 084 454</p><a href="#checkoutForm" data-direct-wa="1" target="_blank" rel="noopener" class="btn btn-wa" style="width:100%;justify-content:center;padding:11px;">مراسلة خدمة العملاء عبر واتساب</a>'
+        body: '<p>نسعد بخدمتكم والرد على استفساراتكم وطلباتكم يومياً عبر واتساب أو الاتصال (نرد عادةً خلال دقائق):</p><p style="margin:10px 0;font-weight:800;">رقم خدمة العملاء: +967 785 084 454</p><a href="#checkoutForm" data-direct-wa="1" target="_blank" rel="noopener noreferrer" class="btn btn-wa" style="width:100%;justify-content:center;padding:11px;">مراسلة خدمة العملاء عبر واتساب</a>'
       },
       returns: {
         title: 'سياسة الاستبدال والاسترجاع',
@@ -1513,7 +1524,7 @@
         box.innerHTML = `
           <div class="trust-item" style="grid-column:1 / -1;display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px;">
             <p style="margin:0;">هل استلمت طلبك من متجر ركاز؟ يسعدنا نشر رأيك وتجربتك هنا لمساعدة غيرك على الشراء بثقة.</p>
-            <a href="#quickWaModal" data-orig-wa="1?text=%D9%85%D8%B1%D8%AD%D8%A8%D8%A7%D9%8B%20%D9%85%D8%AA%D8%AC%D8%B1%20%D8%B1%D9%83%D8%A7%D8%B2%D8%8C%20%D8%A3%D8%B1%D8%BA%D8%A8%20%D9%81%D9%8A%20%D9%85%D8%B4%D8%A7%D8%B1%D9%83%D8%A9%20%D8%AA%D8%AC%D8%B1%D8%A8%D8%AA%D9%8A%20%D9%85%D8%B9%20%D8%A7%D9%84%D9%85%D8%AA%D8%AC%D8%B1%3A%20" target="_blank" rel="noopener" class="btn btn-wa" data-wa-url="https://wa.me/967785084454?text=%D9%85%D8%B1%D8%AD%D8%A8%D8%A7%D9%8B%20%D9%85%D8%AA%D8%AC%D8%B1%20%D8%B1%D9%83%D8%A7%D8%B2%D8%8C%20%D8%A3%D8%B1%D8%BA%D8%A8%20%D9%81%D9%8A%20%D9%85%D8%B4%D8%A7%D8%B1%D9%83%D8%A9%20%D8%AA%D8%AC%D8%B1%D8%A8%D8%AA%D9%8A%20%D9%85%D8%B9%20%D8%A7%D9%84%D9%85%D8%AA%D8%AC%D8%B1%3A%20">شاركنا رأيك عبر واتساب</a>
+            <a href="#quickWaModal" data-orig-wa="1?text=%D9%85%D8%B1%D8%AD%D8%A8%D8%A7%D9%8B%20%D9%85%D8%AA%D8%AC%D8%B1%20%D8%B1%D9%83%D8%A7%D8%B2%D8%8C%20%D8%A3%D8%B1%D8%BA%D8%A8%20%D9%81%D9%8A%20%D9%85%D8%B4%D8%A7%D8%B1%D9%83%D8%A9%20%D8%AA%D8%AC%D8%B1%D8%A8%D8%AA%D9%8A%20%D9%85%D8%B9%20%D8%A7%D9%84%D9%85%D8%AA%D8%AC%D8%B1%3A%20" target="_blank" rel="noopener noreferrer" class="btn btn-wa" data-wa-url="https://wa.me/967785084454?text=%D9%85%D8%B1%D8%AD%D8%A8%D8%A7%D9%8B%20%D9%85%D8%AA%D8%AC%D8%B1%20%D8%B1%D9%83%D8%A7%D8%B2%D8%8C%20%D8%A3%D8%B1%D8%BA%D8%A8%20%D9%81%D9%8A%20%D9%85%D8%B4%D8%A7%D8%B1%D9%83%D8%A9%20%D8%AA%D8%AC%D8%B1%D8%A8%D8%AA%D9%8A%20%D9%85%D8%B9%20%D8%A7%D9%84%D9%85%D8%AA%D8%AC%D8%B1%3A%20">شاركنا رأيك عبر واتساب</a>
           </div>
         `;
         return;
@@ -1736,8 +1747,8 @@ function renderProducts() {
                 ${hasSample ? `<button type="button" data-sample="${p.id}" class="btn btn-sample">📖 قراءة عينة مجانية</button>` : ''}
                 ${guideHtml}
                 <div class="card-actions">
-                  <a href="${getDirectWaUrl(p)}" data-wa-order="${p.id}" target="_blank" rel="noopener" class="btn btn-wa" ${soldOut ? 'style="pointer-events:none;opacity:0.45;"' : ''}>اطلب الآن عبر واتساب</a>
-                  <a href="${getDirectIgUrl('مرحباً متجر ركاز، أرغب في طلب: ' + p.name)}" data-ig-order="${p.id}" target="_blank" rel="noopener" class="btn btn-ig-card" ${soldOut ? 'style="pointer-events:none;opacity:0.45;"' : ''}>اطلب الآن عبر إنستغرام</a>
+                  <a href="${getDirectWaUrl(p)}" data-wa-order="${p.id}" target="_blank" rel="noopener noreferrer" class="btn btn-wa" ${soldOut ? 'style="pointer-events:none;opacity:0.45;"' : ''}>اطلب الآن عبر واتساب</a>
+                  <a href="${getDirectIgUrl('مرحباً متجر ركاز، أرغب في طلب: ' + p.name)}" data-ig-order="${p.id}" target="_blank" rel="noopener noreferrer" class="btn btn-ig-card" ${soldOut ? 'style="pointer-events:none;opacity:0.45;"' : ''}>اطلب الآن عبر إنستغرام</a>
                   <button type="button" data-add="${p.id}" ${soldOut ? 'disabled style="opacity:0.45;"' : ''} class="btn btn-dark add-btn">${soldOut ? 'نفد' : '+ للسلة'}</button>
                 </div>
               </div>
@@ -1863,8 +1874,8 @@ function renderProducts() {
         ${hasSample ? `<button id="detailSampleBtn" type="button" class="btn btn-sample" style="margin-bottom:8px;">📖 قراءة عينة مجانية قبل الشراء</button>` : ''}
         ${detailGuideHtml ? `<div style="margin-bottom:10px;display:flex;flex-direction:column;gap:8px;">${detailGuideHtml}</div>` : ''}
         <div style="display:flex;flex-wrap:wrap;gap:8px;">
-          <a href="${getDirectWaUrl(p)}" data-wa-order="${p.id}" target="_blank" rel="noopener" class="btn btn-wa" style="flex:1;padding:11px;" ${soldOut ? 'style="pointer-events:none;opacity:0.45;"' : ''}>اطلب الآن عبر واتساب</a>
-          <a href="${getDirectIgUrl('مرحباً متجر ركاز، أرغب في طلب: ' + p.name)}" data-ig-order="${p.id}" target="_blank" rel="noopener" class="btn btn-ig-card" style="flex:1;padding:11px;" ${soldOut ? 'style="pointer-events:none;opacity:0.45;"' : ''}>اطلب الآن عبر إنستغرام</a>
+          <a href="${getDirectWaUrl(p)}" data-wa-order="${p.id}" target="_blank" rel="noopener noreferrer" class="btn btn-wa" style="flex:1;padding:11px;" ${soldOut ? 'style="pointer-events:none;opacity:0.45;"' : ''}>اطلب الآن عبر واتساب</a>
+          <a href="${getDirectIgUrl('مرحباً متجر ركاز، أرغب في طلب: ' + p.name)}" data-ig-order="${p.id}" target="_blank" rel="noopener noreferrer" class="btn btn-ig-card" style="flex:1;padding:11px;" ${soldOut ? 'style="pointer-events:none;opacity:0.45;"' : ''}>اطلب الآن عبر إنستغرام</a>
           <button id="detailAddBtn" type="button" ${soldOut ? 'disabled style="opacity:0.45;"' : ''} class="btn btn-dark" style="padding:11px 14px;">+ للسلة</button>
         </div>
       `;
