@@ -854,7 +854,6 @@
 <meta name="theme-color" content="#0b1326">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="متجر ركاز">
-<meta name="twitter:description" content="متجر ركاز للأزياء والمنتجات المتنوعة في اليمن.">
 <meta property="og:locale" content="ar_YE">
 <script type="application/ld+json">
 {"@context":"https://schema.org","@type":"Organization","name":"متجر ركاز","url":"https://rikaz-ye.vercel.app/","sameAs":["https://www.instagram.com/rikaz.ye/"]}
@@ -889,7 +888,7 @@ window.__rkSafeUrl = function(u, fallback){
   <header>
     <div class="header-inner">
       <div class="brand">
-        <div class="logo"><img src="https://drive.google.com/thumbnail?id=1rAIsoWnu_OXyqscSps8k8FyKmBKGkkcj&sz=w400" alt="شعار متجر ركاز" onerror="this.style.display='none'; this.parentElement.textContent='ر';" /></div>
+        <div class="logo"><img src="https://drive.google.com/thumbnail?id=1rAIsoWnu_OXyqscSps8k8FyKmBKGkkcj&sz=w400" alt="شعار متجر ركاز" data-rk-fallback="logo" /></div>
         <div>
           <h1>متجر ركاز</h1>
           <p>إلكترونيات، ملابس، مكتبة وباقات بالريال اليمني</p>
@@ -920,7 +919,7 @@ window.__rkSafeUrl = function(u, fallback){
         <a href="#trustSection" class="btn btn-outline">كيف نضمن حقك؟</a>
         <a href="#checkoutForm" data-direct-wa="1" target="_blank" rel="noopener noreferrer" class="btn btn-wa">تواصل عبر واتساب</a>
         <a href="https://instagram.com/rikaz.ye" target="_blank" rel="noopener noreferrer" class="btn btn-ig">تواصل عبر إنستغرام</a>
-        <button type="button" class="btn btn-outline customer-palette-btn" onclick="toggleCustomerPalette()">🎨 ألوان الواجهة</button>
+        <button type="button" class="btn btn-outline customer-palette-btn" data-rk-action="toggle-palette">🎨 ألوان الواجهة</button>
       </div>
       <div class="hero-trust">
         <span>✓ عينة مجانية قبل الدفع (PDF)</span>
@@ -1021,7 +1020,7 @@ window.__rkSafeUrl = function(u, fallback){
     <button id="closeLightboxBtn" type="button" class="btn btn-outline" style="position:absolute;top:16px;left:16px;z-index:5;">✕ إغلاق</button>
     <div class="lightbox-stage">
       <button id="lbPrevBtn" type="button" class="gallery-arrow prev" aria-label="السابق">›</button>
-      <img id="lightboxImg" src="" alt="معاينة الصورة" onerror="this.style.opacity='0.25';" />
+      <img id="lightboxImg" src="" alt="معاينة الصورة" data-rk-fallback="fade" />
       <button id="lbNextBtn" type="button" class="gallery-arrow next" aria-label="التالي">‹</button>
     </div>
     <div id="lightboxCounter" style="color:#f3d266;margin-top:12px;font-size:13px;font-weight:700;"></div>
@@ -1655,7 +1654,7 @@ window.__rkSafeUrl = function(u, fallback){
       const imgs = Array.isArray(p.images) && p.images.length ? p.images : parseImageList(p.image);
       if (imgs.length) {
         const extraPill = imgs.length > 1 ? `<span class="multi-img-pill">📷 ${imgs.length} صور • اضغط للتقليب</span>` : '';
-        return `<img src="${imgs[0]}" alt="${escapeHtml(p.name)}" loading="lazy" onerror="this.style.display='none';" />${extraPill}`;
+        return `<img src="${imgs[0]}" alt="${escapeHtml(p.name)}" loading="lazy" data-rk-fallback="hide" />${extraPill}`;
       }
       if (isBook) {
         return `
@@ -1842,7 +1841,7 @@ function renderProducts() {
       const mediaSectionHtml = imgs.length ? `
         <div class="gallery-stage">
           ${imgs.length > 1 ? '<button id="galPrevBtn" type="button" class="gallery-arrow prev" aria-label="السابق">›</button>' : ''}
-          <img id="galMainImg" src="${imgs[0]}" alt="${escapeHtml(p.name)}" onerror="this.style.opacity='0.25';" />
+          <img id="galMainImg" src="${imgs[0]}" alt="${escapeHtml(p.name)}" data-rk-fallback="fade" />
           ${imgs.length > 1 ? '<button id="galNextBtn" type="button" class="gallery-arrow next" aria-label="التالي">‹</button>' : ''}
           ${imgs.length > 1 ? `<span id="galCounter" class="gallery-counter">1 / ${imgs.length}</span>` : ''}
           <button id="galZoomBtn" type="button" class="gallery-zoom-btn">🔍 تكبير الصورة</button>
@@ -1850,7 +1849,7 @@ function renderProducts() {
         </div>
         ${imgs.length > 1 ? `
           <div class="gallery-thumbs" id="galThumbs">
-            ${imgs.map((u, i) => `<button type="button" class="gallery-thumb ${i === 0 ? 'active' : ''}" data-idx="${i}"><img src="${u}" alt="صورة ${i + 1}" onerror="this.style.opacity='0.25';" /></button>`).join('')}
+            ${imgs.map((u, i) => `<button type="button" class="gallery-thumb ${i === 0 ? 'active' : ''}" data-idx="${i}"><img src="${u}" alt="صورة ${i + 1}" data-rk-fallback="fade" /></button>`).join('')}
           </div>
         ` : ''}
       ` : `
@@ -2370,16 +2369,16 @@ function renderProducts() {
     </div>
   </div>
 
-  <div id="customerPaletteModal" class="rikaz-palette-backdrop" onclick="handlePaletteBackdropClick(event)">
+  <div id="customerPaletteModal" class="rikaz-palette-backdrop" data-rk-action="palette-backdrop">
     <div class="rikaz-palette-box">
       <div class="rikaz-palette-header">
         <h3>اختر لون واجهة المتجر</h3>
-        <button type="button" class="rikaz-palette-close" onclick="toggleCustomerPalette(false)">✕</button>
+        <button type="button" class="rikaz-palette-close" data-rk-action="close-palette">✕</button>
       </div>
       <p class="rikaz-palette-sub">ألوان مختارة ومتناسقة مع الشعار والواجهة (تُحفظ في متصفحك فقط)</p>
       <div id="rikazSwatchesGrid" class="rikaz-swatches-grid"></div>
       <div class="rikaz-palette-footer">
-        <button type="button" class="rikaz-reset-btn" onclick="resetCustomerPalette()">العودة للون الافتراضي</button>
+        <button type="button" class="rikaz-reset-btn" data-rk-action="reset-palette">العودة للون الافتراضي</button>
       </div>
     </div>
   </div>
@@ -3473,5 +3472,31 @@ nav a[href*="whatsapp.com"] {
 })();
 </script>
 <!-- /RIKAZ_INQUIRY_BOX -->
+
+<script>
+(function(){
+  if (window.__rkBound) return; window.__rkBound = true;
+  document.addEventListener('click', function(e){
+    var el = e.target.closest('[data-rk-action]');
+    if (!el) return;
+    var act = el.getAttribute('data-rk-action');
+    if (act === 'toggle-palette' && typeof toggleCustomerPalette === 'function') toggleCustomerPalette();
+    else if (act === 'close-palette' && typeof toggleCustomerPalette === 'function') toggleCustomerPalette(false);
+    else if (act === 'reset-palette' && typeof resetCustomerPalette === 'function') resetCustomerPalette();
+    else if (act === 'palette-backdrop' && typeof handlePaletteBackdropClick === 'function') handlePaletteBackdropClick(e);
+  });
+  document.addEventListener('error', function(e){
+    var el = e.target;
+    if (!el || el.tagName !== 'IMG') return;
+    var fb = el.getAttribute('data-rk-fallback');
+    if (!fb || el.dataset.rkDone) return;
+    el.dataset.rkDone = '1';
+    if (fb === 'logo') { el.style.display = 'none'; if (el.parentElement) el.parentElement.textContent = 'ركاز'; }
+    else if (fb === 'fade') { el.style.opacity = '0.25'; }
+    else if (fb === 'hide') { el.style.display = 'none'; }
+  }, true);
+})();
+</script>
+
 </body>
 </html>
