@@ -2283,12 +2283,7 @@
     renderReviews();
     checkInitialProductParam();
     loadCategoriesFromSheets();
-    loadFromGoogleSheets().then(() => {
-      const g = document.getElementById("productsGrid");
-      if (g && (!g.children.length || g.innerHTML.trim() === "")) {
-        g.innerHTML = '<div style="padding:16px;color:#fbbf24">تم الجلب (' + (state.products?.length || 0) + ') لكن renderProducts لم يضف بطاقات</div>';
-      }
-    });
+    loadFromGoogleSheets();
     loadReviewsFromSheets();
   </script>
 
