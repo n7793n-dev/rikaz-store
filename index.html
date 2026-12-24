@@ -1352,7 +1352,7 @@
 
       if (typeof renderCats === "function") renderCats();
       if (typeof renderSubCats === "function") renderSubCats();
-      if (typeof renderProducts === "function") renderProducts();
+      try { if (typeof renderProducts === 'function') renderProducts(); } catch (err) { const g = document.getElementById('productsGrid'); if (g) g.innerHTML = '<div style="padding:16px;color:#f87171">ERR: ' + err.message + '</div>'; }
     } catch (e) {
       if (grid) {
         grid.innerHTML = '<div style="padding:16px;color:#b91c1c">خطأ التحميل: ' + String(e.message || e) + '</div>';
