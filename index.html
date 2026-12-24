@@ -3061,5 +3061,99 @@ function renderProducts() {
 })();
 </script>
 <!-- /RIKAZ_INQUIRY_BTN -->
+<!-- RIKAZ_PRODUCT_INQUIRY_BTNS -->
+<style>
+.rk-prod-inq-row {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+  margin-top: 8px;
+}
+.rk-btn-wa-inq,
+.rk-btn-ig-inq {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  padding: 9px 10px;
+  border-radius: 12px;
+  font-size: 13px;
+  font-weight: 700;
+  text-decoration: none;
+  cursor: pointer;
+  border: none;
+  color: #fff;
+}
+.rk-btn-wa-inq { background: #16a34a; }
+.rk-btn-ig-inq { background: #e11d48; }
+</style>
+<script>
+(function(){
+  if (window.__RIKAZ_PRODUCT_INQUIRY_BTNS__) return;
+  window.__RIKAZ_PRODUCT_INQUIRY_BTNS__ = true;
+
+  const WA_NUM = '967785084454';
+  const IG_URL = 'https://ig.me/m/rikaz.ye';
+
+  function getProductTitle(card){
+    const h = card.querySelector('h1, h2, h3, h4, [class*="title"], [class*="name"]');
+    const t = (h && h.textContent || '').replace(/\s+/g, ' ').trim();
+    return t || 'منتج من متجر ركاز';
+  }
+
+  function getProductPrice(card){
+    const m = (card.innerText || '').match(/[0-9,]+\s*ر\.ي/);
+    return m ? m[0].trim() : '';
+  }
+
+  function injectButtons(){
+    const cards = document.querySelectorAll('article, [class*="product-card"], [class*="card"]');
+    cards.forEach(card => {
+      if (card.querySelector('.rk-prod-inq-row')) return;
+      const text = card.innerText || '';
+      if (!/ر\.ي/.test(text) || !/للسلة|واتساب/.test(text)) return;
+
+      const title = getProductTitle(card);
+      const price = getProductPrice(card);
+      const msg = 'مرحباً متجر ركاز، لدي استفسار عن المنتج: ' + title + (price ? ' (' + price + ')' : '');
+
+      const row = document.createElement('div');
+      row.className = 'rk-prod-inq-row';
+
+      const wa = document.createElement('a');
+      wa.className = 'rk-btn-wa-inq';
+      wa.target = '_blank';
+      wa.rel = 'noopener noreferrer';
+      wa.href = 'https://wa.me/' + WA_NUM + '?text=' + encodeURIComponent(msg);
+      wa.textContent = 'استفسار عن المنتج';
+
+      const ig = document.createElement('a');
+      ig.className = 'rk-btn-ig-inq';
+      ig.target = '_blank';
+      ig.rel = 'noopener noreferrer';
+      ig.href = IG_URL;
+      ig.textContent = 'استفسار';
+      ig.addEventListener('click', function(){
+        try {
+          if (navigator.clipboard && navigator.clipboard.writeText) {
+            navigator.clipboard.writeText(msg).catch(() => {});
+          }
+        } catch (_) {}
+      });
+
+      row.appendChild(wa);
+      row.appendChild(ig);
+
+      const anchor = card.lastElementChild || card;
+      anchor.insertAdjacentElement('afterend', row);
+    });
+  }
+
+  injectButtons();
+  const obs = new MutationObserver(injectButtons);
+  obs.observe(document.body || document.documentElement, { childList: true, subtree: true });
+})();
+</script>
+<!-- /RIKAZ_PRODUCT_INQUIRY_BTNS -->
 </body>
 </html>
