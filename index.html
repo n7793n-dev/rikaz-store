@@ -2575,24 +2575,52 @@ function renderProducts() {
 
 
 
+
 <!-- RIKAZ_WA_MODAL_GUARD -->
 <script>
 (function(){
+  function pickProductFromCard(card){
+    if (!card) return null;
+    const candidates = Array.from(card.querySelectorAll('h1,h2,h3,h4,strong,b,[class*="title"],[class*="name"]'));
+    let name = '';
+    for (const el of candidates) {
+      const t = (el.textContent || '').trim();
+      if (!t || t.length < 3) continue;
+      if (/ر\.ي|طلب|واتساب|إنستغرام|مشاركة|السلة|إضافة/.test(t)) continue;
+      if (/^[0-9,]+$/.test(t)) continue;
+      name = t;
+      break;
+    }
+    const catEl = card.querySelector('[class*="cat"],[class*="sub"],.meta,.badge');
+    const category = catEl ? (catEl.textContent || '').trim() : '';
+    const m = (card.textContent || '').match(/([0-9][0-9,]{2,})\s*ر/);
+    const rawPrice = m ? Number(m[1].replace(/,/g, '')) : 0;
+    const pid = card.getAttribute('data-product-id') || card.dataset.id || '';
+    return { id: pid, name: name || 'منتج', category, price: rawPrice };
+  }
+
   document.addEventListener('click', function(e){
     const a = e.target.closest('a[data-orig-wa="1"], a[href*="wa.me/967785084454"]');
     if (!a) return;
     if (a.closest('#quickWaModal') || a.closest('#checkoutModal')) return;
     e.preventDefault();
     e.stopPropagation();
+
     const qm = document.getElementById('quickWaModal');
     if (qm) { qm.classList.remove('hidden'); qm.style.display = 'flex'; }
-    const card = a.closest('[data-product-id], .product-card, .card, article');
-    if (card && typeof window.openQuickDirectOrder === 'function') {
-      const title = (card.querySelector('h2,h3,.title,.product-title') || {}).textContent || '';
-      const priceTxt = (card.textContent || '').match(/([0-9][0-9,]{2,})/);
-      const rawPrice = priceTxt ? Number(priceTxt[1].replace(/,/g,'')) : 0;
-      if (rawPrice) {
-        try { window.openQuickDirectOrder({ name: title.trim() || 'منتج', price: rawPrice }, 'whatsapp'); } catch(_){}
+
+    const card = a.closest('[data-product-id], .product-card, .card, article, .item, li');
+    const prod = pickProductFromCard(card);
+    if (prod && typeof window.openQuickDirectOrder === 'function') {
+      try { window.openQuickDirectOrder(prod, 'whatsapp'); } catch(_){}
+    }
+    if (prod && prod.name && prod.name !== 'منتج') {
+      const box = document.getElementById('quickWaProductBox');
+      if (box) {
+        const html = box.innerHTML;
+        if (/>منتج</.test(html)) {
+          box.innerHTML = html.replace(/>منتج</g, '>' + prod.name + '<');
+        }
       }
     }
   }, true);
