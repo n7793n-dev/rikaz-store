@@ -2307,6 +2307,7 @@ function renderProducts() {
       document.addEventListener('click', (e) => {
         const igLink = e.target.closest('a[data-ig-order], a.btn-ig-card');
         if (igLink && igLink.id !== 'igSendLink') {
+      if (igLink.id === 'igLink') return;
           if (igLink.id === 'igLink') return;
     const prod = resolveProductFromClickTarget(igLink);
           if (prod) {
@@ -3402,7 +3403,7 @@ nav a[href*="whatsapp.com"] {
   }
 
   function openInquiryModal(channel, productName){
-      const activeCardTitle = (document.querySelector('.product-card:hover .product-title, .modal.active .product-title, [data-product-name]')?.textContent || '').trim();
+      const activeCardTitle = (document.querySelector('.product-card:hover .product-title, .modal.active .product-title, .product-card .product-title, [data-product-name]')?.textContent || '').trim();
       const prodName = (typeof productName === "string" && productName.trim() && !/منتج محدد|منتج من متجر ركاز/i.test(productName.trim())) ? productName.trim() : (activeCardTitle || "منتج محدد");
     const old = document.getElementById('rkInquiryOverlay');
     if (old) old.remove();
