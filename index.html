@@ -3121,5 +3121,32 @@ function renderProducts() {
 })();
 </script>
 <!-- /RIKAZ_PRODUCT_INQUIRY_BTNS -->
+<!-- RIKAZ_KEEP_IG_HEADER -->
+<script>
+(function(){
+  if (window.__RIKAZ_KEEP_IG_HEADER__) return;
+  window.__RIKAZ_KEEP_IG_HEADER__ = true;
+
+  function removeHeaderWa(){
+    const header = document.querySelector('header');
+    if (!header) return;
+    header.querySelectorAll('a, button').forEach(el => {
+      const txt = (el.textContent || '').replace(/\s+/g, ' ').trim();
+      const href = (el.getAttribute('href') || '').toLowerCase();
+      const isWa = /^واتساب$/i.test(txt) || href.includes('wa.me') || href.includes('whatsapp');
+      if (isWa) el.remove();
+    });
+  }
+
+  removeHeaderWa();
+  let t = null;
+  const obs = new MutationObserver(() => {
+    clearTimeout(t);
+    t = setTimeout(removeHeaderWa, 150);
+  });
+  obs.observe(document.body || document.documentElement, { childList: true, subtree: true });
+})();
+</script>
+<!-- /RIKAZ_KEEP_IG_HEADER -->
 </body>
 </html>
