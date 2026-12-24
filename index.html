@@ -1331,7 +1331,13 @@
       localStorage.setItem("rikaz_products_backup_v3", JSON.stringify(state.products));
       if (typeof renderCats === "function") renderCats();
       if (typeof renderSubCats === "function") renderSubCats();
-      if (typeof renderProducts === "function") renderProducts();
+      try {
+        if (typeof renderCats === "function") renderCats();
+        if (typeof renderSubCats === "function") renderSubCats();
+        if (typeof renderProducts === "function") renderProducts();
+      } catch (renderErr) {
+        if (grid) grid.innerHTML = '<div style="padding:16px;color:#b91c1c">خطأ رسم: ' + String(renderErr.message || renderErr) + '</div>';
+      }
     } catch (e) {
       if (grid) grid.innerHTML = '<div style="padding:16px;color:#b91c1c">خطأ التحميل: ' + String(e.message || e) + '</div>';
     }
