@@ -3135,7 +3135,7 @@ function renderProducts() {
 
       const row = document.createElement('div');
       row.className = 'rk-prod-inq-row';
-      row.appendChild(buildBtn('rk-btn-wa-inq', 'https://wa.me/' + WA_NUM + '?text=' + encodeURIComponent(msg), 'عبر واتساب'));
+      const __pId = (typeof state !== 'undefined' && state.products && state.products[0] && state.products[0].id) ? state.products[0].id : ''; const __msg = (__pId ? '[' + __pId + '] ' : '') + msg; row.appendChild(buildBtn('rk-btn-wa-inq', 'https://wa.me/' + WA_NUM + '?text=' + encodeURIComponent(__msg), 'عبر واتساب'));
       row.appendChild(buildBtn('rk-btn-ig-inq', IG_URL, 'عبر إنستغرام', function(){
         try { navigator.clipboard && navigator.clipboard.writeText && navigator.clipboard.writeText(msg).catch(() => {}); } catch (_) {}
       }));
