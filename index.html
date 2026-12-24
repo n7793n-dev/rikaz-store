@@ -2952,6 +2952,14 @@ function renderProducts() {
       )
       .slice(0, 12);
 
+    const cartNamesLine = (typeof state !== 'undefined' && Array.isArray(state.cart) && state.cart.length)
+      ? 'المنتجات: ' + state.cart.map((c, i) => {
+          const p = (state.products || []).find(x => String(x.id) === String(c.id)) || c;
+          const n = p.name || p.title || ('منتج ' + (i + 1));
+          const q = c.qty || c.quantity || 1;
+          return n + ' ×' + q;
+        }).join('، ')
+      : '';
     const lines = [
       'طلب جديد من متجر ركاز',
       items.length ? 'المنتجات:\n• ' + items.join('\n• ') : '',
