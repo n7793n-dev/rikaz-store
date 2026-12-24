@@ -1029,13 +1029,13 @@ window.__rkSafeUrl = function(u, fallback){
   <div id="sampleModal" class="modal-bg hidden">
     <div class="modal modal-wide">
       <div class="modal-head">
-        <h3 id="sampleModalTitle" style="font-size:15px;">معاينة عينة مجانية</h3>
+        <h3 id="sampleModalTitle" class="rk-fs-15">معاينة عينة مجانية</h3>
         <button id="closeSampleBtn" type="button" class="btn btn-outline">إغلاق</button>
       </div>
       <iframe id="sampleIframe" class="sample-frame" title="معاينة العينة المجانية"></iframe>
       <div class="rk-flex-wrap-8">
         <a id="sampleOrderWaBtn" href="#" target="_blank" rel="noopener noreferrer" class="btn btn-wa rk-flex-1-pad">أعجبتني العينة — اطلب النسخة الكاملة</a>
-        <a id="sampleExternalBtn" href="#" target="_blank" rel="noopener noreferrer" class="btn btn-outline" style="padding:11px;">فتح في نافذة مستقلة</a>
+        <a id="sampleExternalBtn" href="#" target="_blank" rel="noopener noreferrer" class="btn btn-outline rk-p-11">فتح في نافذة مستقلة</a>
       </div>
     </div>
   </div>
@@ -1047,7 +1047,7 @@ window.__rkSafeUrl = function(u, fallback){
         <h3 id="infoTitle"></h3>
         <button id="closeInfoBtn" type="button" class="btn btn-outline">إغلاق</button>
       </div>
-      <div id="infoBody" style="font-size:13px;color:var(--text);line-height:1.8;"></div>
+      <div id="infoBody" class="rk-body-13"></div>
     </div>
   </div>
 
@@ -1063,7 +1063,7 @@ window.__rkSafeUrl = function(u, fallback){
         <div class="summary-row"><span>المجموع الفرعي</span><span id="cartSubtotal">0 ر.ي</span></div>
         <div class="summary-row">
           <span>التوصيل</span>
-          <select id="shippingSelect" class="input" style="width:auto;padding:4px 8px;margin:0;font-size:12px;">
+          <select id="shippingSelect" class="input rk-chip-sm">
             <option value="1000">صنعاء (1,000 ر.ي)</option>
             <option value="2000">عدن / تعز / إب (2,000 ر.ي)</option>
             <option value="2500">محافظات أخرى (2,500 ر.ي)</option>
@@ -1101,7 +1101,7 @@ window.__rkSafeUrl = function(u, fallback){
         </div>
         <button type="submit" class="btn btn-wa rk-btn-p12">إرسال الطلب عبر واتساب</button>
       </form>
-      <div id="orderSuccessView" class="hidden" style="text-align:center;">
+      <div id="orderSuccessView" class="hidden rk-ta-center">
         <h4 style="color:var(--success);margin-bottom:10px;">تم تجهيز طلبك!</h4>
         <pre id="orderReceiptSummary" style="background:var(--surface);border:1px solid var(--border);padding:12px;border-radius:10px;text-align:right;font-size:12px;white-space:pre-wrap;font-family:inherit;margin-bottom:12px;"></pre>
         <a id="waSendLink" href="#" target="_blank" rel="noopener noreferrer" class="btn btn-wa rk-btn-p12-mb8">فتح واتساب وإرسال الطلب</a>

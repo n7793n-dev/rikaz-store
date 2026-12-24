@@ -111,3 +111,24 @@
   font-size: 13px;
   font-weight: 700;
 }
+
+.rk-fs-15 {
+  font-size: 15px;
+}
+.rk-p-11 {
+  padding: 11px;
+}
+.rk-body-13 {
+  font-size: 13px;
+  color: var(--text);
+  line-height: 1.8;
+}
+.rk-chip-sm {
+  width: auto;
+  padding: 4px 8px;
+  margin: 0;
+  font-size: 12px;
+}
+.rk-ta-center {
+  text-align: center;
+}
