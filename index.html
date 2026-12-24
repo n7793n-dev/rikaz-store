@@ -3016,44 +3016,39 @@ nav a[href*="whatsapp.com"] {
   if (window.__RIKAZ_HEADER_IG_PROFILE__) return;
   window.__RIKAZ_HEADER_IG_PROFILE__ = true;
 
-  const IG_PROFILE_URL = 'https://www.instagram.com/rikaz.ye/';
-  let scheduled = false;
+  const IG_DIRECT_URL = 'https://ig.me/m/rikaz.ye';
+  let doneOnce = false;
 
   function patchHeader(){
-    scheduled = false;
-    document.querySelectorAll('header a, header button, nav a, nav button').forEach(el => {
+    const els = document.querySelectorAll('header a, header button, nav a, nav button');
+    els.forEach(el => {
       if (el.closest('article, [class*="product-card"], [class*="card"], section, .rk-prod-inq-row')) return;
-      const txt = (el.textContent || '').replace(/\s+/g, ' ').trim();
-      const href = (el.getAttribute('href') || '').toLowerCase();
+      const t = (el.textContent || '').replace(/\s+/g, ' ').trim();
+      const h = (el.getAttribute('href') || '').toLowerCase();
 
-      if (txt === 'واتساب' || href.includes('wa.me') || href.includes('whatsapp.com')) {
+      if (t === 'واتساب' || h.includes('wa.me') || h.includes('whatsapp.com')) {
         el.style.setProperty('display', 'none', 'important');
         return;
       }
 
-      if (txt === 'إنستغرام' || txt === 'حسابنا على إنستغرام' || href.includes('ig.me/m/rikaz.ye')) {
-        el.textContent = 'حسابنا على إنستغرام';
+      if (t === 'إنستغرام' || t === 'حسابنا على إنستغرام' || t === 'راسلنا على إنستغرام' || h.includes('instagram.com/rikaz.ye')) {
+        el.textContent = 'راسلنا على إنستغرام';
         if (el.tagName === 'A') {
-          el.setAttribute('href', IG_PROFILE_URL);
+          el.setAttribute('href', IG_DIRECT_URL);
           el.setAttribute('target', '_blank');
           el.setAttribute('rel', 'noopener noreferrer');
         }
-        if (!el.dataset.rkProfileBound) {
-          el.dataset.rkProfileBound = '1';
+        if (!el.dataset.rkIgDirect) {
+          el.dataset.rkIgDirect = '1';
           el.addEventListener('click', function(e){
             e.preventDefault();
             e.stopPropagation();
-            window.open(IG_PROFILE_URL, '_blank', 'noopener,noreferrer');
+            window.open(IG_DIRECT_URL, '_blank', 'noopener,noreferrer');
           }, true);
         }
+        doneOnce = true;
       }
     });
-  }
-
-  function schedulePatch(){
-    if (scheduled) return;
-    scheduled = true;
-    requestAnimationFrame(patchHeader);
   }
 
   if (document.readyState === 'loading') {
@@ -3061,10 +3056,7 @@ nav a[href*="whatsapp.com"] {
   } else {
     patchHeader();
   }
-
-  const obs = new MutationObserver(schedulePatch);
-  obs.observe(document.body || document.documentElement, { childList: true, subtree: true });
-  setTimeout(() => obs.disconnect(), 15000);
+  if (!doneOnce) setTimeout(patchHeader, 500);
 })();
 </script>
 <!-- /RIKAZ_HEADER_IG_PROFILE -->
@@ -3112,7 +3104,7 @@ nav a[href*="whatsapp.com"] {
   }
 
   function getPrice(card){
-    const m = (card.innerText || '').match(/[0-9,]+\s*ر\.ي/);
+    const m = (card.textContent || '').match(/[0-9,]+\s*ر\.ي/);
     return m ? m[0].trim() : '';
   }
 
@@ -3138,44 +3130,40 @@ nav a[href*="whatsapp.com"] {
   }
 
   function inject(){
-    const cards = Array.from(document.querySelectorAll('article, [class*="product-card"], [class*="card"]'))
-      .filter(el => {
-        const text = el.innerText || '';
-        if (!(/ر\.ي/.test(text) && /للسلة|واتساب|إنستغرام/.test(text))) return false;
-        return !Array.from(el.querySelectorAll('article, [class*="product-card"], [class*="card"]'))
-          .some(child => child !== el && /ر\.ي/.test(child.innerText || '') && /للسلة|واتساب|إنستغرام/.test(child.innerText || ''));
-      });
-
-    document.querySelectorAll('.rk-prod-inq-row').forEach(r => r.remove());
-
+    const cards = document.querySelectorAll('article, [class*="product-card"], [class*="card"]');
     cards.forEach(card => {
+      if (card.dataset.rkInqDone === '1') return;
+      const text = card.textContent || '';
+      if (!(/ر\.ي/.test(text) && /للسلة|واتساب|إنستغرام/.test(text))) return;
+      const hasNested = Array.from(card.querySelectorAll('article, [class*="product-card"], [class*="card"]'))
+        .some(child => child !== card && /ر\.ي/.test(child.textContent || '') && /للسلة|واتساب|إنستغرام/.test(child.textContent || ''));
+      if (hasNested) return;
+
+      const anchor = card.lastElementChild || card;
+      if (anchor.nextElementSibling && anchor.nextElementSibling.classList && anchor.nextElementSibling.classList.contains('rk-prod-inq-row')) {
+        card.dataset.rkInqDone = '1';
+        return;
+      }
+
       const title = getTitle(card);
       const price = getPrice(card);
       const msg = 'مرحباً متجر ركاز، لدي استفسار عن المنتج: ' + title + (price ? ' (' + price + ')' : '');
 
       const row = document.createElement('div');
       row.className = 'rk-prod-inq-row';
+      row.appendChild(buildBtn('rk-btn-wa-inq', 'https://wa.me/' + WA_NUM + '?text=' + encodeURIComponent(msg), 'عبر واتساب'));
+      row.appendChild(buildBtn('rk-btn-ig-inq', IG_URL, 'عبر إنستغرام', function(){
+        try { navigator.clipboard && navigator.clipboard.writeText && navigator.clipboard.writeText(msg).catch(() => {}); } catch (_) {}
+      }));
 
-      const wa = buildBtn('rk-btn-wa-inq', 'https://wa.me/' + WA_NUM + '?text=' + encodeURIComponent(msg), 'عبر واتساب');
-      const ig = buildBtn('rk-btn-ig-inq', IG_URL, 'عبر إنستغرام', function(){
-        try {
-          if (navigator.clipboard && navigator.clipboard.writeText) {
-            navigator.clipboard.writeText(msg).catch(() => {});
-          }
-        } catch (_) {}
-      });
-
-      row.appendChild(wa);
-      row.appendChild(ig);
-
-      const anchor = card.lastElementChild || card;
       anchor.insertAdjacentElement('afterend', row);
+      card.dataset.rkInqDone = '1';
     });
   }
 
-  function scheduleInject(){
+  function schedule(){
     clearTimeout(timer);
-    timer = setTimeout(inject, 250);
+    timer = setTimeout(inject, 120);
   }
 
   if (document.readyState === 'loading') {
@@ -3183,12 +3171,49 @@ nav a[href*="whatsapp.com"] {
   } else {
     inject();
   }
-
-  const obs = new MutationObserver(scheduleInject);
+  const obs = new MutationObserver(schedule);
   obs.observe(document.body || document.documentElement, { childList: true, subtree: true });
-  setTimeout(() => obs.disconnect(), 15000);
+  setTimeout(() => obs.disconnect(), 8000);
 })();
 </script>
 <!-- /RIKAZ_PRODUCT_INQUIRY_BTNS -->
+
+<!-- RIKAZ_CART_MSG_SYNC -->
+<script>
+(function(){
+  if (window.__RIKAZ_CART_MSG_SYNC__) return;
+  window.__RIKAZ_CART_MSG_SYNC__ = true;
+
+  const WA_NUM = '967785084454';
+
+  function formatCartWaUrl(urlStr){
+    try {
+      const u = new URL(urlStr);
+      const rawText = u.searchParams.get('text') || '';
+      if (!rawText) return urlStr;
+      const lines = rawText.split('\n').map(l => l.trim()).filter(Boolean);
+      const items = lines.filter(l => /ر\.ي|×|x\d+/i.test(l) && !/إجمالي|المجموع|طلب جديد/i.test(l));
+      const totalLine = lines.find(l => /إجمالي|المجموع/i.test(l)) || '';
+      const synced = [
+        'مرحباً متجر ركاز، أرغب بطلب المنتجات التالية:',
+        ...(items.length ? items.map(i => '- ' + i) : lines.slice(0, 5)),
+        ...(totalLine ? [totalLine] : [])
+      ].join('\n');
+      u.searchParams.set('text', synced);
+      return u.toString();
+    } catch (_) {
+      return urlStr;
+    }
+  }
+
+  document.addEventListener('click', function(e){
+    const a = e.target && e.target.closest ? e.target.closest('a[href*="wa.me"]') : null;
+    if (!a) return;
+    if (!a.closest('[class*="cart"], [id*="cart"], [class*="drawer"], [class*="modal"]')) return;
+    a.href = formatCartWaUrl(a.href);
+  }, true);
+})();
+</script>
+<!-- /RIKAZ_CART_MSG_SYNC -->
 </body>
 </html>
