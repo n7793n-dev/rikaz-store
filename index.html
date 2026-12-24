@@ -1102,11 +1102,11 @@ window.__rkSafeUrl = function(u, fallback){
         <button type="submit" class="btn btn-wa rk-btn-p12">إرسال الطلب عبر واتساب</button>
       </form>
       <div id="orderSuccessView" class="hidden rk-ta-center">
-        <h4 style="color:var(--success);margin-bottom:10px;">تم تجهيز طلبك!</h4>
-        <pre id="orderReceiptSummary" style="background:var(--surface);border:1px solid var(--border);padding:12px;border-radius:10px;text-align:right;font-size:12px;white-space:pre-wrap;font-family:inherit;margin-bottom:12px;"></pre>
+        <h4 class="rk-auto-b8e75d">تم تجهيز طلبك!</h4>
+        <pre class="rk-auto-8dc3ae" id="orderReceiptSummary"></pre>
         <a id="waSendLink" href="#" target="_blank" rel="noopener noreferrer" class="btn btn-wa rk-btn-p12-mb8">فتح واتساب وإرسال الطلب</a>
         <a id="igSendLink" href="#" target="_blank" rel="noopener noreferrer" class="btn btn-ig-card rk-btn-p12-mb8">فتح إنستغرام وإرسال الطلب</button>
-<div id="igClipNote" style="font-size:12px;opacity:.92;margin:6px 0 10px;text-align:center;">تم نسخ تفاصيل الطلب إلى الحافظة — الصقها في الخاص وأرسلها.</div></a>
+<div class="rk-auto-134da2" id="igClipNote">تم نسخ تفاصيل الطلب إلى الحافظة — الصقها في الخاص وأرسلها.</div></a>
         <button id="doneOrderBtn" type="button" class="btn btn-outline rk-btn-p10-full">العودة للمتجر</button>
       </div>
     </div>
@@ -1119,7 +1119,7 @@ window.__rkSafeUrl = function(u, fallback){
         <h3 id="quickOrderModalTitle">إدخال بيانات الطلب عبر واتساب</h3>
         <button id="closeQuickWaBtn" type="button" class="btn btn-outline">إغلاق</button>
       </div>
-      <div id="quickWaProductBox" class="summary-box" style="margin-top:0;"></div>
+      <div id="quickWaProductBox" class="summary-box rk-auto-291b7b"></div>
       <form id="quickWaForm">
         <input id="qwaName" class="field" required placeholder="الاسم الكامل" />
         <input id="qwaPhone" class="field" required placeholder="رقم الجوال (77xxxxxxx)" />
@@ -1145,15 +1145,15 @@ window.__rkSafeUrl = function(u, fallback){
         <h3>تثبيت المتجر كتطبيق على هاتفك</h3>
         <button id="closeInstallBtn" type="button" class="btn btn-outline">إغلاق</button>
       </div>
-      <p style="font-size:13px;color:var(--muted);margin-bottom:12px;">
+      <p class="rk-auto-a74d40">
         يمكنك تثبيت <strong>متجر ركاز</strong> على شاشة هاتفك ليفتح بسرعة كأي تطبيق آخر:
       </p>
-      <ol style="font-size:13px;padding-right:18px;margin-bottom:14px;line-height:1.8;">
+      <ol class="rk-auto-baac2a">
         <li>اضغط على النقاط الثلاث (<strong>⋮</strong>) في أعلى متصفح Chrome.</li>
         <li>اختر <strong>«الإضافة إلى الشاشة الرئيسية»</strong> أو <strong>«تثبيت التطبيق»</strong>.</li>
         <li>اضغط <strong>تثبيت</strong> وستظهر أيقونة المتجر على شاشتك فوراً!</li>
       </ol>
-      <button id="nativeInstallBtn" type="button" class="btn btn-accent hidden" style="width:100%;justify-content:center;padding:11px;margin-bottom:8px;">تثبيت الآن</button>
+      <button id="nativeInstallBtn" type="button" class="btn btn-accent hidden rk-auto-e35dce">تثبيت الآن</button>
       <button id="okInstallBtn" type="button" class="btn btn-dark rk-btn-p10-full">فهمت</button>
     </div>
   </div>
@@ -1184,11 +1184,11 @@ window.__rkSafeUrl = function(u, fallback){
       },
       contact: {
         title: 'التواصل وخدمة العملاء',
-        body: '<p>نسعد بخدمتكم والرد على استفساراتكم وطلباتكم يومياً عبر واتساب أو الاتصال (نرد عادةً خلال دقائق):</p><p style="margin:10px 0;font-weight:800;">رقم خدمة العملاء: +967 785 084 454</p><a href="#checkoutForm" data-direct-wa="1" target="_blank" rel="noopener noreferrer" class="btn btn-wa rk-btn-p11">مراسلة خدمة العملاء عبر واتساب</a>'
+        body: '<p>نسعد بخدمتكم والرد على استفساراتكم وطلباتكم يومياً عبر واتساب أو الاتصال (نرد عادةً خلال دقائق):</p><p class="rk-auto-caeefe">رقم خدمة العملاء: +967 785 084 454</p><a href="#checkoutForm" data-direct-wa="1" target="_blank" rel="noopener noreferrer" class="btn btn-wa rk-btn-p11">مراسلة خدمة العملاء عبر واتساب</a>'
       },
       returns: {
         title: 'سياسة الاستبدال والاسترجاع',
-        body: '<ul style="padding-right:18px;"><li>يحق للزبون معاينة المنتج عند الاستلام داخل صنعاء والتأكد من مطابقته للطلب.</li><li>يمكن الاستبدال خلال يوم واحد من تاريخ الاستلام في حال وجود أي خلل أو عدم مطابقة للوصف بشرط بقاء المنتج بحالته الأصلية.</li><li>الكتب الرقمية (PDF) يتوفر لها عينة مجانية قبل الدفع للتأكد من الجودة، ولا تُسترجع بعد إرسال الملف الكامل.</li></ul>'
+        body: '<ul class="rk-auto-65d244"><li>يحق للزبون معاينة المنتج عند الاستلام داخل صنعاء والتأكد من مطابقته للطلب.</li><li>يمكن الاستبدال خلال يوم واحد من تاريخ الاستلام في حال وجود أي خلل أو عدم مطابقة للوصف بشرط بقاء المنتج بحالته الأصلية.</li><li>الكتب الرقمية (PDF) يتوفر لها عينة مجانية قبل الدفع للتأكد من الجودة، ولا تُسترجع بعد إرسال الملف الكامل.</li></ul>'
       },
       privacy: {
         title: 'الخصوصية وشروط الاستخدام',
@@ -1394,10 +1394,10 @@ window.__rkSafeUrl = function(u, fallback){
 
       if (typeof renderCats === "function") renderCats();
       if (typeof renderSubCats === "function") renderSubCats();
-      try { if (typeof renderProducts === 'function') renderProducts(); } catch (err) { const g = document.getElementById('productsGrid'); if (g) g.innerHTML = '<div style="padding:16px;color:#f87171">ERR: ' + err.message + '</div>'; }
+      try { if (typeof renderProducts === 'function') renderProducts(); } catch (err) { const g = document.getElementById('productsGrid'); if (g) g.innerHTML = '<div class="rk-auto-4951a8">ERR: ' + err.message + '</div>'; }
     } catch (e) {
       if (grid) {
-        grid.innerHTML = '<div style="padding:16px;color:#b91c1c">خطأ التحميل: ' + escapeHtml(String(e.message || e)) + '</div>';
+        grid.innerHTML = '<div class="rk-auto-9eafd3">خطأ التحميل: ' + escapeHtml(String(e.message || e)) + '</div>';
       }
     }
   }
@@ -1529,8 +1529,8 @@ window.__rkSafeUrl = function(u, fallback){
       const box = document.getElementById('reviewsContainer');
       if (!state.reviews.length) {
         box.innerHTML = `
-          <div class="trust-item" style="grid-column:1 / -1;display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px;">
-            <p style="margin:0;">هل استلمت طلبك من متجر ركاز؟ يسعدنا نشر رأيك وتجربتك هنا لمساعدة غيرك على الشراء بثقة.</p>
+          <div class="trust-item rk-auto-b0793c">
+            <p class="rk-auto-1da9fa">هل استلمت طلبك من متجر ركاز؟ يسعدنا نشر رأيك وتجربتك هنا لمساعدة غيرك على الشراء بثقة.</p>
             <a href="#quickWaModal" data-orig-wa="1?text=%D9%85%D8%B1%D8%AD%D8%A8%D8%A7%D9%8B%20%D9%85%D8%AA%D8%AC%D8%B1%20%D8%B1%D9%83%D8%A7%D8%B2%D8%8C%20%D8%A3%D8%B1%D8%BA%D8%A8%20%D9%81%D9%8A%20%D9%85%D8%B4%D8%A7%D8%B1%D9%83%D8%A9%20%D8%AA%D8%AC%D8%B1%D8%A8%D8%AA%D9%8A%20%D9%85%D8%B9%20%D8%A7%D9%84%D9%85%D8%AA%D8%AC%D8%B1%3A%20" target="_blank" rel="noopener noreferrer" class="btn btn-wa" data-wa-url="https://wa.me/967785084454?text=%D9%85%D8%B1%D8%AD%D8%A8%D8%A7%D9%8B%20%D9%85%D8%AA%D8%AC%D8%B1%20%D8%B1%D9%83%D8%A7%D8%B2%D8%8C%20%D8%A3%D8%B1%D8%BA%D8%A8%20%D9%81%D9%8A%20%D9%85%D8%B4%D8%A7%D8%B1%D9%83%D8%A9%20%D8%AA%D8%AC%D8%B1%D8%A8%D8%AA%D9%8A%20%D9%85%D8%B9%20%D8%A7%D9%84%D9%85%D8%AA%D8%AC%D8%B1%3A%20">شاركنا رأيك عبر واتساب</a>
           </div>
         `;
@@ -1657,7 +1657,7 @@ window.__rkSafeUrl = function(u, fallback){
       }
       if (isBook) {
         return `
-          <div class="book-cover-box" style="background:${p.bg}">
+          <div class="book-cover-box rk-auto-0ed20a">
             <div class="book-cover-sub">${escapeHtml(p.subCategory || 'المكتبة')}</div>
             <div class="book-cover-title">${escapeHtml(p.name)}</div>
             <div class="book-cover-icon">${escapeHtml(p.emoji || '📖')}</div>
@@ -1725,12 +1725,12 @@ function renderProducts() {
         const guideHtml = buildProductGuideHtml(p, `guide_card_${p.id}`);
         return `
           <article class="card">
-            <div class="card-media ${isBook ? 'book-rect' : ''}" data-detail="${p.id}" style="background:${mediaBg}">
+            <div class="card-media ${isBook ? 'book-rect' : ''} rk-auto-237196" data-detail="${p.id}">
               ${renderCardMedia(p)}
               ${p.badge ? `<span class="card-badge">${escapeHtml(p.badge)}</span>` : ''}
               ${pct > 0 ? `<span class="discount-badge">خصم ${pct}%</span>` : ''}
               ${soldOut ? `<div class="soldout-overlay">نفدت الكمية</div>` : ''}
-              <button type="button" data-wish="${p.id}" class="wish-btn" style="color:${wished ? '#e11d48' : '#94a3b8'}">${wished ? '♥' : '♡'}</button>
+              <button type="button" data-wish="${p.id}" class="wish-btn rk-auto-bd4dba">${wished ? '♥' : '♡'}</button>
             </div>
             <div class="card-body">
               <div>
@@ -1749,7 +1749,7 @@ function renderProducts() {
                     ${p.oldPrice > p.price ? `<span class="old-price">${fmt(p.oldPrice)}</span>` : ''}
                     ${savedAmt > 0 ? `<span class="save-tag">وفّر ${fmt(savedAmt)}</span>` : ''}
                   </div>
-                  <button type="button" data-share="${p.id}" class="btn btn-outline" style="padding:4px 9px;font-size:11px;border-radius:8px;">🔗 مشاركة</button>
+                  <button type="button" data-share="${p.id}" class="btn btn-outline rk-auto-a7f833">🔗 مشاركة</button>
                 </div>
                 ${hasSample ? `<button type="button" data-sample="${p.id}" class="btn btn-sample">📖 قراءة عينة مجانية</button>` : ''}
                 ${guideHtml}
@@ -1844,7 +1844,7 @@ function renderProducts() {
           ${imgs.length > 1 ? '<button id="galNextBtn" type="button" class="gallery-arrow next" aria-label="التالي">‹</button>' : ''}
           ${imgs.length > 1 ? `<span id="galCounter" class="gallery-counter">1 / ${imgs.length}</span>` : ''}
           <button id="galZoomBtn" type="button" class="gallery-zoom-btn">🔍 تكبير الصورة</button>
-          ${pct > 0 ? `<span class="discount-badge" style="top:10px;bottom:auto;right:10px;">خصم ${pct}%</span>` : ''}
+          ${pct > 0 ? `<span class="discount-badge rk-auto-52b0fc">خصم ${pct}%</span>` : ''}
         </div>
         ${imgs.length > 1 ? `
           <div class="gallery-thumbs" id="galThumbs">
@@ -1852,38 +1852,38 @@ function renderProducts() {
           </div>
         ` : ''}
       ` : `
-        <div class="card-media ${isBook ? 'book-rect' : ''}" style="background:${mediaBg};border-radius:14px;margin-bottom:14px;">
+        <div class="card-media ${isBook ? 'book-rect' : ''} rk-auto-92704a">
           ${renderCardMedia(p)}${pct > 0 ? `<span class="discount-badge">خصم ${pct}%</span>` : ''}
         </div>
       `;
 
       document.getElementById('detailContent').innerHTML = `
         <div class="modal-head">
-          <span style="font-size:12px;font-weight:700;color:var(--accent);">${escapeHtml(p.category)}${p.subCategory ? ' • ' + escapeHtml(p.subCategory) : ''}</span>
-          <div style="display:flex;gap:6px;align-items:center;">
-            <button id="detailShareBtn" type="button" class="btn btn-outline" style="padding:6px 10px;">🔗 مشاركة</button>
+          <span class="rk-auto-39638e">${escapeHtml(p.category)}${p.subCategory ? ' • ' + escapeHtml(p.subCategory) : ''}</span>
+          <div class="rk-auto-babd71">
+            <button id="detailShareBtn" type="button" class="btn btn-outline rk-auto-22ca54">🔗 مشاركة</button>
             <button id="closeDetailBtn" type="button" class="btn btn-outline">إغلاق</button>
           </div>
         </div>
         ${mediaSectionHtml}
-        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;">
-          <h3 style="font-size:17px;font-weight:800;">${escapeHtml(p.name)}</h3>${p.rating ? `<span class="rating">★ ${escapeHtml(p.rating)}</span>` : ''}
+        <div class="rk-auto-a42388">
+          <h3 class="rk-auto-5ce333">${escapeHtml(p.name)}</h3>${p.rating ? `<span class="rating">★ ${escapeHtml(p.rating)}</span>` : ''}
         </div>
-        <p style="font-size:13px;color:var(--muted);margin-bottom:10px;">${escapeHtml(cleanLegacyCurrencyText(p.description))}</p>
-        <div style="margin-bottom:12px;"><span class="card-delivery">${getDeliveryLabel(p)}</span></div>
-        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:14px;padding:12px;background:var(--surface);border:1px solid var(--border);border-radius:12px;">
+        <p class="rk-auto-67c5d0">${escapeHtml(cleanLegacyCurrencyText(p.description))}</p>
+        <div class="rk-auto-3ef1fa"><span class="card-delivery">${getDeliveryLabel(p)}</span></div>
+        <div class="rk-auto-b91085">
           <div>
             ${p.oldPrice > p.price ? `<div class="old-price">${fmt(p.oldPrice)}</div>` : ''}
-            <div style="font-size:16px;font-weight:800;color:#f3d266;">${fmt(p.price)}</div>
+            <div class="rk-auto-e1e053">${fmt(p.price)}</div>
           </div>
-          <span style="font-size:12px;font-weight:700;color:${soldOut ? 'var(--danger)' : 'var(--success)'};">${soldOut ? 'نفدت الكمية' : 'متوفر للطلب'}</span>
+          <span class="rk-auto-5c198f">${soldOut ? 'نفدت الكمية' : 'متوفر للطلب'}</span>
         </div>
-        ${hasSample ? `<button id="detailSampleBtn" type="button" class="btn btn-sample" style="margin-bottom:8px;">📖 قراءة عينة مجانية قبل الشراء</button>` : ''}
-        ${detailGuideHtml ? `<div style="margin-bottom:10px;display:flex;flex-direction:column;gap:8px;">${detailGuideHtml}</div>` : ''}
+        ${hasSample ? `<button id="detailSampleBtn" type="button" class="btn btn-sample rk-auto-e4ad4a">📖 قراءة عينة مجانية قبل الشراء</button>` : ''}
+        ${detailGuideHtml ? `<div class="rk-auto-7be551">${detailGuideHtml}</div>` : ''}
         <div class="rk-flex-wrap-8">
           <a href="${getDirectWaUrl(p)}" data-wa-order="${p.id}" target="_blank" rel="noopener noreferrer" class="btn btn-wa rk-flex-1-pad rk-disabled" ${soldOut ? '' : ''}>اطلب الآن عبر واتساب</a>
           <a href="${getDirectIgUrl('مرحباً متجر ركاز، أرغب في طلب: ' + p.name)}" data-ig-order="${p.id}" target="_blank" rel="noopener noreferrer" class="btn btn-ig-card rk-flex-1-pad rk-disabled" ${soldOut ? '' : ''}>اطلب الآن عبر إنستغرام</a>
-          <button id="detailAddBtn" type="button" ${soldOut ? 'disabled' : ''} class="btn btn-dark rk-op-45" style="padding:11px 14px;">+ للسلة</button>
+          <button id="detailAddBtn" type="button" ${soldOut ? 'disabled' : ''} class="btn btn-dark rk-op-45 rk-auto-3c7b0f">+ للسلة</button>
         </div>
       `;
       modal.classList.remove('hidden');
@@ -1971,7 +1971,7 @@ function renderProducts() {
       const container = document.getElementById('cartItemsContainer');
       const btn = document.getElementById('proceedCheckoutBtn');
       if (!state.cart.length) {
-        container.innerHTML = '<p style="text-align:center;color:var(--muted);padding:18px 0;font-size:13px;">السلة فارغة حالياً</p>';
+        container.innerHTML = '<p class="rk-auto-4752b7">السلة فارغة حالياً</p>';
         btn.disabled = true;
         btn.style.opacity = '0.5';
         return;
@@ -1984,12 +1984,12 @@ function renderProducts() {
         return `
           <div class="cart-row">
             <div>
-              <div style="font-size:13px;font-weight:700;">${escapeHtml(p.emoji)}${escapeHtml(p.name)}</div>
-              <div style="font-size:11px;color:var(--muted);">${fmt(p.price)}</div>
+              <div class="rk-auto-71d7c9">${escapeHtml(p.emoji)}${escapeHtml(p.name)}</div>
+              <div class="rk-auto-5f3468">${fmt(p.price)}</div>
             </div>
-            <div style="display:flex;align-items:center;gap:6px;">
+            <div class="rk-auto-ac86ac">
               <button type="button" data-q="${p.id}:-1" class="qty-btn">-</button>
-              <span style="font-size:12px;font-weight:700;">${c.qty}</span>
+              <span class="rk-auto-586475">${c.qty}</span>
               <button type="button" data-q="${p.id}:1" class="qty-btn">+</button>
             </div>
           </div>
@@ -2337,31 +2337,31 @@ function renderProducts() {
     loadReviewsFromSheets();
   </script>
 
-  <div id="paymentsModal" style="display:none; position:fixed; inset:0; background:rgba(0,0,0,0.75); z-index:9999; align-items:center; justify-content:center; padding:16px;">
-    <div style="width:100%; max-width:430px; background:#141923 !important; color:#f3f4f6 !important; border:1px solid rgba(245,158,11,0.35) !important; border-radius:16px; padding:18px; text-align:right; box-shadow:0 20px 45px rgba(0,0,0,0.5);">
-      <div style="display:flex; align-items:center; justify-content:space-between; gap:12px; margin-bottom:14px; border-bottom:1px solid rgba(255,255,255,0.08); padding-bottom:10px;">
-        <h3 style="margin:0; font-size:16px; color:#f59e0b !important;">طرق الدفع والمحافظ المصرفية</h3>
-        <button id="closePaymentsModal" type="button" style="background:transparent; border:none; color:#e5e7eb; font-size:18px; cursor:pointer;">✕</button>
+  <div class="rk-auto-efc74a" id="paymentsModal">
+    <div class="rk-auto-c93fa4">
+      <div class="rk-auto-a004b5">
+        <h3 class="rk-auto-fa82d0">طرق الدفع والمحافظ المصرفية</h3>
+        <button class="rk-auto-20602c" id="closePaymentsModal" type="button">✕</button>
       </div>
 
-      <div style="font-size:13.5px; line-height:1.7;">
-        <div style="background:rgba(255,255,255,0.04); border:1px solid rgba(255,255,255,0.08); border-radius:12px; padding:10px 12px; margin-bottom:12px;">
+      <div class="rk-auto-c04f37">
+        <div class="rk-auto-7c9ed8">
           <strong class="rk-gold-text">الدفع عند الاستلام:</strong>
           <span>متاح داخل صنعاء عند استلام الطلب يداً بيد.</span>
         </div>
 
-        <p style="margin:0 0 8px; font-weight:700; color:#e5e7eb;">المحافظ الإلكترونية والتحويلات المتاحة:</p>
-        <div style="display:grid; grid-template-columns:repeat(2, 1fr); gap:8px; margin-bottom:12px;">
+        <p class="rk-auto-0078b5">المحافظ الإلكترونية والتحويلات المتاحة:</p>
+        <div class="rk-auto-18833e">
           <div class="rk-pill-card">• محفظة جيب (Jaib)</div>
           <div class="rk-pill-card">• محفظة جوالي (Jawali)</div>
           <div class="rk-pill-card">• ون كاش (ONE Cash)</div>
           <div class="rk-pill-card">• محفظة فلوسك (Floosak)</div>
           <div class="rk-pill-card">• محفظة كاش (Cash)</div>
           <div class="rk-pill-card">• موبايل موني (Mobile Money)</div>
-          <div style="background:#1c2331; border:1px solid rgba(255,255,255,0.1); border-radius:10px; padding:8px 10px; font-weight:600; grid-column:span 2;">• بنك الكريمي / حاسب وإيداع الصرافين</div>
+          <div class="rk-auto-557684">• بنك الكريمي / حاسب وإيداع الصرافين</div>
         </div>
 
-        <p style="margin:0; font-size:13px; color:#cbd5e1; background:rgba(245,158,11,0.08); border:1px solid rgba(245,158,11,0.25); border-radius:10px; padding:9px 11px;">
+        <p class="rk-auto-1b630f">
           <strong class="rk-gold-text">طريقة التأكيد:</strong> بعد اختيار المحفظة المناسبة، تواصل معنا عبر واتساب لتزويدك برقم الحساب وإرسال إشعار الدفع لإتمام التجهيز أو تسليم الملف الرقمي.
         </p>
       </div>
@@ -3412,15 +3412,15 @@ nav a[href*="whatsapp.com"] {
     card.style.cssText = 'width:100%;max-width:420px;background:#0b1326;color:#f8fafc;border:1px solid rgba(212,175,55,.45);border-radius:16px;padding:18px;box-sizing:border-box;font-family:inherit;';
 
     card.innerHTML =
-      '<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px">' +
-        '<strong style="color:#d4af37;font-size:15px">استفسار عن المنتج</strong>' +
-        '<button type="button" id="rkInqClose" style="background:none;border:none;color:#cbd5e1;font-size:20px;cursor:pointer">×</button>' +
+      '<div class="rk-auto-ba5de7">' +
+        '<strong class="rk-auto-3f59d4">استفسار عن المنتج</strong>' +
+        '<button class="rk-auto-3d2114" type="button" id="rkInqClose">×</button>' +
       '</div>' +
-      '<div style="font-size:13px;color:#cbd5e1;margin-bottom:10px">المنتج: <span id="rkInqProd" style="color:#fff;font-weight:700"></span></div>' +
-      '<textarea id="rkInqText" rows="4" placeholder="اكتب استفسارك هنا..." style="width:100%;box-sizing:border-box;border-radius:10px;border:1px solid rgba(255,255,255,.18);background:#111c36;color:#fff;padding:10px;font-size:14px;resize:vertical"></textarea>' +
-      '<div style="display:flex;gap:8px;margin-top:12px">' +
-        '<button type="button" id="rkInqSend" style="flex:1;padding:10px 12px;border:none;border-radius:10px;background:#16a34a;color:#fff;font-weight:700;cursor:pointer">إرسال الاستفسار</button>' +
-        '<button type="button" id="rkInqCancel" style="padding:10px 12px;border:1px solid rgba(255,255,255,.2);border:1px solid rgba(255,255,255,.2);border-radius:10px;background:transparent;color:#e2e8f0;cursor:pointer">إلغاء</button>' +
+      '<div class="rk-auto-897d43">المنتج: <span class="rk-auto-6078a0" id="rkInqProd"></span></div>' +
+      '<textarea class="rk-auto-d51b97" id="rkInqText" rows="4" placeholder="اكتب استفسارك هنا..."></textarea>' +
+      '<div class="rk-auto-ab6fd1">' +
+        '<button class="rk-auto-0f4071" type="button" id="rkInqSend">إرسال الاستفسار</button>' +
+        '<button class="rk-auto-80016f" type="button" id="rkInqCancel">إلغاء</button>' +
       '</div>';
 
     card.querySelector('#rkInqProd').textContent = productName;
