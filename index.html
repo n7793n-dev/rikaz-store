@@ -1299,10 +1299,36 @@
       const res = await fetch("/api/products");
       const data = await res.json();
       if (!data.ok || !Array.isArray(data.items)) throw new Error("API bad response");
-      state.products = data.items.map((item) => {
-        const imgs = Array.isArray(item.images) && item.images.length ? item.images : (item.image ? [item.image] : []);
-        return { ...item, images: imgs, image: item.image || imgs[0] || "" };
+      const pick = (obj, keys) => {
+        for (const k of Object.keys(obj)) {
+          if (keys.some((t) => k.includes(t))) return obj[k];
+        }
+        return "";
+      };
+      state.products = data.items.map((item, idx) => {
+        const imgs = Array.isArray(item.images) && item.images.length
+          ? item.images
+          : (item.image ? [item.image] : []);
+        const name = item.name || pick(item, ["اسم", "المنتج", "عنوان"]) || ("منتج " + (idx + 1));
+        const category = item.category || pick(item, ["القسم", "التصنيف", "فئة"]) || "عام";
+        const subCategory = item.subCategory || pick(item, ["الفرع", "تصنيف فرعي"]) || "";
+        const description = item.description || pick(item, ["الوصف", "تفاصيل"]) || "";
+        const priceNum = Number(String(item.price ?? "").replace(/[^\d.]/g, "")) || 0;
+        const oldNum = Number(String(item.oldPrice ?? pick(item, ["السابق", "القديم"]) ?? "").replace(/[^\d.]/g, "")) || 0;
+        return {
+          ...item,
+          id: item.id ?? (idx + 1),
+          name,
+          category,
+          subCategory,
+          description,
+          images: imgs,
+          image: item.image || imgs[0] || "",
+          price: priceNum,
+          oldPrice: oldNum > priceNum ? oldNum : 0
+        };
       });
+      localStorage.setItem("rikaz_products_backup_v3", JSON.stringify(state.products));
       if (typeof renderCats === "function") renderCats();
       if (typeof renderSubCats === "function") renderSubCats();
       if (typeof renderProducts === "function") renderProducts();
