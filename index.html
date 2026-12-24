@@ -3129,46 +3129,44 @@ function renderProducts() {
 
   const IG_PROFILE_URL = 'https://www.instagram.com/rikaz.ye/';
 
-  function syncTopNav(){
-    const roots = Array.from(document.querySelectorAll('header, nav, [class*="header"], [class*="navbar"], [class*="top-bar"]'));
-    const scope = roots.length ? roots : [document.body].filter(Boolean);
+  function patchTopBar(){
+    const nodes = Array.from(document.querySelectorAll('a, button'));
+    nodes.forEach(el => {
+      if (el.closest('article, [class*="product-card"], [class*="card"], section')) return;
+      const rect = el.getBoundingClientRect();
+      if (rect.top > 260) return; // صف الأزرار العلوي فقط
 
-    scope.forEach(root => {
-      root.querySelectorAll('a, button').forEach(el => {
-        if (el.closest('article, [class*="product-card"], [class*="card"]')) return;
-        const txt = (el.textContent || '').replace(/\s+/g, ' ').trim();
-        const href = (el.getAttribute('href') || '').toLowerCase();
+      const txt = (el.textContent || '').replace(/\s+/g, ' ').trim();
+      const href = (el.getAttribute('href') || '').toLowerCase();
 
-        if (/^واتساب$/i.test(txt) || href.includes('wa.me') || href.includes('whatsapp')) {
-          el.style.setProperty('display', 'none', 'important');
-          el.remove();
-          return;
+      if (txt === 'واتساب' || href.includes('wa.me')) {
+        el.remove();
+        return;
+      }
+
+      if (txt === 'إنستغرام' || txt === 'حسابنا على إنستغرام' || href.includes('ig.me')) {
+        el.textContent = 'حسابنا على إنستغرام';
+        if (el.tagName === 'A') {
+          el.setAttribute('href', IG_PROFILE_URL);
+          el.setAttribute('target', '_blank');
+          el.setAttribute('rel', 'noopener noreferrer');
         }
-
-        const isTopIg = /^إنستغرام$/i.test(txt) || /^حسابنا على إنستغرام$/i.test(txt) || href.includes('ig.me') || href.includes('instagram.com');
-        if (isTopIg) {
-          el.textContent = 'حسابنا على إنستغرام';
-          if (el.tagName === 'A') {
-            el.setAttribute('href', IG_PROFILE_URL);
-            el.setAttribute('target', '_blank');
-            el.setAttribute('rel', 'noopener noreferrer');
-          }
-          if (!el.dataset.rkProfileBound) {
-            el.dataset.rkProfileBound = '1';
-            el.addEventListener('click', function(e){
-              e.preventDefault();
-              e.stopImmediatePropagation();
-              window.open(IG_PROFILE_URL, '_blank', 'noopener,noreferrer');
-            }, true);
-          }
+        if (!el.dataset.rkIgProfile) {
+          el.dataset.rkIgProfile = '1';
+          el.addEventListener('click', function(e){
+            e.preventDefault();
+            e.stopImmediatePropagation();
+            window.open(IG_PROFILE_URL, '_blank', 'noopener,noreferrer');
+          }, true);
         }
-      });
+      }
     });
   }
 
-  syncTopNav();
-  setInterval(syncTopNav, 800);
-  const obs = new MutationObserver(syncTopNav);
+  patchTopBar();
+  const iv = setInterval(patchTopBar, 400);
+  setTimeout(() => clearInterval(iv), 12000);
+  const obs = new MutationObserver(patchTopBar);
   obs.observe(document.body || document.documentElement, { childList: true, subtree: true });
 })();
 </script>
