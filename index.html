@@ -2876,65 +2876,97 @@ function renderProducts() {
 })();
 </script>
 <!-- /RIKAZ_CLEAN_FIX -->
-<!-- RIKAZ_MODAL_CSS_FIX -->
+<!-- RIKAZ_FINAL_HEADER_AND_MODAL -->
 <style>
 #checkoutModal #waSubmitBtn,
-#checkoutModal button[id*="waSubmit" i] { display: none !important; }
+#checkoutModal button[id*="waSubmit" i],
+#checkoutModal a[id*="waSubmit" i] { display: none !important; }
 </style>
 <script>
 (function(){
-  if (window.__RIKAZ_WA_CAPTURE_V2__) return;
-  window.__RIKAZ_WA_CAPTURE_V2__ = true;
-  const WA = '967785084454';
+  if (window.__RIKAZ_FINAL_HEADER_AND_MODAL__) return;
+  window.__RIKAZ_FINAL_HEADER_AND_MODAL__ = true;
 
-  function getCheckoutModal(){
-    return document.getElementById('checkoutModal') ||
-      Array.from(document.querySelectorAll('div, section')).find(el =>
-        /تأكيد الطلب وإدخال البيانات/.test(el.innerText || '') && /ر\.ي/.test(el.innerText || '')
-      );
+  const WA_URL = 'https://wa.me/967785084454?text=' + encodeURIComponent('مرحباً متجر ركاز، أود الاستفسار.');
+  const IG_URL = 'https://ig.me/m/rikaz.ye';
+
+  function fixHeaderLinks(){
+    const header = document.querySelector('header');
+    if (!header) return;
+    header.querySelectorAll('a, button').forEach(el => {
+      const t = (el.textContent || '').replace(/\s+/g, ' ').trim();
+      if (t === 'واتساب') {
+        if (el.tagName === 'A') {
+          el.href = WA_URL;
+          el.target = '_blank';
+          el.rel = 'noopener noreferrer';
+        }
+        el.removeAttribute('onclick');
+        el.dataset.waDirect = '1';
+      } else if (t === 'إنستغرام' && el.tagName === 'A') {
+        el.href = IG_URL;
+        el.target = '_blank';
+        el.rel = 'noopener noreferrer';
+      }
+    });
   }
 
-  function sendCartWa(modal){
-    const txt = (modal && modal.innerText) || '';
-    const total = ((txt.match(/(?:الإجمالي(?:\s*المطلوب)?|المجموع)[^\d]*([0-9,]+\s*ر\.ي)/) || txt.match(/([0-9,]+\s*ر\.ي)/) || [])[1] || (txt.match(/([0-9,]+\s*ر\.ي)/) || [])[0] || '').trim();
-    const vals = Array.from((modal || document).querySelectorAll('input, textarea')).map(i => (i.value || '').trim()).filter(Boolean);
-    const name = vals[0] || '';
-    const phone = vals[1] || '';
-    const addr = vals[2] || vals[vals.length - 1] || '';
-    const pay = ((modal && modal.querySelector('select') && modal.querySelector('select').value) || 'الدفع عند الاستلام (داخل صنعاء)').trim();
-    const msg = [
-      'طلب جديد من متجر ركاز',
-      total ? 'الإجمالي المطلوب: ' + total : '',
-      name ? 'الاسم: ' + name : '',
-      phone ? 'الجوال: ' + phone : '',
-      addr ? 'العنوان: ' + addr : '',
-      'طريقة الدفع: ' + pay
-    ].filter(Boolean).join('
-');
-    location.href = 'https://wa.me/' + WA + '?text=' + encodeURIComponent(msg);
+  function dedupeCheckoutWa(){
+    const modal = document.getElementById('checkoutModal');
+    if (!modal) return;
+    const waItems = Array.from(modal.querySelectorAll('button, a')).filter(el =>
+      /واتساب/.test((el.textContent || '').replace(/\s+/g, ' ').trim())
+    );
+    if (waItems.length > 1) {
+      waItems.slice(1).forEach(el => { el.style.display = 'none'; });
+    }
   }
 
-  ['pointerdown', 'click'].forEach(ev => {
-    window.addEventListener(ev, function(e){
-      const btn = e.target && e.target.closest && e.target.closest('button, a, [role="button"]');
-      if (!btn) return;
-      const modal = getCheckoutModal();
-      if (!modal || !modal.contains(btn)) return;
-      const label = (btn.innerText || btn.textContent || '').replace(/\s+/g, ' ').trim();
-      if (/واتساب/.test(label)) {
+  window.addEventListener('click', function(e){
+    const el = e.target && e.target.closest && e.target.closest('a, button');
+    if (!el) return;
+    const header = document.querySelector('header');
+    if (header && header.contains(el)) {
+      const t = (el.textContent || '').replace(/\s+/g, ' ').trim();
+      if (t === 'واتساب') {
         e.preventDefault();
         e.stopPropagation();
         if (e.stopImmediatePropagation) e.stopImmediatePropagation();
-        if (ev === 'click') {
-          const q = document.getElementById('quickWaModal');
-          if (q) { q.classList.add('hidden'); q.style.display = 'none'; }
-          sendCartWa(modal);
-        }
+        window.open(WA_URL, '_blank', 'noopener');
+        return;
       }
-    }, true);
-  });
+    }
+    const modal = document.getElementById('checkoutModal');
+    if (modal && modal.contains(el)) {
+      const t = (el.textContent || '').replace(/\s+/g, ' ').trim();
+      if (/واتساب/.test(t)) {
+        const txt = modal.innerText || '';
+        const total = ((txt.match(/([0-9,]+\s*ر\.ي)/) || [])[0] || '').trim();
+        const inputs = Array.from(modal.querySelectorAll('input, textarea')).map(i => (i.value || '').trim()).filter(Boolean);
+        const pay = (modal.querySelector('select')?.value || 'الدفع عند الاستلام (داخل صنعاء)').trim();
+        const msg = [
+          'طلب جديد من متجر ركاز',
+          total ? 'الإجمالي المطلوب: ' + total : '',
+          inputs[0] ? 'الاسم: ' + inputs[0] : '',
+          inputs[1] ? 'الجوال: ' + inputs[1] : '',
+          inputs[2] ? 'العنوان: ' + inputs[2] : '',
+          'طريقة الدفع: ' + pay
+        ].filter(Boolean).join('\n');
+        e.preventDefault();
+        e.stopPropagation();
+        if (e.stopImmediatePropagation) e.stopImmediatePropagation();
+        const q = document.getElementById('quickWaModal');
+        if (q) { q.classList.add('hidden'); q.style.display = 'none'; }
+        window.open('https://wa.me/967785084454?text=' + encodeURIComponent(msg), '_blank', 'noopener');
+      }
+    }
+  }, true);
+
+  fixHeaderLinks();
+  dedupeCheckoutWa();
+  setInterval(() => { fixHeaderLinks(); dedupeCheckoutWa(); }, 1000);
 })();
 </script>
-<!-- /RIKAZ_MODAL_CSS_FIX -->
+<!-- /RIKAZ_FINAL_HEADER_AND_MODAL -->
 </body>
 </html>
