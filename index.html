@@ -2876,5 +2876,52 @@ function renderProducts() {
 })();
 </script>
 <!-- /RIKAZ_CLEAN_FIX -->
+<!-- RIKAZ_MODAL_WA_DIRECT -->
+<script>
+(function(){
+  if (window.__RIKAZ_MODAL_WA_DIRECT__) return;
+  window.__RIKAZ_MODAL_WA_DIRECT__ = true;
+  const WA_NUM = '967785084454';
+
+  function buildMsg(modal){
+    const txt = modal ? (modal.innerText || '') : '';
+    const totalM = txt.match(/([0-9,]+)\s*ر\.ي/);
+    const total = totalM ? totalM[0] : '';
+    const inputs = modal ? Array.from(modal.querySelectorAll('input, textarea')) : [];
+    const name = (inputs[0]?.value || '').trim();
+    const phone = (inputs[1]?.value || '').trim();
+    const addr = (inputs[2]?.value || '').trim();
+    const pay = (modal?.querySelector('select')?.value || 'الدفع عند الاستلام (داخل صنعاء)').trim();
+    const lines = [
+      'طلب جديد من متجر ركاز',
+      total ? 'الإجمالي المطلوب: ' + total : '',
+      name ? 'الاسم: ' + name : '',
+      phone ? 'الجوال: ' + phone : '',
+      addr ? 'العنوان: ' + addr : '',
+      'طريقة الدفع: ' + pay
+    ].filter(Boolean);
+    return lines.join('\n');
+  }
+
+  document.addEventListener('click', function(e){
+    const btn = e.target && e.target.closest('button, a');
+    if (!btn) return;
+    const label = (btn.textContent || '').replace(/\s+/g, ' ').trim();
+    const modal = btn.closest('#checkoutModal, .modal-bg, [class*="modal"]');
+    if (!modal) return;
+    if (label === 'اطلب عبر واتساب' || label === 'إرسال الطلب عبر واتساب') {
+      const hasTotal = /[1-9][0-9,]*\s*ر\.ي/.test(modal.innerText || '');
+      if (!hasTotal) return;
+      e.preventDefault();
+      e.stopImmediatePropagation();
+      const quick = document.getElementById('quickWaModal');
+      if (quick) quick.classList.add('hidden');
+      const url = 'https://wa.me/' + WA_NUM + '?text=' + encodeURIComponent(buildMsg(modal));
+      window.open(url, '_blank', 'noopener');
+    }
+  }, true);
+})();
+</script>
+<!-- /RIKAZ_MODAL_WA_DIRECT -->
 </body>
 </html>
