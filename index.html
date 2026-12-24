@@ -3360,8 +3360,8 @@ nav a[href*="whatsapp.com"] {
 <!-- RIKAZ_FORCE_FIX -->
 <script>
 (function(){
-  if (window.__RIKAZ_DIRECT_CART_BRIDGE__) return;
-  window.__RIKAZ_DIRECT_CART_BRIDGE__ = true;
+  if (window.__RIKAZ_DIRECT_CART_BRIDGE_V2__) return;
+  window.__RIKAZ_DIRECT_CART_BRIDGE_V2__ = true;
 
   const IG_PROFILE = 'https://www.instagram.com/rikaz.ye/';
   const WA_NUM = '967785084454';
@@ -3375,11 +3375,10 @@ nav a[href*="whatsapp.com"] {
     return r.width > 120 && r.height > 120 && st.display !== 'none' && st.visibility !== 'hidden' && st.opacity !== '0';
   }
 
-  function findCartContainer(){
-    const els = Array.from(document.querySelectorAll('[class*="cart"], [id*="cart"], [class*="drawer"], [class*="checkout"], [role="dialog"], [aria-modal="true"]'))
-      .filter(isVisible);
-    els.sort((a, b) => (b.innerText || '').length - (a.innerText || '').length);
-    return els[0] || null;
+  function findCartContainers(){
+    return Array.from(document.querySelectorAll('[class*="cart"], [id*="cart"], [class*="drawer"], [class*="checkout"], [role="dialog"], [aria-modal="true"]'))
+      .filter(isVisible)
+      .sort((a, b) => (b.innerText || '').length - (a.innerText || '').length);
   }
 
   function getCatalogMap(){
@@ -3400,47 +3399,87 @@ nav a[href*="whatsapp.com"] {
     return map;
   }
 
-  function extractCartItems(scope){
-    if (!scope) return [];
-    const catalog = getCatalogMap();
-    const candidates = Array.from(scope.querySelectorAll('[class*="cart-item"], [class*="cart_item"], li, tr, [class*="item"]'))
-      .filter(el => {
-        if (el.closest('header, nav, footer')) return false;
-        const tx = clean(el.innerText || '');
-        if (!/ر\.ي/.test(tx) || tx.length > 350) return false;
-        if (/^(الإجمالي|المجموع|الدفع عند الاستلام|إتمام الطلب|تأكيد الطلب|إرسال)/i.test(tx)) return false;
-        return !Array.from(el.querySelectorAll('[class*="cart-item"], [class*="cart_item"], li, tr')).some(ch => ch !== el && /ر\.ي/.test(ch.innerText || ''));
-      });
-
-    const items = [];
+  function extractFromStorage(catalog){
+    const out = [];
     const seen = new Set();
-    candidates.forEach(row => {
-      const lines = (row.innerText || '').split('\n').map(clean).filter(Boolean);
-      const title = lines.find(l => !/ر\.ي|^(×|x|\d+|حذف|إزالة|الكمية)/i.test(l)) || lines[0] || '';
-      if (!title) return;
-      const key = title.toLowerCase();
-      if (seen.has(key)) return;
-      seen.add(key);
-
-      const tx = clean(row.innerText || '');
-      const qtyM = tx.match(/(?:×|x|الكمية[:\s]*)(\d+)/i);
-      const priceM = tx.match(/[0-9,]+\s*ر\.ي/);
-      const meta = catalog.get(key) || Array.from(catalog.entries()).find(([k]) => k.includes(key.slice(0, 18)) || key.includes(k.slice(0, 18)))?.[1] || {};
-      items.push({
-        title,
-        qty: qtyM ? Number(qtyM[1]) : 1,
-        cat: lines.find(l => l.includes('•')) || meta.cat || 'غير محدد',
-        price: priceM ? priceM[0] : (meta.price || '')
-      });
-    });
-    return items.slice(0, 20);
+    try {
+      for (const key of Object.keys(localStorage || {})) {
+        if (!/cart|basket|rikaz_cart/i.test(key)) continue;
+        const parsed = JSON.parse(localStorage.getItem(key));
+        const arr = Array.isArray(parsed) ? parsed : (parsed && Array.isArray(parsed.items) ? parsed.items : null);
+        if (!arr || !arr.length) continue;
+        arr.forEach((it, idx) => {
+          const title = clean(it.title || it.name || it.productName || '');
+          if (!title) return;
+          const qty = Number(it.qty || it.quantity || it.count || 1) || 1;
+          const priceRaw = it.price || it.unitPrice || '';
+          const price = clean(typeof priceRaw === 'number' ? priceRaw.toLocaleString('en-US') + ' ر.ي' : priceRaw);
+          const meta = catalog.get(title.toLowerCase()) || {};
+          const cat = clean(it.category || it.subCategory || it.section || meta.cat || 'غير محدد');
+          const sig = `${key}|${idx}|${title.toLowerCase()}|${qty}|${price}`;
+          if (seen.has(sig)) return;
+          seen.add(sig);
+          out.push({ title, qty, cat, price: price || meta.price || '' });
+        });
+      }
+    } catch (_) {}
+    return out;
   }
 
-  function buildDirectStyleMessage(scope, rawText){
-    const items = extractCartItems(scope);
+  function extractCartItems(scopes){
+    const catalog = getCatalogMap();
+    const items = [];
+    const seen = new Set();
+
+    const list = Array.isArray(scopes) ? scopes : (scopes ? [scopes] : []);
+    list.forEach(scope => {
+      if (!scope) return;
+      const rows = Array.from(scope.querySelectorAll('[class*="cart-item"], [class*="cart_item"], [data-cart-item], li, tr, [class*="item"]'))
+        .filter(el => {
+          if (el.closest('header, nav, footer')) return false;
+          const tx = clean(el.innerText || '');
+          if (!/ر\.ي/.test(tx) || tx.length > 500) return false;
+          if (/^(الإجمالي|المجموع|الدفع عند الاستلام|إتمام الطلب|تأكيد الطلب|إرسال)/i.test(tx)) return false;
+          const childMatches = Array.from(el.querySelectorAll('[class*="cart-item"], [class*="cart_item"], [data-cart-item], li, tr'))
+            .filter(ch => ch !== el && /ر\.ي/.test(ch.innerText || ''));
+          return childMatches.length === 0;
+        });
+
+      rows.forEach((row, idx) => {
+        const lines = (row.innerText || '').split('\n').map(clean).filter(Boolean);
+        const title = lines.find(l => !/ر\.ي|^(×|x|\d+|حذف|إزالة|الكمية|\+|-)/i.test(l)) || lines[0] || '';
+        if (!title) return;
+        const key = title.toLowerCase();
+        const tx = clean(row.innerText || '');
+        const qtyM = tx.match(/(?:×|x|الكمية[:\s]*)(\d+)/i);
+        const qty = qtyM ? Number(qtyM[1]) : 1;
+        const priceM = tx.match(/[0-9,]+\s*ر\.ي/);
+        const price = priceM ? priceM[0] : '';
+        const meta = catalog.get(key) || Array.from(catalog.entries()).find(([k]) => k.includes(key.slice(0, 18)) || key.includes(k.slice(0, 18)))?.[1] || {};
+        const cat = lines.find(l => l.includes('•')) || meta.cat || 'غير محدد';
+        const sig = `${idx}|${key}|${qty}|${price}`;
+        if (seen.has(sig)) return;
+        seen.add(sig);
+        items.push({ title, qty, cat, price: price || meta.price || '' });
+      });
+    });
+
+    if (items.length >= 2) return items.slice(0, 30);
+
+    const storageItems = extractFromStorage(catalog);
+    if (storageItems.length > items.length) return storageItems.slice(0, 30);
+    return items.slice(0, 30);
+  }
+
+  function buildDirectStyleMessage(scopes, rawText){
+    const list = Array.isArray(scopes) ? scopes : (scopes ? [scopes] : []);
+    const primaryScope = list[0] || null;
+    const items = extractCartItems(list);
     const raw = String(rawText || '');
+    const scopeText = list.map(s => s.innerText || '').join('\n');
+
     const totalM = raw.match(/(?:الإجمالي(?:\s*المطلوب)?|المجموع)[:\s]*([^\n]+)/i) ||
-      (scope && (scope.innerText || '').match(/(?:الإجمالي(?:\s*المطلوب)?|المجموع)[:\s]*([0-9,]+\s*ر\.ي)/i));
+      scopeText.match(/(?:الإجمالي(?:\s*المطلوب)?|المجموع)[:\s]*([0-9,]+\s*ر\.ي)/i);
     const nameM = raw.match(/(?:الاسم)[:\s]*([^\n]+)/i);
     const phoneM = raw.match(/(?:الجوال|رقم الجوال|الهاتف)[:\s]*([^\n]+)/i);
     const addrM = raw.match(/(?:العنوان)[:\s]*([^\n]+)/i);
@@ -3506,13 +3545,13 @@ nav a[href*="whatsapp.com"] {
       return;
     }
 
-    const scope = findCartContainer();
-    const isCartSend = Boolean(scope && scope.contains(target)) &&
-      (/واتساب|إتمام|تأكيد|طلب/i.test(t) || h.includes('wa.me') || h.includes('whatsapp.com'));
+    const scopes = findCartContainers();
+    const inCart = scopes.some(sc => sc.contains(target));
+    const isCartSend = inCart && (/واتساب|إتمام|تأكيد|طلب/i.test(t) || h.includes('wa.me') || h.includes('whatsapp.com'));
 
     if (isCartSend && !target.dataset.rkBridged) {
       const directBtn = findDirectInquiryTrigger();
-      const summary = buildDirectStyleMessage(scope, '');
+      const summary = buildDirectStyleMessage(scopes, '');
       window.__RIKAZ_CART_SUMMARY__ = summary;
 
       if (directBtn) {
