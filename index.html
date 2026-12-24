@@ -2685,7 +2685,10 @@ function renderProducts() {
     if (navigator.clipboard && navigator.clipboard.writeText) {
       navigator.clipboard.writeText(text).catch(function(){});
     }
-    const igUrl = 'https://www.instagram.com/';
+    const igLinkEl = document.getElementById('igSendLink');
+    const attrUrl = (igLinkEl && igLinkEl.getAttribute('href') && igLinkEl.getAttribute('href') !== '#') ? igLinkEl.getAttribute('href') : '';
+    const igHandle = 'rikaz.ye' || (attrUrl.match(/instagram\.com\/([^/?#]+)/i)?.[1] || '');
+    const igUrl = attrUrl || (igHandle ? ('https://ig.me/m/' + igHandle) : 'https://www.instagram.com/');
     try {
       const w = window.open(igUrl, '_blank', 'noopener');
       if (!w) window.location.href = igUrl;
