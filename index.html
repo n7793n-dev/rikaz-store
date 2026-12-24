@@ -3002,67 +3002,9 @@ function renderProducts() {
 })();
 </script>
 <!-- /RIKAZ_CART_DIRECT_PARITY -->
-<!-- RIKAZ_INQUIRY_BTN -->
-<style>
-#rkInquiryBtn {
-  background: rgba(15, 23, 42, 0.92);
-  color: #f5c451;
-  border: 1px solid rgba(245, 196, 81, 0.45);
-  border-radius: 12px;
-  padding: 8px 12px;
-  font-size: 13px;
-  font-weight: 700;
-  white-space: nowrap;
-  cursor: pointer;
-}
-</style>
-<script>
-(function(){
-  if (window.__RIKAZ_INQUIRY_BTN__) return;
-  window.__RIKAZ_INQUIRY_BTN__ = true;
-
-  const WA_INQUIRY = 'https://wa.me/967785084454?text=' + encodeURIComponent('مرحباً متجر ركاز، لدي استفسار.');
-
-  function mountInquiryBtn(){
-    const header = document.querySelector('header');
-    if (!header || document.getElementById('rkInquiryBtn')) return;
-
-    const payEl = Array.from(header.querySelectorAll('a, button')).find(el =>
-      /طرق الدفع|المحافظ/.test((el.textContent || '').trim())
-    );
-    const cartEl = Array.from(header.querySelectorAll('a, button')).find(el =>
-      /السلة/.test((el.textContent || '').trim())
-    );
-
-    const anchor = payEl || cartEl;
-    if (!anchor || !anchor.parentElement) return;
-
-    const btn = document.createElement('button');
-    btn.id = 'rkInquiryBtn';
-    btn.type = 'button';
-    btn.textContent = 'استفسار';
-    btn.addEventListener('click', function(e){
-      e.preventDefault();
-      e.stopPropagation();
-      window.open(WA_INQUIRY, '_blank', 'noopener');
-    });
-
-    anchor.insertAdjacentElement('afterend', btn);
-    if (anchor.parentElement) {
-      anchor.parentElement.style.display = 'flex';
-      anchor.parentElement.style.flexWrap = 'wrap';
-      anchor.parentElement.style.gap = '8px';
-      anchor.parentElement.style.alignItems = 'center';
-    }
-  }
-
-  mountInquiryBtn();
-  setInterval(mountInquiryBtn, 1000);
-})();
-</script>
-<!-- /RIKAZ_INQUIRY_BTN -->
 <!-- RIKAZ_PRODUCT_INQUIRY_BTNS -->
 <style>
+#rkInquiryBtn { display: none !important; }
 .rk-prod-inq-row {
   display: grid;
   grid-template-columns: 1fr 1fr;
@@ -3095,6 +3037,15 @@ function renderProducts() {
   const WA_NUM = '967785084454';
   const IG_URL = 'https://ig.me/m/rikaz.ye';
 
+  function cleanHeaderInquiry(){
+    const header = document.querySelector('header');
+    if (!header) return;
+    header.querySelectorAll('a, button').forEach(el => {
+      const t = (el.textContent || '').replace(/\s+/g, ' ').trim();
+      if (t === 'استفسار') el.remove();
+    });
+  }
+
   function getProductTitle(card){
     const h = card.querySelector('h1, h2, h3, h4, [class*="title"], [class*="name"]');
     const t = (h && h.textContent || '').replace(/\s+/g, ' ').trim();
@@ -3107,12 +3058,23 @@ function renderProducts() {
   }
 
   function injectButtons(){
-    const cards = document.querySelectorAll('article, [class*="product-card"], [class*="card"]');
-    cards.forEach(card => {
-      if (card.querySelector('.rk-prod-inq-row')) return;
-      const text = card.innerText || '';
-      if (!/ر\.ي/.test(text) || !/للسلة|واتساب/.test(text)) return;
+    cleanHeaderInquiry();
 
+    // احذف أي صفوف مكررة أولاً ثم أبقِ واحداً فقط في أعمق كرت منتج
+    const allRows = Array.from(document.querySelectorAll('.rk-prod-inq-row'));
+    const candidates = Array.from(document.querySelectorAll('article, [class*="product-card"], [class*="card"]'))
+      .filter(el => {
+        const text = el.innerText || '';
+        const hasProd = /ر\.ي/.test(text) && /للسلة|واتساب/.test(text);
+        if (!hasProd) return false;
+        const hasNestedProd = Array.from(el.querySelectorAll('article, [class*="product-card"], [class*="card"]'))
+          .some(child => child !== el && /ر\.ي/.test(child.innerText || '') && /للسلة|واتساب/.test(child.innerText || ''));
+        return !hasNestedProd;
+      });
+
+    allRows.forEach(r => r.remove());
+
+    candidates.forEach(card => {
       const title = getProductTitle(card);
       const price = getProductPrice(card);
       const msg = 'مرحباً متجر ركاز، لدي استفسار عن المنتج: ' + title + (price ? ' (' + price + ')' : '');
@@ -3132,7 +3094,7 @@ function renderProducts() {
       ig.target = '_blank';
       ig.rel = 'noopener noreferrer';
       ig.href = IG_URL;
-      ig.textContent = 'استفسار';
+      ig.textContent = 'استفسار عن المنتج';
       ig.addEventListener('click', function(){
         try {
           if (navigator.clipboard && navigator.clipboard.writeText) {
@@ -3150,7 +3112,11 @@ function renderProducts() {
   }
 
   injectButtons();
-  const obs = new MutationObserver(injectButtons);
+  let timer = null;
+  const obs = new MutationObserver(() => {
+    clearTimeout(timer);
+    timer = setTimeout(injectButtons, 150);
+  });
   obs.observe(document.body || document.documentElement, { childList: true, subtree: true });
 })();
 </script>
