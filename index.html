@@ -2815,25 +2815,45 @@ function renderProducts() {
 })();
 </script>
 
-<!-- RIKAZ_UI_CONTROLLER -->
+<!-- RIKAZ_CLEAN_FIX -->
 <script>
 (function(){
-  if (window.__RIKAZ_UI_CONTROLLER_V3__) return;
-  window.__RIKAZ_UI_CONTROLLER_V3__ = true;
+  if (window.__RIKAZ_CLEAN_FIX__) return;
+  window.__RIKAZ_CLEAN_FIX__ = true;
 
   const WA_NUM = '967785084454';
   const IG_URL = 'https://ig.me/m/rikaz.ye';
+  const WA_DEFAULT = 'https://wa.me/' + WA_NUM + '?text=' + encodeURIComponent('مرحباً متجر ركاز، أود الاستفسار.');
+
+  function cleanHero(){
+    document.querySelectorAll('section, main, .hero, [class*="hero"], #hero').forEach(function(root){
+      root.querySelectorAll('a, button').forEach(function(el){
+        if (el.closest('header, nav, #checkoutModal, #quickWaModal')) return;
+        const t = (el.textContent || '').replace(/\s+/g, ' ').trim();
+        if (t === 'تواصل عبر واتساب' || t === 'تواصل عبر إنستغرام' || t.includes('ألوان الواجهة')) {
+          el.remove();
+        }
+      });
+    });
+  }
 
   function fixHeader(){
     const header = document.querySelector('header');
     if (!header) return;
-    const waUrl = 'https://wa.me/' + WA_NUM + '?text=' + encodeURIComponent('مرحباً متجر ركاز، أود الاستفسار.');
     header.querySelectorAll('a, button').forEach(function(el){
-      const t = (el.textContent || '').trim();
-      if (t === 'واتساب' && el.tagName === 'A') {
-        el.href = waUrl;
-        el.target = '_blank';
-        el.rel = 'noopener noreferrer';
+      const t = (el.textContent || '').replace(/\s+/g, ' ').trim();
+      if (t === 'واتساب') {
+        if (el.tagName === 'A') {
+          el.href = WA_DEFAULT;
+          el.target = '_blank';
+          el.rel = 'noopener noreferrer';
+        } else if (!el.dataset.rkHdrWa) {
+          el.dataset.rkHdrWa = '1';
+          el.addEventListener('click', function(e){
+            e.preventDefault();
+            window.open(WA_DEFAULT, '_blank', 'noopener');
+          });
+        }
       } else if (t === 'إنستغرام' && el.tagName === 'A') {
         el.href = IG_URL;
         el.target = '_blank';
@@ -2842,46 +2862,9 @@ function renderProducts() {
     });
   }
 
-  function fixCheckoutModal(){
-    const modal = document.getElementById('checkoutModal');
-    if (!modal) return;
-    const waBtn = document.getElementById('waSubmitBtn');
-    if (waBtn) waBtn.style.display = 'none';
-
-    const submitBtn = modal.querySelector('button[type="submit"], #submitOrderBtn');
-    if (submitBtn && !submitBtn.dataset.rkWaFixed) {
-      submitBtn.dataset.rkWaFixed = '1';
-      submitBtn.addEventListener('click', function(e){
-        const name = (modal.querySelector('input[type="text"]')?.value || '').trim();
-        const phone = (modal.querySelector('input[type="tel"]')?.value || '').trim();
-        const addrInputs = Array.from(modal.querySelectorAll('input[type="text"], textarea'));
-        const addr = (addrInputs[addrInputs.length - 1]?.value || '').trim();
-        const pay = (modal.querySelector('select')?.value || 'الدفع عند الاستلام (داخل صنعاء)').trim();
-        const totalMatch = (modal.innerText || '').match(/([0-9,]+)\s*ر\.ي/);
-        const total = totalMatch ? totalMatch[0] : '';
-        const items = Array.from(modal.querySelectorAll('li, tr, [class*="cart-item"], [class*="order-item"]'))
-          .map(x => (x.innerText || '').replace(/\s+/g, ' ').trim())
-          .filter(x => x && x.length < 150 && !/الإجمالي|إغلاق|حذف/.test(x));
-        if (!total && !items.length) return;
-        e.preventDefault();
-        e.stopImmediatePropagation();
-        const msg = [
-          'طلب جديد من متجر ركاز',
-          items.length ? 'المنتجات:\n• ' + items.join('\n• ') : '',
-          total ? 'الإجمالي: ' + total : '',
-          name ? 'الاسم: ' + name : '',
-          phone ? 'الجوال: ' + phone : '',
-          addr ? 'العنوان: ' + addr : '',
-          'الدفع: ' + pay
-        ].filter(Boolean).join('\n');
-        window.open('https://wa.me/' + WA_NUM + '?text=' + encodeURIComponent(msg), '_blank', 'noopener');
-      }, true);
-    }
-  }
-
   function run(){
-    try { fixHeader(); } catch(e){}
-    try { fixCheckoutModal(); } catch(e){}
+    try { cleanHero(); } catch(_){}
+    try { fixHeader(); } catch(_){}
   }
 
   if (document.readyState === 'loading') {
@@ -2892,216 +2875,6 @@ function renderProducts() {
   setTimeout(run, 600);
 })();
 </script>
-<!-- /RIKAZ_UI_CONTROLLER -->
-<!-- RIKAZ_FINAL_CART_SYNC -->
-<script>
-(function(){
-  if (window.__RIKAZ_FINAL_CART_SYNC__) return;
-  window.__RIKAZ_FINAL_CART_SYNC__ = true;
-
-  const WA_NUM = '967785084454';
-  const IG_URL = 'https://ig.me/m/rikaz.ye';
-
-  function syncModal(){
-    const modal = document.getElementById('checkoutModal');
-    if (!modal) return;
-
-    // إخفاء زر الواتساب المكرر داخل السلة
-    const dupWa = document.getElementById('waSubmitBtn');
-    if (dupWa) dupWa.style.display = 'none';
-
-    const btns = Array.from(modal.querySelectorAll('button, a'));
-    const waBtns = btns.filter(b => /واتساب/.test((b.textContent || '').trim()));
-    if (waBtns.length > 1) {
-      waBtns.slice(1).forEach(b => { b.style.display = 'none'; });
-    }
-
-    // إبقاء زر إنستغرام يفتح الخاص مباشرة مع نسخ ملخص سريع إن أمكن
-    btns.forEach(b => {
-      const t = (b.textContent || '').trim();
-      if (/إنستغرام/.test(t) && !b.dataset.rkIgOk) {
-        b.dataset.rkIgOk = '1';
-        b.addEventListener('click', function(){
-          try {
-            const total = (modal.innerText.match(/([0-9,]+)\s*ر\.ي/) || [])[0] || '';
-            const txt = 'طلب سلة من متجر ركاز' + (total ? ' - الإجمالي: ' + total : '');
-            navigator.clipboard && navigator.clipboard.writeText && navigator.clipboard.writeText(txt).catch(()=>{});
-          } catch(_){}
-        }, { passive: true });
-      }
-    });
-
-    // إرسال طلب السلة الكامل إلى واتساب
-    const mainWa = waBtns[0] || modal.querySelector('button[type="submit"], #submitOrderBtn');
-    if (mainWa && !mainWa.dataset.rkWaOk) {
-      mainWa.dataset.rkWaOk = '1';
-      mainWa.addEventListener('click', function(e){
-        const text = modal.innerText || '';
-        const total = (text.match(/([0-9,]+)\s*ر\.ي/) || [])[0] || '';
-        const inputs = Array.from(modal.querySelectorAll('input, textarea'));
-        const name = (inputs[0]?.value || '').trim();
-        const phone = (inputs[1]?.value || '').trim();
-        const addr = (inputs[inputs.length - 1]?.value || '').trim();
-        const pay = (modal.querySelector('select')?.value || 'الدفع عند الاستلام (داخل صنعاء)').trim();
-        const items = Array.from(modal.querySelectorAll('li, tr, [class*="cart-item"], [class*="item"]'))
-          .map(el => (el.innerText || '').replace(/\s+/g, ' ').trim())
-          .filter(t => t && t.length < 150 && !/الإجمالي|إغلاق|حذف|واتساب|إنستغرام/.test(t))
-          .slice(0, 10);
-
-        if (!total && !items.length) return;
-        e.preventDefault();
-        e.stopImmediatePropagation();
-
-        const msg = [
-          'طلب جديد من متجر ركاز',
-          items.length ? 'المنتجات:\n• ' + items.join('\n• ') : '',
-          total ? 'الإجمالي: ' + total : '',
-          name ? 'الاسم: ' + name : '',
-          phone ? 'الجوال: ' + phone : '',
-          addr ? 'العنوان: ' + addr : '',
-          'طريقة الدفع: ' + pay
-        ].filter(Boolean).join('\n');
-
-        window.location.href = 'https://wa.me/' + WA_NUM + '?text=' + encodeURIComponent(msg);
-      }, true);
-    }
-  }
-
-  document.addEventListener('click', () => setTimeout(syncModal, 80), true);
-  setTimeout(syncModal, 400);
-})();
-</script>
-<!-- /RIKAZ_FINAL_CART_SYNC -->
-<!-- RIKAZ_HERO_AND_WA_LOCK -->
-<script>
-(function(){
-  if (window.__RIKAZ_HERO_AND_WA_LOCK__) return;
-  window.__RIKAZ_HERO_AND_WA_LOCK__ = true;
-
-  const WA_NUM = '967785084454';
-  const IG_URL = 'https://ig.me/m/rikaz.ye';
-  const WA_DEFAULT = 'https://wa.me/' + WA_NUM + '?text=' + encodeURIComponent('مرحباً متجر ركاز، أود الاستفسار.');
-
-  function cleanHeroButtons(){
-    const roots = document.querySelectorAll('section, main, .hero, [class*="hero"], #hero');
-    roots.forEach(function(root){
-      root.querySelectorAll('a, button').forEach(function(el){
-        if (el.closest('header, nav, #checkoutModal, #quickWaModal')) return;
-        const t = (el.textContent || '').replace(/\s+/g, ' ').trim();
-        if (
-          t === 'تواصل عبر واتساب' ||
-          t === 'تواصل عبر إنستغرام' ||
-          t.includes('ألوان الواجهة')
-        ) {
-          el.remove();
-        }
-      });
-    });
-  }
-
-  function fixHeaderWa(){
-    const header = document.querySelector('header');
-    if (!header) return;
-    header.querySelectorAll('a, button').forEach(function(el){
-      const t = (el.textContent || '').replace(/\s+/g, ' ').trim();
-      if (t === 'واتساب') {
-        if (el.tagName === 'A') {
-          el.href = WA_DEFAULT;
-          el.target = '_blank';
-          el.rel = 'noopener noreferrer';
-        }
-        el.addEventListener('click', function(e){
-          e.preventDefault();
-          e.stopImmediatePropagation();
-          window.open(WA_DEFAULT, '_blank', 'noopener');
-        }, true);
-      } else if (t === 'إنستغرام' && el.tagName === 'A') {
-        el.href = IG_URL;
-        el.target = '_blank';
-        el.rel = 'noopener noreferrer';
-      }
-    });
-  }
-
-  function buildFullCartMessage(modal){
-    const text = modal ? (modal.innerText || '') : (document.body.innerText || '');
-    const totalMatch = text.match(/(?:الإجمالي(?:\s*المطلوب)?|المجموع)\s*:?\s*([0-9,]+\s*ر\.ي)/i) || text.match(/([0-9,]+\s*ر\.ي)/);
-    const total = totalMatch ? (totalMatch[1] || totalMatch[0]).trim() : '';
-
-    const inputs = modal ? Array.from(modal.querySelectorAll('input, textarea')) : [];
-    const name = (inputs[0]?.value || '').trim();
-    const phone = (inputs[1]?.value || '').trim();
-    const addr = (inputs[inputs.length - 1]?.value || '').trim();
-    const pay = (modal?.querySelector('select')?.value || 'الدفع عند الاستلام (داخل صنعاء)').trim();
-
-    const rows = modal ? Array.from(modal.querySelectorAll('li, tr, [class*="cart-item"], [class*="item"]')) : [];
-    const items = rows
-      .map(function(el){ return (el.innerText || '').replace(/\s+/g, ' ').trim(); })
-      .filter(function(t){
-        return t && t.length > 2 && t.length < 180 &&
-          !/الإجمالي|إغلاق|حذف|واتساب|إنستغرام|إرفاق موقعي|الدفع عند الاستلام/.test(t);
-      })
-      .slice(0, 12);
-
-    return [
-      'طلب جديد من متجر ركاز',
-      items.length ? 'المنتجات:\n• ' + items.join('\n• ') : '',
-      total ? 'الإجمالي: ' + total : '',
-      name ? 'الاسم: ' + name : '',
-      phone ? 'الجوال: ' + phone : '',
-      addr ? 'العنوان: ' + addr : '',
-      'طريقة الدفع: ' + pay
-    ].filter(Boolean).join('\n');
-  }
-
-  function fixCartWaSubmit(){
-    const modal = document.getElementById('checkoutModal');
-    if (!modal) return;
-
-    const dup = document.getElementById('waSubmitBtn');
-    if (dup) dup.remove();
-
-    const btns = Array.from(modal.querySelectorAll('button, a'));
-    const waBtns = btns.filter(function(b){
-      return /واتساب/.test((b.textContent || '').trim());
-    });
-    if (waBtns.length > 1) {
-      waBtns.slice(1).forEach(function(b){ b.remove(); });
-    }
-
-    const mainWa = waBtns[0] || modal.querySelector('button[type="submit"], #submitOrderBtn');
-    if (mainWa && !mainWa.dataset.rkLockedWa) {
-      mainWa.dataset.rkLockedWa = '1';
-      mainWa.addEventListener('click', function(e){
-        e.preventDefault();
-        e.stopImmediatePropagation();
-        const msg = buildFullCartMessage(modal);
-        window.open('https://wa.me/' + WA_NUM + '?text=' + encodeURIComponent(msg), '_blank', 'noopener');
-      }, true);
-    }
-  }
-
-  function runAll(){
-    try { cleanHeroButtons(); } catch(_){}
-    try { fixHeaderWa(); } catch(_){}
-    try { fixCartWaSubmit(); } catch(_){}
-  }
-
-  let timer = null;
-  const obs = new MutationObserver(function(){
-    clearTimeout(timer);
-    timer = setTimeout(runAll, 150);
-  });
-  obs.observe(document.documentElement, { childList: true, subtree: true });
-
-  if (document.readyState === 'loading') {
-    document.addEventListener('DOMContentLoaded', function(){ runAll(); setTimeout(runAll, 500); }, { once: true });
-  } else {
-    runAll();
-    setTimeout(runAll, 500);
-  }
-})();
-</script>
-<!-- /RIKAZ_HERO_AND_WA_LOCK -->
+<!-- /RIKAZ_CLEAN_FIX -->
 </body>
 </html>
