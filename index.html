@@ -3002,5 +3002,74 @@ function renderProducts() {
 })();
 </script>
 <!-- /RIKAZ_CART_DIRECT_PARITY -->
+<!-- RIKAZ_HEADER_PAY_ROW -->
+<style>
+header .rk-hdr-row,
+header nav,
+header [class*="actions"],
+header [class*="btns"] {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  align-items: center;
+}
+#rkPayBtn {
+  background: rgba(15, 23, 42, 0.92);
+  color: #f5c451;
+  border: 1px solid rgba(245, 196, 81, 0.45);
+  border-radius: 12px;
+  padding: 8px 12px;
+  font-size: 13px;
+  font-weight: 700;
+  white-space: nowrap;
+  cursor: pointer;
+}
+</style>
+<script>
+(function(){
+  if (window.__RIKAZ_HEADER_PAY_ROW__) return;
+  window.__RIKAZ_HEADER_PAY_ROW__ = true;
+
+  function placePayBtn(){
+    const header = document.querySelector('header');
+    if (!header) return;
+    if (document.getElementById('rkPayBtn')) return;
+
+    const existing = Array.from(header.querySelectorAll('a, button')).find(el =>
+      /طرق الدفع|المحافظ|استفسار/.test((el.textContent || '').trim())
+    );
+
+    const cartBtn = Array.from(header.querySelectorAll('a, button')).find(el =>
+      /السلة/.test((el.textContent || '').trim())
+    );
+    const bar = (cartBtn && cartBtn.parentElement) || existing && existing.parentElement;
+    if (!bar) return;
+
+    const btn = existing || document.createElement('button');
+    btn.id = 'rkPayBtn';
+    btn.type = 'button';
+    btn.textContent = 'طرق الدفع والمحافظ';
+
+    btn.addEventListener('click', function(e){
+      e.preventDefault();
+      const target = document.querySelector('#paymentModal, [id*="payment" i], [id*="wallet" i], [data-payment]');
+      if (target) {
+        target.classList.remove('hidden');
+        target.style.display = 'flex';
+        target.scrollIntoView({ behavior: 'smooth', block: 'center' });
+        return;
+      }
+      const msg = 'مرحباً متجر ركاز، أود الاستفسار عن طرق الدفع والمحافظ المتاحة.';
+      window.open('https://wa.me/967785084454?text=' + encodeURIComponent(msg), '_blank', 'noopener');
+    });
+
+    bar.appendChild(btn);
+  }
+
+  placePayBtn();
+  setInterval(placePayBtn, 1000);
+})();
+</script>
+<!-- /RIKAZ_HEADER_PAY_ROW -->
 </body>
 </html>
