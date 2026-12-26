@@ -3840,3 +3840,40 @@ nav a[href*="whatsapp.com"] {
   setInterval(attachDiag, 900);
 })();
 </script>
+<script id="rk-geo-guide-hook">
+/* RK_GEO_GUIDE_V1 */
+(function(){
+  const guideHtml = `
+    <div id="rkGeoGuideBox" style="margin-top:10px;padding:12px;border-radius:12px;border:1px solid rgba(212,175,55,0.45);background:rgba(10,18,36,0.92);color:#f3f4f6;font-size:13px;line-height:1.65;text-align:right;">
+      <div style="font-weight:700;color:#f5c84c;margin-bottom:6px;">كيف تشغّل موقعك بدقيقتين؟</div>
+      <div>١. اسحب شريط الإشعارات من الأعلى للأسفل.</div>
+      <div>٢. شغّل أيقونة <strong>الموقع (GPS)</strong> مثل تشغيل الواي فاي.</div>
+      <div>٣. ارجع هنا واضغط <strong>إعادة المحاولة</strong>، أو اضغط <strong>لاحقاً</strong> لإرسال الطلب بالعنوان المكتوب.</div>
+    </div>
+  `;
+
+  function enhanceSheet(){
+    const sheet = document.getElementById('rkGeoSheet');
+    const statusEl = document.getElementById('rkGeoStatus');
+    if (!sheet || !statusEl) return;
+
+    if (!document.getElementById('rkGeoGuideBox')){
+      statusEl.insertAdjacentHTML('afterend', guideHtml);
+    }
+
+    const box = document.getElementById('rkGeoGuideBox');
+    const txt = (statusEl.textContent || '');
+    if (box){
+      const show = /code=|رفض|denied|unavailable|timeout|error/i.test(txt);
+      box.style.display = show ? 'block' : 'none';
+    }
+  }
+
+  const obs = new MutationObserver(enhanceSheet);
+  window.addEventListener('DOMContentLoaded', function(){
+    enhanceSheet();
+    obs.observe(document.body, { childList:true, subtree:true, characterData:true });
+  });
+  setInterval(enhanceSheet, 700);
+})();
+</script>
