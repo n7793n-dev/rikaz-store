@@ -3548,81 +3548,77 @@ nav a[href*="whatsapp.com"] {
     return m ? parseFloat(m[0]) : 0;
   }
   function fmt(n){ return Math.round(n).toLocaleString('en-US'); }
-  function cleanName(raw){
-    return String(raw||'')
-      .replace(/[\d,]+(?:\.\d+)?\s*(?:ر\.ي|ريال)/gi,'')
-      .replace(/(\+|\-|×|x)\s*\d+/gi,'')
-      .replace(/[+\-]/g,' ')
-      .replace(/\s+/g,' ')
-      .trim();
+  function getCart(){
+    try {
+      if (typeof state !== 'undefined' && Array.isArray(state.cart) && state.cart.length){
+        const items = state.cart.map((it,i)=>({
+          name: String(it.name || it.title || ('منتج #'+(i+1))).trim(),
+          qty: Math.max(1, parseInt(it.qty ?? it.quantity ?? 1, 10) || 1),
+          price: toNum(it.price ?? it.unitPrice ?? 0)
+        }));
+        window.__rkCartSnap = items;
+        try { sessionStorage.setItem('rk_cart_snap', JSON.stringify(items)); } catch(_){}
+        return items;
+      }
+    } catch(_){}
+    if (Array.isArray(window.__rkCartSnap) && window.__rkCartSnap.length) return window.__rkCartSnap;
+    try {
+      const saved = JSON.parse(sessionStorage.getItem('rk_cart_snap') || '[]');
+      if (Array.isArray(saved) && saved.length) return saved;
+    } catch(_){}
+    return [];
   }
-  function readItems(){
-    const st = window.state || {};
-    const arr = Array.isArray(st.cart) ? st.cart : [];
-    if (arr.length){
-      return arr.map((it,i)=>{
-        const qty = Math.max(1, parseInt(it.qty ?? it.quantity ?? it.c ?? 1,10)||1);
-        const unit = toNum(it.price ?? it.unitPrice ?? 0);
-        return { name: cleanName(it.name||it.title||it.productName)||('منتج #'+(i+1)), qty, unit, total: unit*qty };
-      });
-    }
-    const rows = Array.from(document.querySelectorAll('#cartItems > div, #cartItems li, #cartList > div, .cart-item, .cart-row, [data-cart-item]'));
-    return rows.map((el,i)=>{
-      const raw = (el.innerText||'').replace(/\s+/g,' ').trim();
-      if (!raw || raw.length < 3) return null;
-      const qEl = el.querySelector('.qty,.quantity,[data-qty],input[type="number"]');
-      const qty = Math.max(1, Math.round(toNum(qEl?.value ?? qEl?.textContent) || toNum((raw.match(/(?:الكمية|qty|×|x)\s*:?\s*(\d{1,3})/i)||[])[1]) || 1));
-      const unit = toNum((raw.match(/([\d,]+(?:\.\d+)?)\s*(?:ر\.ي|ريال)/i)||[])[1]||0);
-      return { name: cleanName(raw)||('منتج #'+(i+1)), qty, unit, total: unit*qty };
-    }).filter(Boolean);
-  }
-  function saveSnap(){
-    const items = readItems();
-    if (items.length){
-      window.__rkLastCartItems = items;
-      try { localStorage.setItem('rk_last_cart', JSON.stringify(items)); } catch(_){}
-    }
-    return window.__rkLastCartItems || (()=>{ try { return JSON.parse(localStorage.getItem('rk_last_cart')||'[]'); } catch(_){ return []; } })();
-  }
-  function pick(orig, re){
-    const m = String(orig||'').match(re);
-    return m ? m[1].trim() : '';
-  }
-  function buildExact(orig){
-    const items = saveSnap();
-    const total = pick(orig, /الإجمالي[^\n:]*:?\s*([^\n]+)/) || '0 ر.ي';
-    const name  = pick(orig, /الاسم\s*:?\s*([^\n]+)/);
-    const phone = pick(orig, /الجوال\s*:?\s*([^\n]+)/);
-    const addr  = pick(orig, /العنوان\s*:?\s*([^\n]+)/);
-    const pay   = pick(orig, /طريقة الدفع\s*:?\s*([^\n]+)/);
+  function buildRikazMsg(orig){
+    const items = getCart();
+    const form = document.getElementById('checkoutForm');
+    const q = (sel)=> (form?.querySelector(sel)?.value || document.querySelector(sel)?.value || '').trim();
+    const name  = q('#customerName, [name="name"], input[type="text"]');
+    const phone = q('#customerPhone, [name="phone"], input[type="tel"]');
+    const addr  = q('#customerAddress, [name="address"], textarea');
+    const pay   = q('#paymentMethod, [name="payment"], select');
+    const totalEl = document.getElementById('checkoutTotalDisplay') || document.getElementById('cartTotal');
+    const total = (totalEl?.textContent || (String(orig||'').match(/الإجمالي[^\n:]*:?\s*([^\n]+)/)||[])[1] || '0 ر.ي').trim();
+    const geo = (typeof checkoutGeoUrl === 'string' && checkoutGeoUrl) ? checkoutGeoUrl : (window.__rkGeoUrl || '');
 
-    const line = '━━━━━━━━━━━━━━━━━━━━';
-    const out = ['🛍️ طلب جديد من متجر ركاز', line, '📦 المنتجات:'];
+    const div = '━━━━━━━━━━━━━━━━━━━━';
+    const out = ['🛍️ طلب جديد من متجر ركاز', div, '📦 المنتجات:'];
     if (items.length){
       items.forEach((it,i)=>{
-        const priceTxt = it.unit > 0 ? `${fmt(it.unit)} ر.ي` : 'غير محدد';
-        out.push(`${i+1}. ${it.name} — الكمية: ${it.qty} | السعر: ${priceTxt}`);
+        const pTxt = it.price > 0 ? `${fmt(it.price)} ر.ي` : 'غير محدد';
+        out.push(`${i+1}. ${it.name} — الكمية: ${it.qty} | السعر: ${pTxt}`);
       });
     } else {
       out.push('• راجع السلة في المتجر');
     }
-    out.push(line);
+    out.push(div);
     out.push(`• الإجمالي المطلوب: ${total}`);
     if (name)  out.push(`• الاسم: ${name}`);
     if (phone) out.push(`• الجوال: ${phone}`);
     if (addr)  out.push(`• العنوان: ${addr}`);
     if (pay)   out.push(`• طريقة الدفع: ${pay}`);
-    if (window.__rkGeoUrl) out.push(`• الموقع: ${window.__rkGeoUrl}`);
-    return out.join('
-');
+    if (geo)   out.push(`• الموقع: ${geo}`);
+    return out.join('\n');
   }
-  setInterval(saveSnap, 1200);
-  document.addEventListener('click', saveSnap, true);
+  setInterval(getCart, 900);
+  document.addEventListener('click', e=>{
+    if (e.target.closest('.btn-wa, [data-direct-wa], #checkoutForm button[type="submit"]')) getCart();
+  }, true);
+  const origOpen = window.open;
+  window.open = function(url, target, features){
+    if (typeof url === 'string' && /wa\.me|whatsapp\.com/i.test(url)){
+      try {
+        const u = new URL(url, location.href);
+        u.searchParams.set('text', buildRikazMsg(u.searchParams.get('text') || ''));
+        url = u.toString();
+      } catch(_){}
+    }
+    return origOpen.call(this, url, target, features);
+  };
   const origEncode = window.encodeURIComponent;
   window.encodeURIComponent = function(str){
     try {
       if (typeof str === 'string' && (str.includes('الإجمالي') || str.includes('طلب جديد من متجر ركاز'))){
-        str = buildExact(str);
+        str = buildRikazMsg(str);
       }
     } catch(_){}
     return origEncode(str);
