@@ -4274,3 +4274,88 @@ nav a[href*="whatsapp.com"] {
   }, true);
 })();
 </script>
+<script id="rk-direct-order-override">
+/* RK_DIRECT_ORDER_OVERRIDE_V2 */
+(function(){
+  if (window.__rkDirectOverrideV2) return;
+  window.__rkDirectOverrideV2 = true;
+
+  function getGeo(){
+    try { if (typeof attachedGeoUrl === 'string' && attachedGeoUrl) return attachedGeoUrl; } catch(_){}
+    if (window.__rkGeoUrl) return window.__rkGeoUrl;
+    try { return sessionStorage.getItem('rk_geo_url') || localStorage.getItem('rk_geo_url') || ''; } catch(_){ return ''; }
+  }
+
+  function getWaNum(){
+    try { if (typeof WHATSAPP_NUMBER === 'string' && WHATSAPP_NUMBER) return WHATSAPP_NUMBER.replace(/\D+/g, ''); } catch(_){}
+    return (window.WHATSAPP_NUMBER || '').replace(/\D+/g, '');
+  }
+
+  function parsePrice(val){
+    const n = parseFloat(String(val || '').replace(/[^\d.]/g, ''));
+    return isNaN(n) ? 0 : n;
+  }
+
+  function fmt(n){
+    return Number(n || 0).toLocaleString('en-US') + ' ر.ي';
+  }
+
+  // مسح أي لقطة سلة عالقة عند فتح طلب مباشر من بطاقة
+  document.addEventListener('click', function(e){
+    const btn = e.target && e.target.closest ? e.target.closest('a,button,[role="button"]') : null;
+    if (!btn || btn.closest('#cartModal,#checkoutModal,.cart-modal,.checkout-modal')) return;
+    const label = (btn.textContent || '').replace(/\s+/g, ' ').trim();
+    if (!/اطلب الآن عبر واتساب|اطلب عبر واتساب/i.test(label) && !btn.hasAttribute('data-wa-order')) return;
+
+    const card = btn.closest('article,.product-card,.card,[data-product-id],#detailContent') || document;
+    const titleEl = card.querySelector('h1,h2,h3,.product-title,[data-product-title]');
+    const priceEl = card.querySelector('.price,[data-product-price]');
+    const title = (titleEl ? titleEl.textContent : '').replace(/\s+/g, ' ').trim();
+    const priceText = (priceEl ? priceEl.textContent : '').replace(/\s+/g, ' ').trim();
+    if (title){
+      window.__rkLiveDirectItem = {
+        id: card.getAttribute('data-product-id') || '',
+        name: title,
+        price: parsePrice(priceText),
+        priceText: priceText
+      };
+    }
+  }, true);
+
+  // اعتراض فتح wa.me إذا كان المستخدم داخل نافذة الطلب المباشر وهناك منتج حي مختلف
+  const origOpen = window.open;
+  window.open = function(url, target, features){
+    try {
+      const item = window.__rkLiveDirectItem;
+      const modal = document.getElementById('quickOrderModal') || document.querySelector('[id*="quick"][class*="modal"],[id*="Quick"]');
+      const modalVisible = modal && modal.offsetParent !== null;
+      if (item && item.name && modalVisible && typeof url === 'string' && /wa\.me|api\.whatsapp\.com/.test(url)){
+        const qtyInput = modal.querySelector('input[type="number"],[data-qty]');
+        const qty = Math.max(1, parseInt(qtyInput ? qtyInput.value : '1', 10) || 1);
+        const unit = item.price || 0;
+        const sub = unit * qty;
+        const nameInput = modal.querySelector('input[name*="name"],#qName,#quickName');
+        const phoneInput = modal.querySelector('input[type="tel"],input[name*="phone"],#qPhone,#quickPhone');
+        const addrInput = modal.querySelector('input[name*="addr"],textarea[name*="addr"],#qAddr,#quickAddr');
+        const lines = [
+          'طلب جديد من متجر ركاز',
+          'المنتجات:',
+          '1. ' + item.name,
+          (unit ? '• السعر: ' + fmt(unit) : ''),
+          '• الكمية: ' + qty,
+          (sub ? '• السعر مع الكمية: ' + fmt(sub) : ''),
+          (nameInput && nameInput.value.trim() ? '• الاسم: ' + nameInput.value.trim() : ''),
+          (phoneInput && phoneInput.value.trim() ? '• الجوال: ' + phoneInput.value.trim() : ''),
+          (addrInput && addrInput.value.trim() ? '• العنوان: ' + addrInput.value.trim() : '')
+        ].filter(Boolean);
+        const geo = (getGeo() || '').trim();
+        if (geo) lines.push('• الموقع: ' + geo);
+        const num = getWaNum();
+        const base = num ? ('https://wa.me/' + num) : url.split('?')[0];
+        url = base + '?text=' + encodeURIComponent(lines.join('\n'));
+      }
+    } catch(_){}
+    return origOpen.call(this, url, target, features);
+  };
+})();
+</script>
