@@ -3537,5 +3537,46 @@ nav a[href*="whatsapp.com"] {
 })();
 </script>
 
+
+<script id="rikaz-cart-force-patch">
+(function(){
+  function collectCartLines(){
+    const st = window.state || {};
+    const arr = Array.isArray(st.cart) ? st.cart : (Array.isArray(window.cart) ? window.cart : []);
+    if (arr.length) {
+      return arr.map((it, i) => {
+        const name = it.name || it.title || it.productName || ('منتج #' + (i+1));
+        const qty = it.qty || it.quantity || it.c || 1;
+        const price = it.price ? ' (' + it.price + ')' : '';
+        return (i+1) + '. ' + name + ' × ' + qty + price;
+      });
+    }
+    const rows = Array.from(document.querySelectorAll('#cartItemsContainer .cart-row, #checkoutModal .cart-item, #cartModal .cart-item'));
+    return rows.map((el, i) => (i+1) + '. ' + el.innerText.replace(/\s+/g, ' ').trim()).filter(Boolean);
+  }
+
+  document.addEventListener('click', function(e){
+    const link = e.target.closest('#waSendLink, [data-wa-send], button[type="submit"]');
+    if (!link) return;
+    const wa = document.getElementById('waSendLink');
+    if (!wa || !wa.href || !wa.href.includes('text=')) return;
+    const lines = collectCartLines();
+    if (!lines.length) return;
+    try {
+      const u = new URL(wa.href);
+      const cur = decodeURIComponent(u.searchParams.get('text') || '');
+      if (!cur.includes('1. ')) {
+        const block = 'المنتجات:\n' + lines.join('\n');
+        const next = cur.includes('الإجمالي')
+          ? cur.replace(/الإجمالي/, block + '\nالإجمالي')
+          : (cur + '\n' + block);
+        u.searchParams.set('text', next);
+        wa.href = u.toString();
+      }
+    } catch(_){}
+  }, true);
+})();
+</script>
+
 </body>
 </html>
