@@ -4067,3 +4067,91 @@ nav a[href*="whatsapp.com"] {
   }, true);
 })();
 </script>
+<script id="rk-card-order-fix">
+/* RK_CARD_ORDER_FIX_V1 */
+(function(){
+  if (window.__rkCardOrderFixBound) return;
+  window.__rkCardOrderFixBound = true;
+
+  function getGeo(){
+    try { if (typeof attachedGeoUrl === 'string' && attachedGeoUrl) return attachedGeoUrl; } catch(_){}
+    if (window.__rkGeoUrl) return window.__rkGeoUrl;
+    try { return sessionStorage.getItem('rk_geo_url') || localStorage.getItem('rk_geo_url') || ''; } catch(_){ return ''; }
+  }
+
+  function getWaNumber(){
+    try { if (typeof WHATSAPP_NUMBER === 'string' && WHATSAPP_NUMBER) return WHATSAPP_NUMBER.replace(/\D+/g, ''); } catch(_){}
+    return (window.WHATSAPP_NUMBER || '').replace(/\D+/g, '');
+  }
+
+  function getIgUsername(){
+    try { if (typeof INSTAGRAM_USERNAME === 'string' && INSTAGRAM_USERNAME) return INSTAGRAM_USERNAME.replace(/^@/, ''); } catch(_){}
+    return 'rikaz.ye';
+  }
+
+  function extractProductInfo(btn){
+    const card = btn.closest('article, .product-card, .card, [data-product-id], #detailContent') || document;
+    const titleEl = card.querySelector('h1, h2, h3, .product-title, [data-product-title]');
+    const priceEl = card.querySelector('.price, [data-product-price]');
+    const title = (titleEl ? titleEl.textContent : '').trim() || 'منتج من متجر ركاز';
+    const price = (priceEl ? priceEl.textContent : '').trim();
+    return { title, price };
+  }
+
+  function buildOrderMessage(btn, channel){
+    const info = extractProductInfo(btn);
+    const lines = [
+      'طلب جديد من متجر ركاز',
+      '• المنتج: ' + info.title
+    ];
+    if (info.price) lines.push('• السعر: ' + info.price);
+    const geo = (getGeo() || '').trim();
+    if (geo) lines.push('• الموقع: ' + geo);
+    lines.push('• القناة: ' + (channel === 'wa' ? 'واتساب' : 'إنستغرام'));
+    return lines.join('\n');
+  }
+
+  function openWa(msg){
+    const num = getWaNumber();
+    const base = num ? ('https://wa.me/' + num) : 'https://wa.me/';
+    const url = base + '?text=' + encodeURIComponent(msg);
+    window.open(url, '_blank', 'noopener,noreferrer');
+  }
+
+  function openIg(msg){
+    const igUrl = (typeof window.IG_URL === 'string' && window.IG_URL)
+      ? window.IG_URL
+      : ('https://www.instagram.com/' + getIgUsername() + '/');
+    if (navigator.clipboard && navigator.clipboard.writeText){
+      navigator.clipboard.writeText(msg).catch(function(){});
+    }
+    window.open(igUrl, '_blank', 'noopener,noreferrer');
+  }
+
+  document.addEventListener('click', function(e){
+    const btn = e.target && e.target.closest ? e.target.closest('a,button,[role="button"]') : null;
+    if (!btn) return;
+    if (btn.closest('#cartModal, #checkoutModal, .cart-modal, .checkout-modal')) return;
+
+    const txt = (btn.textContent || '').replace(/\s+/g, ' ').trim();
+    const isWaOrder = /اطلب الآن عبر واتساب|اطلب عبر واتساب/i.test(txt) || btn.hasAttribute('data-wa-order');
+    const isIgOrder = /اطلب الآن عبر إنستغرام|اطلب عبر إنستغرام|اطلب الآن عبر انستغرام/i.test(txt) || btn.hasAttribute('data-ig-order');
+
+    if (!isWaOrder && !isIgOrder) return;
+
+    // إذا كان هناك معالج أصلي يعمل فعلاً، لا نكسره إلا إذا كان الرابط فارغاً أو معطلاً
+    const href = (btn.getAttribute('href') || '').trim();
+    const looksBroken = !href || href === '#' || href.toLowerCase().startsWith('javascript:void');
+
+    if (isWaOrder && (looksBroken || btn.dataset.rkForceWa === '1')){
+      e.preventDefault();
+      e.stopImmediatePropagation();
+      openWa(buildOrderMessage(btn, 'wa'));
+    } else if (isIgOrder && (looksBroken || btn.dataset.rkForceIg === '1')){
+      e.preventDefault();
+      e.stopImmediatePropagation();
+      openIg(buildOrderMessage(btn, 'ig'));
+    }
+  }, true);
+})();
+</script>
