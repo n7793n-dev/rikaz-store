@@ -4191,3 +4191,86 @@ nav a[href*="whatsapp.com"] {
   }, true);
 })();
 </script>
+<script id="rk-direct-product-sync">
+/* RK_DIRECT_PRODUCT_SYNC_V1 */
+(function(){
+  if (window.__rkDirectSyncBound) return;
+  window.__rkDirectSyncBound = true;
+
+  function getGeo(){
+    try { if (typeof attachedGeoUrl === 'string' && attachedGeoUrl) return attachedGeoUrl; } catch(_){}
+    if (window.__rkGeoUrl) return window.__rkGeoUrl;
+    try { return sessionStorage.getItem('rk_geo_url') || localStorage.getItem('rk_geo_url') || ''; } catch(_){ return ''; }
+  }
+
+  function getWaNumber(){
+    try { if (typeof WHATSAPP_NUMBER === 'string' && WHATSAPP_NUMBER) return WHATSAPP_NUMBER.replace(/\D+/g, ''); } catch(_){}
+    return (window.WHATSAPP_NUMBER || '').replace(/\D+/g, '');
+  }
+
+  function readCardProduct(btn){
+    const card = btn.closest('article, .product-card, .card, [data-product-id], #detailContent') || document;
+    const titleEl = card.querySelector('h1, h2, h3, .product-title, [data-product-title]');
+    const priceEl = card.querySelector('.price, [data-product-price]');
+    const id = card.getAttribute('data-product-id') || btn.getAttribute('data-product-id') || '';
+    const title = (titleEl ? titleEl.textContent : '').replace(/\s+/g, ' ').trim();
+    const price = (priceEl ? priceEl.textContent : '').replace(/\s+/g, ' ').trim();
+    return { id, title, price };
+  }
+
+  document.addEventListener('click', function(e){
+    const btn = e.target && e.target.closest ? e.target.closest('a,button,[role="button"]') : null;
+    if (!btn) return;
+    if (btn.closest('#cartModal, #checkoutModal, .cart-modal, .checkout-modal')) return;
+
+    const label = (btn.textContent || '').replace(/\s+/g, ' ').trim();
+    if (!/اطلب الآن عبر واتساب|اطلب عبر واتساب/i.test(label) && !btn.hasAttribute('data-wa-order')) return;
+
+    const info = readCardProduct(btn);
+    if (!info.title) return;
+
+    // منع أي سلة قديمة أو لقطة محفوظة من طغيان الطلب المباشر
+    window.__rkForceDirectProduct = info;
+    if (typeof window.openQuickDirectOrder === 'function'){
+      const orig = window.openQuickDirectOrder;
+      if (!orig.__rkWrapped){
+        const wrapped = function(prod, channel){
+          const active = window.__rkForceDirectProduct;
+          if (active && active.title && channel === 'whatsapp'){
+            const merged = Object.assign({}, prod || {}, {
+              id: active.id || (prod && prod.id) || '',
+              name: active.title,
+              title: active.title,
+              price: active.price || (prod && prod.price) || ''
+            });
+            window.__rkForceDirectProduct = null;
+            return orig.call(this, merged, channel);
+          }
+          return orig.apply(this, arguments);
+        };
+        wrapped.__rkWrapped = true;
+        window.openQuickDirectOrder = wrapped;
+      }
+    }
+
+    const num = getWaNumber();
+    if (!num) return;
+    const lines = [
+      'طلب جديد من متجر ركاز',
+      '• المنتج: ' + info.title
+    ];
+    if (info.price) lines.push('• السعر: ' + info.price);
+    const geo = (getGeo() || '').trim();
+    if (geo) lines.push('• الموقع: ' + geo);
+    const url = 'https://wa.me/' + num + '?text=' + encodeURIComponent(lines.join('\n'));
+
+    // نترك المعالج الأصلي إن كان يحدّث الرابط، وإلا نوجّه بعد مهلة قصيرة جداً
+    setTimeout(function(){
+      if (window.__rkForceDirectProduct){
+        window.__rkForceDirectProduct = null;
+        window.open(url, '_blank', 'noopener,noreferrer');
+      }
+    }, 120);
+  }, true);
+})();
+</script>
