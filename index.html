@@ -3951,3 +3951,57 @@ nav a[href*="whatsapp.com"] {
   }, true);
 })();
 </script>
+<script id="rk-ig-cart-exact">
+/* RK_IG_CART_EXACT_V1 */
+(function(){
+  function getGeo(){
+    try {
+      if (typeof attachedGeoUrl === 'string' && attachedGeoUrl) return attachedGeoUrl;
+    } catch(_){}
+    if (window.__rkGeoUrl) return window.__rkGeoUrl;
+    try {
+      return sessionStorage.getItem('rk_geo_url') || localStorage.getItem('rk_geo_url') || '';
+    } catch(_){ return ''; }
+  }
+
+  function extractWaTextFromDom(){
+    const waLink = document.querySelector('a[href*="wa.me"], a[href*="api.whatsapp.com"]');
+    if (waLink && waLink.href){
+      try {
+        const u = new URL(waLink.href);
+        const t = u.searchParams.get('text');
+        if (t) return decodeURIComponent(t);
+      } catch(_){}
+    }
+    return window.__rkLastOrderText || window.__rkOrderText || '';
+  }
+
+  function buildFinalOrderText(){
+    let txt = extractWaTextFromDom();
+    const geo = getGeo();
+    if (geo && txt && txt.indexOf(geo) === -1){
+      txt = txt.replace(/\s*$/, '') + '\n• الموقع: ' + geo;
+    } else if (geo && !txt){
+      txt = 'طلب من متجر ركاز\n• الموقع: ' + geo;
+    }
+    return txt;
+  }
+
+  document.addEventListener('click', function(e){
+    const igBtn = e.target && e.target.closest ? e.target.closest('[data-order-ig]') : null;
+    if (!igBtn) return;
+
+    const finalText = buildFinalOrderText();
+    if (finalText){
+      window.__rkLastOrderText = finalText;
+      if (navigator.clipboard && navigator.clipboard.writeText){
+        navigator.clipboard.writeText(finalText).catch(function(){});
+      }
+      const statusEl = document.getElementById('rkGeoStatus');
+      if (statusEl){
+        statusEl.textContent = 'تم نسخ تفاصيل الطلب والموقع لإنستغرام — الصقها في المحادثة.';
+      }
+    }
+  }, true);
+})();
+</script>
