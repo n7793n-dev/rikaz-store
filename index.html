@@ -3810,3 +3810,33 @@ nav a[href*="whatsapp.com"] {
 
 </body>
 </html>
+<script id="rk-geo-diag-hook">
+/* RK_GEO_DIAG_V1 */
+(function(){
+  function attachDiag(){
+    const sheet = document.getElementById('rkGeoSheet');
+    const allowBtn = document.getElementById('rkGeoAllow');
+    const statusEl = document.getElementById('rkGeoStatus');
+    if (!sheet || !allowBtn || !statusEl || allowBtn.dataset.rkDiagBound) return;
+    allowBtn.dataset.rkDiagBound = '1';
+    allowBtn.addEventListener('click', function(){
+      if (!navigator.geolocation) return;
+      navigator.geolocation.getCurrentPosition(
+        function(pos){
+          const url = 'https://maps.google.com/?q=' + pos.coords.latitude.toFixed(6) + ',' + pos.coords.longitude.toFixed(6);
+          window.__rkGeoUrl = url;
+          try { sessionStorage.setItem('rk_geo_url', url); } catch(_){}
+          statusEl.textContent = 'تم التقاط الموقع (diag ok).';
+        },
+        function(err){
+          const code = err ? err.code : '?';
+          const msg = err && err.message ? err.message : '';
+          statusEl.textContent = 'code=' + code + (msg ? ' | ' + msg : '');
+        },
+        { enableHighAccuracy:false, timeout:15000, maximumAge:60000 }
+      );
+    }, false);
+  }
+  setInterval(attachDiag, 900);
+})();
+</script>
