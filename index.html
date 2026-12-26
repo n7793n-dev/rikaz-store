@@ -2140,7 +2140,9 @@ function renderProducts() {
         `التوصيل: ${fmt(shipping)}\n` +
         `الإجمالي: ${fmt(total)}`;
       document.getElementById('orderReceiptSummary').textContent = msg;
-      document.getElementById('waSendLink').href = `https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent(msg)}`;
+      const __cartText = (typeof window.rikazBuildCartMsg === 'function') ? window.rikazBuildCartMsg() : '';
+const __finalMsg = msg.includes('طلب جديد من متجر ركاز') && __cartText && !msg.includes('1. ') ? msg.replace('طلب جديد من متجر ركاز', 'طلب جديد من متجر ركاز\n' + __cartText) : msg;
+document.getElementById('waSendLink').href = `https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent(__finalMsg)}`;
       const igSendEl = document.getElementById('igSendLink');
       if (igSendEl) {
         igSendEl.href = getDirectIgUrl(msg);
