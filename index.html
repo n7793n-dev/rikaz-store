@@ -3625,6 +3625,15 @@ nav a[href*="whatsapp.com"] {
     } catch(_){}
     return [];
   }
+  function getGeoUrl(){
+    if (window.__rkGeoUrl) return window.__rkGeoUrl;
+    try { if (typeof checkoutGeoUrl === 'string' && checkoutGeoUrl) return checkoutGeoUrl; } catch(_){}
+    try {
+      const savedGeo = sessionStorage.getItem('rk_geo_url');
+      if (savedGeo) return savedGeo;
+    } catch(_){}
+    return '';
+  }
   function getCustomerFields(orig){
     const form = document.getElementById('checkoutForm') || document.getElementById('checkoutModal') || document;
     const fields = Array.from(form.querySelectorAll('input, textarea, select')).filter(el=>{
@@ -3652,7 +3661,7 @@ nav a[href*="whatsapp.com"] {
     const { name, phone, addr, pay } = getCustomerFields(orig);
     const totalEl = document.getElementById('checkoutTotalDisplay') || document.getElementById('cartTotal');
     const total = (totalEl?.textContent || (String(orig||'').match(/الإجمالي[^\n:]*:?\s*([^\n]+)/)||[])[1] || '0 ر.ي').trim();
-    const geo = (typeof checkoutGeoUrl === 'string' && checkoutGeoUrl) ? checkoutGeoUrl : (window.__rkGeoUrl || '');
+    const geo = getGeoUrl();
 
     const div = '━━━━━━━━━━━━━━━━━━━━';
     const out = ['🛍️ طلب جديد من متجر ركاز', div, '📦 المنتجات:'];
@@ -3697,7 +3706,7 @@ nav a[href*="whatsapp.com"] {
         </p>
         <div id="rkGeoStatus" style="font-size:12px;color:#f3d26b;min-height:18px;margin-bottom:12px;"></div>
         <div style="display:flex;gap:8px;">
-          <button id="rkGeoAllow" type="button" style="flex:1;padding:10px 12px;border-radius:10px;border:none;background:#d4af37;color:#0b1730;font-weight:700;cursor:pointer;">سماح وتشغيل الموقع</button>
+          <button id="rkGeoAllow" type="button" style="flex:1;padding:10px 12px;border-radius:10px;border:none;background:#d4af37;color:#0b1730;font-weight:700;cursor:pointer;">سماح</button>
           <button id="rkGeoSkip" type="button" style="padding:10px 12px;border-radius:10px;border:1px solid rgba(212,175,55,0.45);background:transparent;color:#e2e8f0;cursor:pointer;">لاحقاً</button>
         </div>
       </div>`;
@@ -3710,9 +3719,12 @@ nav a[href*="whatsapp.com"] {
     const allowBtn = sheet.querySelector('#rkGeoAllow');
     const closeBtn = sheet.querySelector('#rkGeoClose');
     const skipBtn  = sheet.querySelector('#rkGeoSkip');
-    statusEl.textContent = '';
+    const existing = getGeoUrl();
+    statusEl.textContent = existing
+      ? 'الموقع مرفق مسبقاً — اضغط «سماح» لتحديثه.'
+      : 'اضغط «سماح» لإرفاق موقعك الحالي تلقائياً في الطلب.';
     allowBtn.disabled = false;
-    allowBtn.textContent = 'سماح وتشغيل الموقع';
+    allowBtn.textContent = 'سماح';
     sheet.style.display = 'flex';
 
     const close = ()=>{ sheet.style.display = 'none'; };
@@ -3722,12 +3734,12 @@ nav a[href*="whatsapp.com"] {
 
     allowBtn.onclick = ()=>{
       if (!navigator.geolocation){
-        statusEl.textContent = 'المتصفح لا يدعم GPS — يمكنك إرسال الطلب بدون موقع.';
+        statusEl.textContent = 'المتصفح لا يدعم الموقع — الطلب يكمل بالعنوان المكتوب.';
         return;
       }
       allowBtn.disabled = true;
-      allowBtn.textContent = 'جارٍ طلب السماح...';
-      statusEl.textContent = 'اضغط «سماح» في نافذة الجهاز لتشغيل الموقع.';
+      allowBtn.textContent = 'جارٍ الإرفاق...';
+      statusEl.textContent = 'اختر «سماح» من نافذة الجهاز لتثبيت الموقع.';
       navigator.geolocation.getCurrentPosition(
         pos=>{
           const lat = pos.coords.latitude.toFixed(6);
@@ -3735,17 +3747,18 @@ nav a[href*="whatsapp.com"] {
           const url = `https://maps.google.com/?q=${lat},${lng}`;
           window.__rkGeoUrl = url;
           try { if (typeof checkoutGeoUrl !== 'undefined') checkoutGeoUrl = url; } catch(_){}
+          try { sessionStorage.setItem('rk_geo_url', url); } catch(_){}
           const stLbl = document.getElementById('checkoutLocationStatus');
           if (stLbl) stLbl.textContent = 'تم إرفاق الموقع بنجاح';
           if (triggerBtn) triggerBtn.textContent = '✅ تم إرفاق الموقع';
-          statusEl.textContent = 'تم تشغيل الموقع وإرفاقه بالطلب.';
-          setTimeout(close, 700);
+          statusEl.textContent = 'تم إرفاق الموقع بنجاح.';
+          setTimeout(close, 550);
         },
         err=>{
           allowBtn.disabled = false;
           allowBtn.textContent = 'إعادة المحاولة';
           statusEl.textContent = (err && err.code === 1)
-            ? 'تم رفض الإذن — فعّل الموقع من إعدادات المتصفح/الجهاز ثم أعد المحاولة.'
+            ? 'تم رفض الإذن — فعّل الموقع من إعدادات المتصفح/الجهاز ثم اضغط إعادة المحاولة.'
             : 'تعذر تحديد الموقع — تأكد من تشغيل GPS وأعد المحاولة.';
         },
         { enableHighAccuracy:true, timeout:12000, maximumAge:0 }
