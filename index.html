@@ -3569,8 +3569,10 @@ nav a[href*="whatsapp.com"] {
     const rows = Array.from(document.querySelectorAll('#cartItems .cart-item,#cartList .cart-item,.cart-row,[data-cart-item]'));
     return rows.map((el,i)=>{
       const raw = (el.innerText||'').replace(/\s+/g,' ').trim();
-      const qEl = el.querySelector('.qty,.quantity,[data-qty]');
-      const qty = Math.max(1, parseInt((qEl?.textContent || qEl?.value || (raw.match(/(?:×|x|الكمية\s*:?)\s*(\d{1,3})/i)||[])[1] || 1),10)||1);
+      const qEl = el.querySelector('.qty,.quantity,[data-qty],input[type="number"]');
+      const qFromEl = qEl ? toNum(qEl.value ?? qEl.textContent) : 0;
+      const qFromTxt = toNum((raw.match(/(?:الكمية|qty|×|x)\s*:?\s*(\d{1,3})/i)||[])[1]);
+      const qty = Math.max(1, Math.round(qFromEl || qFromTxt || 1));
       const unit = toNum((raw.match(/([\d,]+(?:\.\d+)?)\s*(?:ر\.ي|ريال)/i)||[])[1]||0);
       return { name: cleanName(raw)||('منتج #'+(i+1)), qty, unit, total: unit*qty };
     }).filter(r=>r.name);
@@ -3584,22 +3586,44 @@ nav a[href*="whatsapp.com"] {
     let text = String(orig || '').trim();
     const items = window.__rkGetCartSnapshot();
     const lines = items.map((it,i)=>{
-      const pricePart = it.unit > 0 ? `${it.qty} × ${fmt(it.unit)} = ${fmt(it.total)} ر.ي` : `الكمية: ${it.qty}`;
-      return `${i+1}. ${it.name} (${pricePart})`;
+      const detail = it.unit > 0
+        ? `الكمية: ${it.qty} × ${fmt(it.unit)} = *${fmt(it.total)} ر.ي*`
+        : `الكمية: ${it.qty}`;
+      return `• *${it.name}*
+  ${detail}`;
     });
-    if (lines.length){
-      text = text.replace(/📦\s*المنتجات:[\s\S]*?(?=الإجمالي المطلوب|$)/m, '');
-      const block = 'المنتجات:\n' + lines.join('\n') + '\n';
-      if (/الإجمالي المطلوب/.test(text)){
-        text = text.replace(/الإجمالي المطلوب/, block + 'الإجمالي المطلوب');
+    const block = lines.length
+      ? `🛍️ *المنتجات:*
+${lines.join('
+')}
+`
+      : '';
+    text = text
+      .replace(/طلب جديد من متجر ركاز/g, '✨ *طلب جديد — متجر ركاز* ✨
+━━━━━━━━━━━━━━')
+      .replace(/المنتجات:\s*[\s\S]*?(?=الإجمالي المطلوب|$)/m, '')
+      .replace(/الإجمالي المطلوب:/g, '━━━━━━━━━━━━━━
+💰 *الإجمالي المطلوب:*')
+      .replace(/الاسم:/g, '👤 *الاسم:*')
+      .replace(/الجوال:/g, '📱 *الجوال:*')
+      .replace(/العنوان:/g, '📍 *العنوان:*')
+      .replace(/طريقة الدفع:/g, '💳 *طريقة الدفع:*');
+    if (block){
+      if (/💰 \*الإجمالي المطلوب:\*/.test(text)){
+        text = text.replace(/💰 \*الإجمالي المطلوب:\*/, block + '💰 *الإجمالي المطلوب:*');
       } else {
-        text = text + '\n' + block;
+        text = text + '
+' + block;
       }
     }
     if (window.__rkGeoUrl && !text.includes('maps.google.com')){
-      text += '\nالموقع: ' + window.__rkGeoUrl;
+      text += '
+🗺️ *الموقع:* ' + window.__rkGeoUrl;
     }
-    return text.replace(/\n{3,}/g,'\n\n').trim();
+    return text.replace(/
+{3,}/g,'
+
+').trim();
   }
   document.addEventListener('click', e=>{
     if (e.target.closest('#checkoutBtn,[data-open-checkout],.checkout-trigger,button')) window.__rkGetCartSnapshot();
