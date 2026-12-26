@@ -4155,3 +4155,39 @@ nav a[href*="whatsapp.com"] {
   }, true);
 })();
 </script>
+<script id="rk-unblock-card-btns">
+/* RK_UNBLOCK_CARD_BTNS_V1 */
+(function(){
+  function unlockBtns(){
+    const nodes = document.querySelectorAll('a,button,[role="button"],[data-wa-order],[data-ig-order],[data-order-ig]');
+    nodes.forEach(function(el){
+      const t = (el.textContent || '').replace(/\s+/g, ' ').trim();
+      if (!/اطلب الآن عبر واتساب|اطلب الآن عبر إنستغرام|اطلب الآن عبر انستغرام|اطلب عبر واتساب|اطلب عبر إنستغرام/i.test(t) &&
+          !el.hasAttribute('data-wa-order') && !el.hasAttribute('data-ig-order') && !el.hasAttribute('data-order-ig')) return;
+      el.removeAttribute('disabled');
+      el.removeAttribute('aria-disabled');
+      el.inert = false;
+      el.style.pointerEvents = 'auto';
+      el.style.position = el.style.position || 'relative';
+      el.style.zIndex = '5';
+      if (el.parentElement) el.parentElement.style.pointerEvents = 'auto';
+    });
+  }
+  unlockBtns();
+  new MutationObserver(unlockBtns).observe(document.documentElement, { childList: true, subtree: true });
+
+  // خط دفاع أخير: لو ضغط المستخدم على إحداثيات زر ولم يلتقطه العنصر بسبب طبقة شفافة
+  document.addEventListener('pointerdown', function(e){
+    const stack = document.elementsFromPoint ? document.elementsFromPoint(e.clientX, e.clientY) : [];
+    const btn = stack.find(function(el){
+      if (!el || !el.matches) return false;
+      const t = (el.textContent || '').replace(/\s+/g, ' ').trim();
+      return /اطلب الآن عبر واتساب|اطلب الآن عبر إنستغرام|اطلب الآن عبر انستغرام/i.test(t);
+    });
+    if (btn && e.target !== btn){
+      btn.style.pointerEvents = 'auto';
+      btn.style.zIndex = '50';
+    }
+  }, true);
+})();
+</script>
