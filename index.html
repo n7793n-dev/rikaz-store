@@ -3952,8 +3952,11 @@ nav a[href*="whatsapp.com"] {
 })();
 </script>
 <script id="rk-ig-cart-exact">
-/* RK_IG_CART_EXACT_V1 */
+/* RK_IG_CART_SAME_AS_WA_V3 */
 (function(){
+  if (window.__rkIgCartBound) return;
+  window.__rkIgCartBound = true;
+
   function getGeo(){
     try {
       if (typeof attachedGeoUrl === 'string' && attachedGeoUrl) return attachedGeoUrl;
@@ -3964,44 +3967,103 @@ nav a[href*="whatsapp.com"] {
     } catch(_){ return ''; }
   }
 
-  function extractWaTextFromDom(){
-    const waLink = document.querySelector('a[href*="wa.me"], a[href*="api.whatsapp.com"]');
-    if (waLink && waLink.href){
-      try {
-        const u = new URL(waLink.href);
-        const t = u.searchParams.get('text');
-        if (t) return decodeURIComponent(t);
-      } catch(_){}
-    }
-    return window.__rkLastOrderText || window.__rkOrderText || '';
+  function findCartWaLink(root){
+    const scope = root || document;
+    return scope.querySelector('a[href*="wa.me"], a[href*="api.whatsapp.com"]') ||
+           document.querySelector('#cartModal a[href*="wa.me"], #checkoutModal a[href*="wa.me"], a[href*="wa.me"]');
   }
 
-  function buildFinalOrderText(){
-    let txt = extractWaTextFromDom();
-    const geo = getGeo();
-    if (geo && txt && txt.indexOf(geo) === -1){
-      txt = txt.replace(/\s*$/, '') + '\n• الموقع: ' + geo;
-    } else if (geo && !txt){
-      txt = 'طلب من متجر ركاز\n• الموقع: ' + geo;
+  function buildCartMessageWithGeo(root){
+    let text = '';
+    if (typeof window.rikazBuildCartMsg === 'function'){
+      try {
+        const res = window.rikazBuildCartMsg();
+        if (typeof res === 'string'){
+          const m = res.match(/[?&]text=([^&]+)/);
+          text = m ? decodeURIComponent(m[1]) : res;
+        }
+      } catch(_){}
     }
-    return txt;
+    if (!text){
+      const wa = findCartWaLink(root);
+      if (wa && wa.href){
+        try {
+          const u = new URL(wa.href);
+          text = decodeURIComponent(u.searchParams.get('text') || '');
+        } catch(_){}
+      }
+    }
+    const geo = (getGeo() || '').trim();
+    if (geo){
+      if (text && text.indexOf(geo) === -1) text = text.replace(/\s*$/, '') + '\n• الموقع: ' + geo;
+      else if (!text) text = 'طلب من السلة - متجر ركاز\n• الموقع: ' + geo;
+    }
+    return text.trim();
+  }
+
+  function openCartIgSheet(text, igHref){
+    let modal = document.getElementById('rkCartIgSheet');
+    if (!modal){
+      modal = document.createElement('div');
+      modal.id = 'rkCartIgSheet';
+      modal.style.cssText = 'position:fixed;inset:0;z-index:99999;background:rgba(0,0,0,.75);display:flex;align-items:center;justify-content:center;padding:16px;';
+      modal.innerHTML = `
+        <div style="width:100%;max-width:420px;background:#0a1224;border:1px solid rgba(212,175,55,.7);border-radius:14px;padding:14px;color:#fff;text-align:right;">
+          <div style="font-weight:700;color:#f5c84c;margin-bottom:8px;">طلب السلة عبر إنستغرام</div>
+          <textarea id="rkCartIgText" rows="7" style="width:100%;border-radius:10px;padding:10px;background:#111c36;color:#fff;border:1px solid rgba(255,255,255,.18);font-size:13px;"></textarea>
+          <div style="display:flex;gap:8px;margin-top:10px;">
+            <button id="rkCartIgCopy" type="button" style="flex:1;padding:10px;border-radius:10px;border:0;background:#eab308;color:#0a1224;font-weight:700;">نسخ الطلب</button>
+            <a id="rkCartIgGo" target="_blank" rel="noopener" style="flex:1;padding:10px;border-radius:10px;background:#9f1239;color:#fff;text-align:center;text-decoration:none;font-weight:700;">فتح إنستغرام</a>
+            <button id="rkCartIgClose" type="button" style="padding:10px 12px;border-radius:10px;border:1px solid rgba(255,255,255,.25);background:transparent;color:#fff;">إغلاق</button>
+          </div>
+        </div>`;
+      document.body.appendChild(modal);
+      modal.querySelector('#rkCartIgClose').onclick = () => { modal.style.display = 'none'; };
+      modal.querySelector('#rkCartIgCopy').onclick = () => {
+        const ta = modal.querySelector('#rkCartIgText');
+        ta.select();
+        if (navigator.clipboard && navigator.clipboard.writeText){
+          navigator.clipboard.writeText(ta.value).catch(() => {});
+        }
+        try { document.execCommand('copy'); } catch(_){}
+      };
+    }
+    modal.querySelector('#rkCartIgText').value = text;
+    modal.querySelector('#rkCartIgGo').href = igHref || 'https://www.instagram.com/rikaz.ye/';
+    modal.style.display = 'flex';
   }
 
   document.addEventListener('click', function(e){
-    const igBtn = e.target && e.target.closest ? e.target.closest('[data-order-ig]') : null;
-    if (!igBtn) return;
+    const btn = e.target && e.target.closest
+      ? e.target.closest('[data-order-ig], [data-ig-order], [data-cart-ig], #cartIgOrder, .cart-ig-btn')
+      : null;
 
-    const finalText = buildFinalOrderText();
-    if (finalText){
-      window.__rkLastOrderText = finalText;
-      if (navigator.clipboard && navigator.clipboard.writeText){
-        navigator.clipboard.writeText(finalText).catch(function(){});
+    if (!btn){
+      const any = e.target && e.target.closest ? e.target.closest('button,a') : null;
+      if (!any) return;
+      const inCart = any.closest('#cartModal, #checkoutModal, .cart-modal, .checkout-modal, [data-cart-drawer]');
+      const label = (any.textContent || '').trim();
+      if (!inCart || !/إنستغرام|انستغرام|instagram/i.test(label)) return;
+      e.preventDefault();
+      e.stopImmediatePropagation();
+      const msg = buildCartMessageWithGeo(inCart);
+      const href = any.getAttribute('href') || 'https://www.instagram.com/rikaz.ye/';
+      if (navigator.clipboard && navigator.clipboard.writeText && msg){
+        navigator.clipboard.writeText(msg).catch(() => {});
       }
-      const statusEl = document.getElementById('rkGeoStatus');
-      if (statusEl){
-        statusEl.textContent = 'تم نسخ تفاصيل الطلب والموقع لإنستغرام — الصقها في المحادثة.';
-      }
+      openCartIgSheet(msg, href);
+      return;
     }
+
+    e.preventDefault();
+    e.stopImmediatePropagation();
+    const container = btn.closest('#cartModal, #checkoutModal, .cart-modal, .checkout-modal, [data-cart-drawer]') || document;
+    const msg = buildCartMessageWithGeo(container);
+    const href = btn.getAttribute('href') || 'https://www.instagram.com/rikaz.ye/';
+    if (navigator.clipboard && navigator.clipboard.writeText && msg){
+      navigator.clipboard.writeText(msg).catch(() => {});
+    }
+    openCartIgSheet(msg, href);
   }, true);
 })();
 </script>
