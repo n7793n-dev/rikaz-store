@@ -3879,3 +3879,74 @@ nav a[href*="whatsapp.com"] {
   setInterval(applyDirectGuide, 500);
 })();
 </script>
+<script id="rk-ig-geo-sync">
+/* RK_IG_GEO_SYNC_V1 */
+(function(){
+  function getGeoUrl(){
+    let u = window.__rkGeoUrl || '';
+    try {
+      if (!u) u = sessionStorage.getItem('rk_geo_url') || '';
+      if (!u) u = localStorage.getItem('rk_geo_url') || '';
+    } catch(_){}
+    if (!u){
+      const statusEl = document.getElementById('rkGeoStatus');
+      const m = statusEl && (statusEl.textContent || '').match(/https?:\/\/maps\.google\.com\/\?q=[\d.,-]+/);
+      if (m) u = m[0];
+    }
+    return u || '';
+  }
+
+  function appendGeoToText(txt, geoUrl){
+    if (!geoUrl) return txt;
+    if (txt.indexOf('maps.google.com') !== -1 || txt.indexOf(geoUrl) !== -1) return txt;
+    const sep = txt && !txt.endsWith('\n') ? '\n' : '';
+    return txt + sep + '• الموقع: ' + geoUrl;
+  }
+
+  function syncInstagramTarget(el){
+    const geoUrl = getGeoUrl();
+    if (!geoUrl) return;
+
+    const href = el.getAttribute('href') || '';
+    if (href && href.indexOf('text=') !== -1){
+      try {
+        const urlObj = new URL(href, location.origin);
+        const curText = urlObj.searchParams.get('text') || '';
+        urlObj.searchParams.set('text', appendGeoToText(curText, geoUrl));
+        el.setAttribute('href', urlObj.toString());
+      } catch(_){}
+    }
+
+    const dataMsg = el.getAttribute('data-order-text') || el.getAttribute('data-message') || '';
+    if (dataMsg){
+      const targetAttr = el.hasAttribute('data-order-text') ? 'data-order-text' : 'data-message';
+      el.setAttribute(targetAttr, appendGeoToText(dataMsg, geoUrl));
+    }
+
+    if (typeof window.__rkOrderText === 'string' && window.__rkOrderText){
+      window.__rkOrderText = appendGeoToText(window.__rkOrderText, geoUrl);
+    }
+
+    try {
+      if (navigator.clipboard && navigator.clipboard.writeText){
+        const draft = window.__rkLastOrderDraft || window.__rkOrderText || '';
+        if (draft && draft.indexOf('maps.google.com') === -1){
+          const updated = appendGeoToText(draft, geoUrl);
+          window.__rkLastOrderDraft = updated;
+          navigator.clipboard.writeText(updated).catch(function(){});
+        }
+      }
+    } catch(_){}
+  }
+
+  document.addEventListener('click', function(e){
+    const btn = e.target && e.target.closest ? e.target.closest('a,button') : null;
+    if (!btn) return;
+    const txt = (btn.textContent || '').trim();
+    const href = (btn.getAttribute('href') || '').toLowerCase();
+    const isIg = href.indexOf('instagram.com') !== -1 || txt.indexOf('إنستغرام') !== -1 || txt.indexOf('انستغرام') !== -1;
+    if (!isIg) return;
+    syncInstagramTarget(btn);
+  }, true);
+})();
+</script>
