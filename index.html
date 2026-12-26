@@ -3841,39 +3841,41 @@ nav a[href*="whatsapp.com"] {
 })();
 </script>
 <script id="rk-geo-guide-hook">
-/* RK_GEO_GUIDE_V2 */
+/* RK_GEO_GUIDE_V3 */
 (function(){
+  const pinIcon = '<svg viewBox="0 0 24 24" width="16" height="16" style="display:inline-block;vertical-align:-3px;margin:0 2px;" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21s7-6.2 7-11.5A7 7 0 0 0 5 9.5C5 14.8 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.5"/></svg>';
   const guideHtml = `
-    <div id="rkGeoGuideBox" style="margin-top:10px;padding:12px;border-radius:12px;border:1px solid rgba(212,175,55,0.45);background:rgba(10,18,36,0.92);color:#f3f4f6;font-size:13px;line-height:1.65;text-align:right;">
+    <div id="rkGeoGuideBox" style="margin-top:10px;padding:12px;border-radius:12px;border:1px solid rgba(212,175,55,0.45);background:rgba(10,18,36,0.92);color:#f3f4f6;font-size:13px;line-height:1.7;text-align:right;">
       <div style="font-weight:700;color:#f5c84c;margin-bottom:6px;">كيف تشغّل موقعك بدقيقتين؟</div>
       <div>١. اسحب شريط الإشعارات من الأعلى للأسفل.</div>
-      <div>٢. شغّل أيقونة الموقع (📍 GPS).</div>
+      <div>٢. شغّل أيقونة الموقع (${pinIcon} GPS).</div>
       <div>٣. ارجع هنا واضغط <strong>إعادة المحاولة</strong>، أو اضغط <strong>لاحقاً</strong> لإرسال الطلب بالعنوان المكتوب.</div>
     </div>
   `;
 
-  function enhanceSheet(){
+  function applyDirectGuide(){
     const sheet = document.getElementById('rkGeoSheet');
     const statusEl = document.getElementById('rkGeoStatus');
-    if (!sheet || !statusEl) return;
+    if (!sheet) return;
 
-    if (!document.getElementById('rkGeoGuideBox')){
+    const intro = sheet.querySelector('[data-rk-geo-intro], .rk-geo-intro');
+    if (intro) intro.style.display = 'none';
+
+    if (statusEl && !document.getElementById('rkGeoGuideBox')){
       statusEl.insertAdjacentHTML('afterend', guideHtml);
     }
 
     const box = document.getElementById('rkGeoGuideBox');
-    const txt = (statusEl.textContent || '');
     if (box){
-      const show = /code=|رفض|denied|unavailable|timeout|error/i.test(txt);
-      box.style.display = show ? 'block' : 'none';
+      box.style.display = 'block';
     }
   }
 
-  const obs = new MutationObserver(enhanceSheet);
+  const obs = new MutationObserver(applyDirectGuide);
   window.addEventListener('DOMContentLoaded', function(){
-    enhanceSheet();
-    obs.observe(document.body, { childList:true, subtree:true, characterData:true });
+    applyDirectGuide();
+    obs.observe(document.body, { childList:true, subtree:true, attributes:true, attributeFilter:['style','class'] });
   });
-  setInterval(enhanceSheet, 700);
+  setInterval(applyDirectGuide, 500);
 })();
 </script>
