@@ -3543,41 +3543,54 @@ nav a[href*="whatsapp.com"] {
 <script id="rk-cart-snapshot-hook">
 /* RK_SNAPSHOT_HOOK */
 (function(){
-  function cleanPrice(val){
-    if (val === undefined || val === null) return '';
-    const t = String(val).replace(/\s+/g, ' ').trim();
-    if (!t || /^0(?:\.0+)?(?:\s*(?:ر\.ي|ريال))?$/i.test(t)) return '';
-    return /ر\.ي|ريال/i.test(t) ? t : (t + ' ر.ي');
+  function toNum(v){
+    const m = String(v ?? '').replace(/,/g, '').match(/\d+(?:\.\d+)?/);
+    return m ? parseFloat(m[0]) : 0;
   }
-  function parseDomRow(el){
-    const raw = (el.innerText || '').replace(/\s+/g, ' ').trim();
-    const nameEl = el.querySelector('.cart-item-name, .item-name, .title, h3, h4, strong');
-    let name = nameEl ? nameEl.innerText.trim() : raw;
-    name = name.replace(/(\+|\-|×|x)\s*\d+/gi, '').replace(/[+\-]/g, ' ').replace(/\s+/g, ' ').trim();
-    const qtyMatch = raw.match(/(?:×|x|\bqty\b|\s)(\d{1,3})(?:\s|$|\+|\-)/i);
-    const qty = qtyMatch ? qtyMatch[1] : '1';
-    const priceMatch = raw.match(/([\d,]+(?:\.\d+)?\s*(?:ر\.ي|ريال))/i);
-    const price = priceMatch ? cleanPrice(priceMatch[1]) : '';
-    return { name: name || 'منتج', qty, price };
+  function fmtNum(n){
+    return Math.round(n).toLocaleString('en-US');
+  }
+  function cleanName(raw){
+    return String(raw || '')
+      .replace(/[\d,]+(?:\.\d+)?\s*(?:ر\.ي|ريال)/gi, '')
+      .replace(/(\+|\-|×|x)\s*\d+/gi, '')
+      .replace(/\s+/g, ' ')
+      .trim();
   }
   function readItems(){
     const st = window.state || {};
     const arr = Array.isArray(st.cart) ? st.cart : [];
     if (arr.length){
-      return arr.map((it, i) => ({
-        name: it.name || it.title || it.productName || ('منتج #' + (i + 1)),
-        qty: it.qty || it.quantity || it.c || 1,
-        price: cleanPrice(it.price ?? it.unitPrice ?? '')
-      }));
+      return arr.map((it, i) => {
+        const qty = Math.max(1, parseInt(it.qty ?? it.quantity ?? it.c ?? 1, 10) || 1);
+        const unit = toNum(it.price ?? it.unitPrice ?? 0);
+        return {
+          name: cleanName(it.name || it.title || it.productName) || ('منتج #' + (i + 1)),
+          qty,
+          unit,
+          total: unit ? unit * qty : 0
+        };
+      });
     }
     const rows = Array.from(document.querySelectorAll('#cartItems .cart-item, #cartList .cart-item, .cart-row, [data-cart-item]'));
-    return rows.map(parseDomRow).filter(r => r.name);
+    return rows.map((el, i) => {
+      const raw = (el.innerText || '').replace(/\s+/g, ' ').trim();
+      const nameEl = el.querySelector('.cart-item-name, .item-name, .title, h3, h4, strong');
+      const name = cleanName(nameEl ? nameEl.innerText : raw) || ('منتج #' + (i + 1));
+      const qtyM = raw.match(/(?:×|x|الكمية\s*:?)\s*(\d{1,3})/i);
+      const qty = qtyM ? Math.max(1, parseInt(qtyM[1], 10) || 1) : 1;
+      const priceM = raw.match(/([\d,]+(?:\.\d+)?)\s*(?:ر\.ي|ريال)/i);
+      const unit = priceM ? toNum(priceM[1]) : 0;
+      return { name, qty, unit, total: unit ? unit * qty : 0 };
+    }).filter(r => r.name);
   }
   function formatItemsBlock(items){
     if (!items || !items.length) return '';
     return items.map((it, i) => {
-      const pricePart = it.price ? ` — السعر: ${it.price}` : ' — السعر: غير محدد';
-      return `${i + 1}. ${it.name} | الكمية: ${it.qty}${pricePart}`;
+      const priceLine = it.unit > 0
+        ? `الكمية: ${it.qty} | الإفرادي: ${fmtNum(it.unit)} ر.ي | الإجمالي: ${fmtNum(it.total)} ر.ي`
+        : `الكمية: ${it.qty} | السعر: غير محدد`;
+      return `${i + 1}. *${it.name}*\n   ${priceLine}`;
     }).join('\n');
   }
   window.__rkGetCartSnapshot = function(){
@@ -3590,20 +3603,21 @@ nav a[href*="whatsapp.com"] {
     const items = window.__rkGetCartSnapshot();
     const block = formatItemsBlock(items);
     if (block){
-      out = out.replace(/المنتجات:\s*[\s\S]*?(?=الإجمالي المطلوب|$)/m, '');
-      const header = '🛍️ *طلب جديد من متجر ركاز*\n━━━━━━━━━━━━━━━━━━━━\n📦 *المنتجات:*\n' + block + '\n━━━━━━━━━━━━━━━━━━━━\n';
+      out = out.replace(/📦\s*\*?المنتجات\*?:[\s\S]*?(?=━━━|•\s*الإجمالي|الإجمالي المطلوب|$)/m, '');
+      const section = '📦 *المنتجات:*\n' + block + '\n━━━━━━━━━━━━━━━━━━━━\n';
       if (/طلب جديد من متجر ركاز/.test(out)){
-        out = out.replace(/طلب جديد من متجر ركاز[^\n]*\n?/, header);
-      } else if (/الإجمالي المطلوب/.test(out)){
-        out = header + out;
+        out = out.replace(/(?:🛍️\s*)?\*?طلب جديد من متجر ركاز\*?[\s\S]*?(?=━━━━━━━━━━━━━━━━━━━━|$)/, '🛍️ *طلب جديد من متجر ركاز*\n━━━━━━━━━━━━━━━━━━━━');
+        out = out.replace(/━━━━━━━━━━━━━━━━━━━━\n?/, '━━━━━━━━━━━━━━━━━━━━\n' + section);
+      } else {
+        out = '🛍️ *طلب جديد من متجر ركاز*\n━━━━━━━━━━━━━━━━━━━━\n' + section + out;
       }
     }
-    if (window.__rkGeoUrl && !out.includes('maps.google.com') && !out.includes('google.com/maps')){
-      out += '\n📍 *الموقع:* ' + window.__rkGeoUrl;
+    if (window.__rkGeoUrl && !out.includes('google.com/maps')){
+      out += '\n• الموقع: ' + window.__rkGeoUrl;
     }
     out = out
       .replace(/\n{3,}/g, '\n\n')
-      .replace(/^(الاسم:|الجوال:|العنوان:|طريقة الدفع:|الإجمالي المطلوب:)/gm, '• $1')
+      .replace(/^(?:•\s*)?(الاسم:|الجوال:|العنوان:|طريقة الدفع:|الإجمالي المطلوب:)/gm, '• $1')
       .trim();
     return out;
   }
@@ -3621,6 +3635,64 @@ nav a[href*="whatsapp.com"] {
     } catch(_){}
     return origEncode(str);
   };
+
+  function openRikazGeoModal(btn, prevText, onRetry){
+    let modal = document.getElementById('rkGeoModal');
+    if (modal) modal.remove();
+    modal = document.createElement('div');
+    modal.id = 'rkGeoModal';
+    modal.style.cssText = 'position:fixed;inset:0;z-index:99999;display:flex;align-items:center;justify-content:center;padding:18px;background:rgba(4,10,24,.78);backdrop-filter:blur(6px);';
+    modal.innerHTML = `
+      <div dir="rtl" style="width:100%;max-width:380px;background:linear-gradient(165deg,#0b1936,#071126);color:#f8fafc;border:1.5px solid #d4af37;border-radius:18px;padding:20px;box-shadow:0 20px 50px rgba(0,0,0,.55);font-family:inherit;">
+        <div style="display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid rgba(212,175,55,.3);padding-bottom:10px;margin-bottom:12px;">
+          <span style="font-weight:700;color:#f3d26b;font-size:16px;">متجر ركاز • تحديد الموقع</span>
+          <span style="font-size:11px;padding:2px 8px;border-radius:999px;border:1px solid rgba(212,175,55,.5);color:#f3d26b;">اختياري</span>
+        </div>
+        <p style="margin:0 0 16px;font-size:14px;line-height:1.7;color:#e2e8f0;">تعذّر الوصول إلى موقعك الحالي أو أن خدمة الموقع متوقفة. هل تريد السماح بمشاركة موقعك وإعادة المحاولة، أم المتابعة بدون موقع؟</p>
+        <div style="display:flex;gap:10px;">
+          <button type="button" id="rkGeoRetryBtn" style="flex:1;padding:11px 12px;border-radius:12px;border:none;background:linear-gradient(135deg,#e5c158,#c59b27);color:#081329;font-weight:700;cursor:pointer;">السماح والمحاولة</button>
+          <button type="button" id="rkGeoSkipBtn" style="flex:1;padding:11px 12px;border-radius:12px;border:1px solid rgba(212,175,55,.55);background:transparent;color:#f3d26b;font-weight:600;cursor:pointer;">بدون موقع</button>
+        </div>
+      </div>`;
+    document.body.appendChild(modal);
+    modal.querySelector('#rkGeoSkipBtn').onclick = function(){
+      window.__rkGeoUrl = '';
+      btn.disabled = false;
+      btn.textContent = 'إرفاق موقعي الحالي (بدون موقع)';
+      modal.remove();
+    };
+    modal.querySelector('#rkGeoRetryBtn').onclick = function(){
+      modal.remove();
+      onRetry(btn, prevText);
+    };
+  }
+
+  function requestGeo(btn, prevText){
+    btn.disabled = true;
+    btn.textContent = 'جارٍ تحديد الموقع...';
+    navigator.geolocation.getCurrentPosition(
+      function(pos){
+        const lat = pos.coords.latitude.toFixed(6);
+        const lng = pos.coords.longitude.toFixed(6);
+        window.__rkGeoUrl = `https://www.google.com/maps?q=${lat},${lng}`;
+        btn.disabled = false;
+        btn.textContent = '✅ تم إرفاق الموقع';
+        let status = document.getElementById('rkGeoStatus');
+        if (!status){
+          status = document.createElement('div');
+          status.id = 'rkGeoStatus';
+          status.style.cssText = 'font-size:12px;margin-top:6px;color:#f3d26b;';
+          btn.insertAdjacentElement('afterend', status);
+        }
+        status.textContent = 'رابط الموقع جاهز للإرفاق مع الطلب.';
+      },
+      function(){
+        openRikazGeoModal(btn, prevText, requestGeo);
+      },
+      { enableHighAccuracy: false, timeout: 10000, maximumAge: 60000 }
+    );
+  }
+
   function bindGeoButton(){
     const btns = Array.from(document.querySelectorAll('button, a')).filter(el => /موقعي|الموقع|location|gps/i.test(el.textContent || ''));
     btns.forEach(btn => {
@@ -3630,43 +3702,10 @@ nav a[href*="whatsapp.com"] {
         ev.preventDefault();
         ev.stopPropagation();
         if (!navigator.geolocation){
-          if (confirm('المتصفح لا يدعم تحديد الموقع حالياً. هل تريد المتابعة بدون إرفاق الموقع؟')){
-            btn.textContent = 'تم التخطي (اختياري)';
-          }
+          openRikazGeoModal(btn, btn.textContent, function(b, t){ b.disabled = false; b.textContent = t; });
           return;
         }
-        const prevText = btn.textContent;
-        btn.disabled = true;
-        btn.textContent = 'جارٍ تحديد الموقع...';
-        navigator.geolocation.getCurrentPosition(
-          function(pos){
-            const lat = pos.coords.latitude.toFixed(6);
-            const lng = pos.coords.longitude.toFixed(6);
-            window.__rkGeoUrl = `https://www.google.com/maps?q=${lat},${lng}`;
-            btn.disabled = false;
-            btn.textContent = '✅ تم إرفاق الموقع';
-            let status = document.getElementById('rkGeoStatus');
-            if (!status){
-              status = document.createElement('div');
-              status.id = 'rkGeoStatus';
-              status.style.cssText = 'font-size:12px;margin-top:6px;opacity:.9;';
-              btn.insertAdjacentElement('afterend', status);
-            }
-            status.textContent = 'رابط الموقع جاهز للإرفاق مع الطلب.';
-          },
-          function(){
-            btn.disabled = false;
-            btn.textContent = prevText;
-            const allowRetry = confirm('تعذّر الوصول إلى الموقع أو أنه مغلق. هل تريد السماح بمشاركة موقعك وإعادة المحاولة؟ (إلغاء = المتابعة بدون موقع)');
-            if (allowRetry){
-              btn.click();
-            } else {
-              window.__rkGeoUrl = '';
-              btn.textContent = 'إرفاق موقعي الحالي (اختياري)';
-            }
-          },
-          { enableHighAccuracy: true, timeout: 12000, maximumAge: 0 }
-        );
+        requestGeo(btn, btn.textContent);
       }, true);
     });
   }
