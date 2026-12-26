@@ -3658,8 +3658,15 @@ nav a[href*="whatsapp.com"] {
     const out = ['🛍️ طلب جديد من متجر ركاز', div, '📦 المنتجات:'];
     if (items.length){
       items.forEach((it,i)=>{
-        const pTxt = it.price > 0 ? `${fmt(it.price)} ر.ي` : 'غير محدد';
-        out.push(`${i+1}. ${it.name} — الكمية: ${it.qty} | السعر: ${pTxt}`);
+        out.push(`${i+1}. ${it.name}`);
+        if (it.price > 0){
+          out.push(`   • السعر: ${fmt(it.price)} ر.ي`);
+          out.push(`   • الكمية: ${it.qty}`);
+          out.push(`   • السعر مع الكمية: ${fmt(it.price * it.qty)} ر.ي`);
+        } else {
+          out.push(`   • السعر: غير محدد`);
+          out.push(`   • الكمية: ${it.qty}`);
+        }
       });
     } else {
       out.push('• راجع السلة في المتجر');
