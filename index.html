@@ -3680,7 +3680,95 @@ nav a[href*="whatsapp.com"] {
     if (geo)   out.push(`• الموقع: ${geo}`);
     return out.join('\n');
   }
-  setInterval(getCart, 700);
+  function ensureGeoSheet(){
+    let sheet = document.getElementById('rkGeoSheet');
+    if (sheet) return sheet;
+    sheet = document.createElement('div');
+    sheet.id = 'rkGeoSheet';
+    sheet.style.cssText = 'position:fixed;inset:0;z-index:99999;display:none;align-items:center;justify-content:center;background:rgba(4,10,24,0.72);padding:16px;';
+    sheet.innerHTML = `
+      <div dir="rtl" style="width:100%;max-width:380px;background:#0b1730;color:#f8fafc;border:1.5px solid #d4af37;border-radius:16px;padding:18px;box-shadow:0 18px 45px rgba(0,0,0,0.45);font-family:inherit;">
+        <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:10px;">
+          <div style="font-weight:700;font-size:15px;color:#f3d26b;">📍 إرفاق موقعك — متجر ركاز</div>
+          <button id="rkGeoClose" type="button" style="background:none;border:none;color:#cbd5e1;font-size:18px;cursor:pointer;">✕</button>
+        </div>
+        <p style="margin:0 0 12px;font-size:13px;line-height:1.65;color:#e2e8f0;">
+          يحتاج متجر ركاز إلى <b>السماح بتشغيل الموقع من جهازك</b> لتحديد نقطة التسليم بدقة وإرفاقها في رسالة الطلب.
+        </p>
+        <div id="rkGeoStatus" style="font-size:12px;color:#f3d26b;min-height:18px;margin-bottom:12px;"></div>
+        <div style="display:flex;gap:8px;">
+          <button id="rkGeoAllow" type="button" style="flex:1;padding:10px 12px;border-radius:10px;border:none;background:#d4af37;color:#0b1730;font-weight:700;cursor:pointer;">سماح وتشغيل الموقع</button>
+          <button id="rkGeoSkip" type="button" style="padding:10px 12px;border-radius:10px;border:1px solid rgba(212,175,55,0.45);background:transparent;color:#e2e8f0;cursor:pointer;">لاحقاً</button>
+        </div>
+      </div>`;
+    document.body.appendChild(sheet);
+    return sheet;
+  }
+  function openGeoSheet(triggerBtn){
+    const sheet = ensureGeoSheet();
+    const statusEl = sheet.querySelector('#rkGeoStatus');
+    const allowBtn = sheet.querySelector('#rkGeoAllow');
+    const closeBtn = sheet.querySelector('#rkGeoClose');
+    const skipBtn  = sheet.querySelector('#rkGeoSkip');
+    statusEl.textContent = '';
+    allowBtn.disabled = false;
+    allowBtn.textContent = 'سماح وتشغيل الموقع';
+    sheet.style.display = 'flex';
+
+    const close = ()=>{ sheet.style.display = 'none'; };
+    closeBtn.onclick = close;
+    skipBtn.onclick  = close;
+    sheet.onclick = e=>{ if (e.target === sheet) close(); };
+
+    allowBtn.onclick = ()=>{
+      if (!navigator.geolocation){
+        statusEl.textContent = 'المتصفح لا يدعم GPS — يمكنك إرسال الطلب بدون موقع.';
+        return;
+      }
+      allowBtn.disabled = true;
+      allowBtn.textContent = 'جارٍ طلب السماح...';
+      statusEl.textContent = 'اضغط «سماح» في نافذة الجهاز لتشغيل الموقع.';
+      navigator.geolocation.getCurrentPosition(
+        pos=>{
+          const lat = pos.coords.latitude.toFixed(6);
+          const lng = pos.coords.longitude.toFixed(6);
+          const url = `https://maps.google.com/?q=${lat},${lng}`;
+          window.__rkGeoUrl = url;
+          try { if (typeof checkoutGeoUrl !== 'undefined') checkoutGeoUrl = url; } catch(_){}
+          const stLbl = document.getElementById('checkoutLocationStatus');
+          if (stLbl) stLbl.textContent = 'تم إرفاق الموقع بنجاح';
+          if (triggerBtn) triggerBtn.textContent = '✅ تم إرفاق الموقع';
+          statusEl.textContent = 'تم تشغيل الموقع وإرفاقه بالطلب.';
+          setTimeout(close, 700);
+        },
+        err=>{
+          allowBtn.disabled = false;
+          allowBtn.textContent = 'إعادة المحاولة';
+          statusEl.textContent = (err && err.code === 1)
+            ? 'تم رفض الإذن — فعّل الموقع من إعدادات المتصفح/الجهاز ثم أعد المحاولة.'
+            : 'تعذر تحديد الموقع — تأكد من تشغيل GPS وأعد المحاولة.';
+        },
+        { enableHighAccuracy:true, timeout:12000, maximumAge:0 }
+      );
+    };
+  }
+  function bindGeoButtons(){
+    const targets = document.querySelectorAll('#checkoutLocateBtn, button, a');
+    targets.forEach(btn=>{
+      if (btn.closest('#rkGeoSheet') || btn.dataset.rkGeoSheetBound) return;
+      const txt = (btn.textContent || '').trim();
+      if (btn.id !== 'checkoutLocateBtn' && !/إرفاق موقع|موقعي|الموقع|gps|location/i.test(txt)) return;
+      btn.dataset.rkGeoSheetBound = '1';
+      btn.addEventListener('click', e=>{
+        e.preventDefault();
+        e.stopPropagation();
+        if (typeof e.stopImmediatePropagation === 'function') e.stopImmediatePropagation();
+        openGeoSheet(btn);
+      }, true);
+    });
+  }
+  setInterval(()=>{ getCart(); bindGeoButtons(); }, 800);
+  document.addEventListener('DOMContentLoaded', bindGeoButtons);
   document.addEventListener('click', e=>{
     if (e.target.closest('.btn-wa, [data-direct-wa], #checkoutForm button[type="submit"]')) getCart();
   }, true);
