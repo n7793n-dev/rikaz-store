@@ -3543,29 +3543,18 @@ nav a[href*="whatsapp.com"] {
 <script id="rk-cart-snapshot-hook">
 /* RK_SNAPSHOT_HOOK */
 (function(){
-  function getFormFields(){
-    const inputs = Array.from(document.querySelectorAll('input,textarea,select')).filter(el=>{
-      const r = el.getBoundingClientRect();
-      return r.width > 0 && r.height > 0 && el.type !== 'hidden';
-    });
-    const pick = (re)=>{
-      const el = inputs.find(i=>re.test((i.id||'')+' '+(i.name||'')+' '+(i.placeholder||'')+' '+(i.getAttribute('aria-label')||'')));
-      return el ? (el.value||'').trim() : '';
-    };
-    return {
-      name:  pick(/name|اسم/i),
-      phone: pick(/phone|tel|mobile|جوال|هاتف/i),
-      addr:  pick(/addr|address|عنوان|منطقة|حي/i),
-      pay:   pick(/pay|payment|دفع|الدفع/i)
-    };
-  }
   function toNum(v){
     const m = String(v ?? '').replace(/,/g,'').match(/\d+(?:\.\d+)?/);
     return m ? parseFloat(m[0]) : 0;
   }
   function fmt(n){ return Math.round(n).toLocaleString('en-US'); }
   function cleanName(raw){
-    return String(raw||'').replace(/[\d,]+(?:\.\d+)?\s*(?:ر\.ي|ريال)/gi,'').replace(/[+\-×x]/g,' ').replace(/\s+/g,' ').trim();
+    return String(raw||'')
+      .replace(/[\d,]+(?:\.\d+)?\s*(?:ر\.ي|ريال)/gi,'')
+      .replace(/(\+|\-|×|x)\s*\d+/gi,'')
+      .replace(/[+\-]/g,' ')
+      .replace(/\s+/g,' ')
+      .trim();
   }
   function readItems(){
     const st = window.state || {};
@@ -3591,33 +3580,26 @@ nav a[href*="whatsapp.com"] {
     if (items.length) window.__rkLastCartItems = items;
     return window.__rkLastCartItems || [];
   };
-  function extractField(orig, label){
-    const m = String(orig||'').match(new RegExp(label+'\s*:?\s*([^\n]+)'));
-    return m ? m[1].trim() : '';
-  }
-  function buildMsg(orig){
+  function formatMsg(orig){
+    let text = String(orig || '').trim();
     const items = window.__rkGetCartSnapshot();
-    const f = getFormFields();
-    const name  = f.name  || extractField(orig,'الاسم');
-    const phone = f.phone || extractField(orig,'الجوال|الهاتف');
-    const addr  = f.addr  || extractField(orig,'العنوان');
-    const pay   = f.pay   || extractField(orig,'طريقة الدفع|الدفع');
-    const total = extractField(orig,'الإجمالي المطلوب|الإجمالي');
-
-    const out = ['*طلب جديد — متجر ركاز*',''];
-    if (items.length){
-      items.forEach((it,i)=>{
-        out.push(it.unit>0 ? `${i+1}. ${it.name} (${it.qty} × ${fmt(it.unit)} = ${fmt(it.total)} ر.ي)` : `${i+1}. ${it.name} (×${it.qty})`);
-      });
-      out.push('');
+    const lines = items.map((it,i)=>{
+      const pricePart = it.unit > 0 ? `${it.qty} × ${fmt(it.unit)} = ${fmt(it.total)} ر.ي` : `الكمية: ${it.qty}`;
+      return `${i+1}. ${it.name} (${pricePart})`;
+    });
+    if (lines.length){
+      text = text.replace(/📦\s*المنتجات:[\s\S]*?(?=الإجمالي المطلوب|$)/m, '');
+      const block = 'المنتجات:\n' + lines.join('\n') + '\n';
+      if (/الإجمالي المطلوب/.test(text)){
+        text = text.replace(/الإجمالي المطلوب/, block + 'الإجمالي المطلوب');
+      } else {
+        text = text + '\n' + block;
+      }
     }
-    if (total) out.push(`الإجمالي: ${total}`);
-    if (name)  out.push(`الاسم: ${name}`);
-    if (phone) out.push(`الجوال: ${phone}`);
-    if (addr)  out.push(`العنوان: ${addr}`);
-    if (pay)   out.push(`الدفع: ${pay}`);
-    if (window.__rkGeoUrl) out.push(`الموقع: ${window.__rkGeoUrl}`);
-    return out.join('\n').trim();
+    if (window.__rkGeoUrl && !text.includes('maps.google.com')){
+      text += '\nالموقع: ' + window.__rkGeoUrl;
+    }
+    return text.replace(/\n{3,}/g,'\n\n').trim();
   }
   document.addEventListener('click', e=>{
     if (e.target.closest('#checkoutBtn,[data-open-checkout],.checkout-trigger,button')) window.__rkGetCartSnapshot();
@@ -3625,8 +3607,8 @@ nav a[href*="whatsapp.com"] {
   const origEncode = window.encodeURIComponent;
   window.encodeURIComponent = function(str){
     try {
-      if (typeof str === 'string' && (str.includes('الإجمالي') || str.includes('طلب جديد من متجر ركاز'))){
-        str = buildMsg(str);
+      if (typeof str === 'string' && (str.includes('الإجمالي المطلوب') || str.includes('طلب جديد من متجر ركاز'))){
+        str = formatMsg(str);
       }
     } catch(_){}
     return origEncode(str);
