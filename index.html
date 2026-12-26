@@ -3548,34 +3548,70 @@ nav a[href*="whatsapp.com"] {
     return m ? parseFloat(m[0]) : 0;
   }
   function fmt(n){ return Math.round(n).toLocaleString('en-US'); }
-  function getCart(){
-    try {
-      if (typeof state !== 'undefined' && Array.isArray(state.cart) && state.cart.length){
-        const items = state.cart.map((it,i)=>({
-          name: String(it.name || it.title || ('منتج #'+(i+1))).trim(),
-          qty: Math.max(1, parseInt(it.qty ?? it.quantity ?? 1, 10) || 1),
-          price: toNum(it.price ?? it.unitPrice ?? 0)
-        }));
-        window.__rkCartSnap = items;
-        try { sessionStorage.setItem('rk_cart_snap', JSON.stringify(items)); } catch(_){}
-        return items;
+  function findCatalogMap(){
+    const map = new Map();
+    const pools = [window.PRODUCTS, window.products, window.state?.products, window.CATALOG, window.items];
+    for (const arr of pools){
+      if (Array.isArray(arr)){
+        arr.forEach(x=>{
+          const id = x?.id ?? x?.c_id ?? x?.code;
+          if (id != null) map.set(String(id), x);
+        });
       }
-    } catch(_){}
-    if (Array.isArray(window.__rkCartSnap) && window.__rkCartSnap.length) return window.__rkCartSnap;
+    }
+    return map;
+  }
+  function getCart(){
+    const catMap = findCatalogMap();
+    const rawArr = (typeof state !== 'undefined' && Array.isArray(state.cart) && state.cart.length)
+      ? state.cart
+      : (window.__rkCartSnap || []);
+    if (rawArr.length){
+      const items = rawArr.map((it,i)=>{
+        const cat = catMap.get(String(it.id ?? it.c_id ?? '')) || {};
+        const name = String(
+          it.name || it.title || it.productName || it.arName || it.name_ar ||
+          cat.name || cat.title || cat.arName || ('منتج #'+(i+1))
+        ).trim();
+        const qty = Math.max(1, parseInt(it.qty ?? it.quantity ?? it.c ?? 1, 10) || 1);
+        const price = toNum(it.price ?? it.unitPrice ?? cat.price ?? cat.unitPrice ?? 0);
+        return { name, qty, price };
+      });
+      window.__rkCartSnap = items;
+      try { sessionStorage.setItem('rk_cart_snap', JSON.stringify(items)); } catch(_){}
+      return items;
+    }
     try {
       const saved = JSON.parse(sessionStorage.getItem('rk_cart_snap') || '[]');
       if (Array.isArray(saved) && saved.length) return saved;
     } catch(_){}
     return [];
   }
+  function getCustomerFields(orig){
+    const form = document.getElementById('checkoutForm') || document.getElementById('checkoutModal') || document;
+    const fields = Array.from(form.querySelectorAll('input, textarea, select')).filter(el=>{
+      if (!el || el.type === 'hidden' || el.type === 'submit' || el.type === 'button') return false;
+      return (el.value || '').trim().length > 0;
+    });
+    const byHint = (re)=>{
+      const el = fields.find(e=>re.test((e.id||'')+' '+(e.name||'')+' '+(e.placeholder||'')+' '+(e.getAttribute('aria-label')||'')));
+      return el ? (el.value||'').trim() : '';
+    };
+    const texts = fields.filter(e=>e.tagName==='INPUT' && (e.type==='text'||!e.type)).map(e=>e.value.trim());
+    const tels  = fields.filter(e=>e.type==='tel' || /\d{7,}/.test(e.value||'')).map(e=>e.value.trim());
+    const areas = fields.filter(e=>e.tagName==='TEXTAREA').map(e=>e.value.trim());
+    const sels  = fields.filter(e=>e.tagName==='SELECT').map(e=> (e.selectedOptions?.[0]?.textContent || e.value || '').trim());
+
+    const pickOrig = (re)=> (String(orig||'').match(re)||[])[1]?.trim() || '';
+    const name  = byHint(/name|اسم/i) || texts[0] || pickOrig(/الاسم\s*:?\s*([^\n]+)/);
+    const phone = byHint(/phone|tel|جوال|هاتف/i) || tels[0] || pickOrig(/الجوال\s*:?\s*([^\n]+)/);
+    const addr  = byHint(/addr|address|عنوان/i) || areas[0] || texts[1] || pickOrig(/العنوان\s*:?\s*([^\n]+)/);
+    const pay   = byHint(/pay|payment|دفع/i) || sels[0] || pickOrig(/طريقة الدفع\s*:?\s*([^\n]+)/);
+    return { name, phone, addr, pay };
+  }
   function buildRikazMsg(orig){
     const items = getCart();
-    const form = document.getElementById('checkoutForm');
-    const q = (sel)=> (form?.querySelector(sel)?.value || document.querySelector(sel)?.value || '').trim();
-    const name  = q('#customerName, [name="name"], input[type="text"]');
-    const phone = q('#customerPhone, [name="phone"], input[type="tel"]');
-    const addr  = q('#customerAddress, [name="address"], textarea');
-    const pay   = q('#paymentMethod, [name="payment"], select');
+    const { name, phone, addr, pay } = getCustomerFields(orig);
     const totalEl = document.getElementById('checkoutTotalDisplay') || document.getElementById('cartTotal');
     const total = (totalEl?.textContent || (String(orig||'').match(/الإجمالي[^\n:]*:?\s*([^\n]+)/)||[])[1] || '0 ر.ي').trim();
     const geo = (typeof checkoutGeoUrl === 'string' && checkoutGeoUrl) ? checkoutGeoUrl : (window.__rkGeoUrl || '');
@@ -3599,7 +3635,7 @@ nav a[href*="whatsapp.com"] {
     if (geo)   out.push(`• الموقع: ${geo}`);
     return out.join('\n');
   }
-  setInterval(getCart, 900);
+  setInterval(getCart, 800);
   document.addEventListener('click', e=>{
     if (e.target.closest('.btn-wa, [data-direct-wa], #checkoutForm button[type="submit"]')) getCart();
   }, true);
