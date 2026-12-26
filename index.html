@@ -3539,5 +3539,51 @@ nav a[href*="whatsapp.com"] {
 
 
 
+
+<script id="rk-cart-snapshot-hook">
+/* RK_SNAPSHOT_HOOK */
+(function(){
+  function readLines(){
+    const st = window.state || {};
+    const arr = Array.isArray(st.cart) ? st.cart : [];
+    if (arr.length) {
+      return arr.map((it, i) => {
+        const name = it.name || it.title || it.productName || ('منتج #' + (i + 1));
+        const qty = it.qty || it.quantity || it.c || 1;
+        const price = (it.price !== undefined && it.price !== null) ? ' - ' + it.price : '';
+        return `${i + 1}. ${name} × ${qty}${price}`;
+      });
+    }
+    const rows = Array.from(document.querySelectorAll('#cartItems .cart-item, #cartList .cart-item, .cart-row, [data-cart-item]'));
+    return rows.map((el, i) => `${i + 1}. ${el.innerText.replace(/\s+/g, ' ').trim()}`).filter(Boolean);
+  }
+  window.__rkGetCartSnapshot = function(){
+    const lines = readLines();
+    if (lines.length) window.__rkLastCartLines = lines;
+    return window.__rkLastCartLines || [];
+  };
+  document.addEventListener('click', function(e){
+    if (e.target.closest('#checkoutBtn, [data-open-checkout], .checkout-trigger, button')) {
+      window.__rkGetCartSnapshot();
+    }
+  }, true);
+  const origEncode = window.encodeURIComponent;
+  window.encodeURIComponent = function(str){
+    try {
+      if (typeof str === 'string' && (str.includes('الإجمالي المطلوب') || str.includes('طلب جديد من متجر ركاز')) && !str.includes('1. ')) {
+        const lines = window.__rkGetCartSnapshot();
+        if (lines.length) {
+          const block = 'المنتجات:\n' + lines.join('\n') + '\n';
+          str = str.includes('الإجمالي المطلوب')
+            ? str.replace('الإجمالي المطلوب', block + 'الإجمالي المطلوب')
+            : (str + '\n' + block);
+        }
+      }
+    } catch(_) {}
+    return origEncode(str);
+  };
+})();
+</script>
+
 </body>
 </html>
