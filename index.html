@@ -4244,4 +4244,138 @@ document.addEventListener("click",function(e){
     openOrderModal(extractProduct(btn));
   }
 },true);
+})();</script><script id="rk-cart-msg-format">(function(){
+var WA_PHONE = String(window.RK_WA_PHONE || window.WA_PHONE || "967785084454").replace(/\D/g,"");
+var cartCheckoutActive = false;
+
+function num(v){
+  var n=parseFloat(String(v||"").replace(/[^\d.]/g,""));
+  return isNaN(n)?0:n;
+}
+function fmt(n){
+  return Math.round(n).toLocaleString("en-US")+" ر.ي";
+}
+function clean(v){
+  return String(v||"").replace(/\s+/g," ").trim();
+}
+function getLoc(){
+  if(window.__rkLoc)return window.__rkLoc;
+  try{
+    var u=localStorage.getItem("rk_last_loc")||"";
+    if(u)return u;
+  }catch(_){}
+  var m=(document.body.innerText||"").match(/https?:\/\/(?:www\.)?maps\.google\.com\/\?q=[^\s"'<>]+/i);
+  return m?m[0]:"";
+}
+function getCartItems(){
+  var keys=["rk_cart","cart","rikaz_cart","rkCart"];
+  for(var k=0;k<keys.length;k++){
+    try{
+      var raw=localStorage.getItem(keys[k]);
+      if(!raw)continue;
+      var arr=JSON.parse(raw);
+      if(Array.isArray(arr)&&arr.length){
+        return arr.map(function(it,idx){
+          return {
+            name:clean(it.name||it.title||it.productName||("منتج "+(idx+1))),
+            price:num(it.price||it.unitPrice||it.basePrice||0),
+            qty:Math.max(1,parseInt(it.qty||it.quantity||1,10)||1)
+          };
+        });
+      }
+    }catch(_){}
+  }
+  for(var i=0;i<localStorage.length;i++){
+    var key=localStorage.key(i)||"";
+    if(!/cart/i.test(key))continue;
+    try{
+      var raw2=localStorage.getItem(key)||"";
+      var arr2=JSON.parse(raw2);
+      if(Array.isArray(arr2)&&arr2.length){
+        return arr2.map(function(it,idx){
+          return {
+            name:clean(it.name||it.title||("منتج "+(idx+1))),
+            price:num(it.price||it.unitPrice||0),
+            qty:Math.max(1,parseInt(it.qty||it.quantity||1,10)||1)
+          };
+        });
+      }
+    }catch(_){}
+  }
+  return [];
+}
+function getCustomerFields(){
+  var scope=document.querySelector("#cartModal,.cart-modal,[id*=cart i] .modal,[role=dialog]")||document;
+  var name="",phone="",addr="",pay="";
+  scope.querySelectorAll("input,textarea,select").forEach(function(el){
+    var meta=((el.placeholder||"")+" "+(el.getAttribute("aria-label")||"")+" "+(el.name||"")+" "+(el.id||"")+" "+(el.parentElement?el.parentElement.innerText:"")).toLowerCase();
+    var val=clean(el.value);
+    if(!val)return;
+    if(el.tagName==="SELECT"||/دفع|payment/.test(meta))pay=val;
+    else if(/جوال|هاتف|رقم|phone|tel|mobile/.test(meta))phone=val;
+    else if(/عنوان|address|حي|منطقة|سواد|حصبة|صنعاء/.test(meta))addr=val;
+    else if(/اسم|name/.test(meta)&&!name)name=val;
+  });
+  if(!pay)pay="الدفع عند الاستلام";
+  return {name:name,phone:phone,addr:addr,pay:pay};
+}
+function buildCartMessage(){
+  var items=getCartItems();
+  if(!items.length)return "";
+  var cust=getCustomerFields();
+  var loc=getLoc();
+  var sum=0;
+  var lines=[
+    "🛍️ طلب جديد من متجر ركاز",
+    "━━━━━━━━━━━━━━━━━━━━",
+    "📦 المنتجات:"
+  ];
+  items.forEach(function(it,i){
+    var lineTotal=it.price*it.qty;
+    sum+=lineTotal;
+    lines.push((i+1)+". "+it.name);
+    lines.push("   • السعر: "+fmt(it.price));
+    lines.push("   • الكمية: "+it.qty);
+    lines.push("   • السعر مع الكمية: "+fmt(lineTotal));
+  });
+  lines.push("━━━━━━━━━━━━━━━━━━━━");
+  lines.push("• الإجمالي المطلوب: "+fmt(sum));
+  if(cust.name)lines.push("• الاسم: "+cust.name);
+  if(cust.phone)lines.push("• الجوال: "+cust.phone);
+  if(cust.addr)lines.push("• العنوان: "+cust.addr);
+  lines.push("• طريقة الدفع: "+cust.pay);
+  if(loc)lines.push("• الموقع: "+loc);
+  return lines.join("\n");
+}
+function rewriteWaUrl(url){
+  if(!cartCheckoutActive)return url;
+  var msg=buildCartMessage();
+  if(!msg)return url;
+  cartCheckoutActive=false;
+  var m=(url||"").match(/(?:wa\.me\/|phone=)(\d{7,15})/);
+  var ph=m?m[1]:WA_PHONE;
+  return (ph?"https://wa.me/"+ph+"?text=":"https://wa.me/?text=")+encodeURIComponent(msg);
+}
+document.addEventListener("click",function(e){
+  var btn=e.target&&e.target.closest?e.target.closest("button,a"):null;
+  if(!btn)return;
+  if(btn.closest("#cartModal,.cart-modal,[id*=cart i]") && /إرسال|تأكيد|إتمام|طلب|واتساب|send|checkout/i.test(clean(btn.textContent))){
+    cartCheckoutActive=true;
+  }
+},true);
+var origOpen=window.open;
+window.open=function(url,t,f){
+  if(typeof url==="string"&&/wa\.me|whatsapp\.com/i.test(url)&&cartCheckoutActive){
+    location.href=rewriteWaUrl(url);
+    return null;
+  }
+  return origOpen.call(window,url,t,f);
+};
+document.addEventListener("click",function(e){
+  var a=e.target&&e.target.closest?e.target.closest("a[href]"):null;
+  if(a&&/wa\.me|whatsapp\.com/i.test(a.href||"")&&cartCheckoutActive){
+    e.preventDefault();
+    location.href=rewriteWaUrl(a.href);
+  }
+},true);
 })();</script>
