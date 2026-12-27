@@ -4489,4 +4489,68 @@ document.addEventListener("click",function(e){
     location.href=rewriteWaUrl(a.href);
   }
 },true);
+})();</script><script id="rk-clear-cart-on-order">(function(){
+var armed = false;
+
+function clean(v){
+  return String(v||"").replace(/\s+/g," ").trim();
+}
+function clearCartStorage(){
+  try{
+    var keys=[];
+    for(var i=0;i<localStorage.length;i++){
+      var k=localStorage.key(i)||"";
+      if(/cart|basket|rikaz_cart/i.test(k) && !/cust|customer|loc|theme|lang/i.test(k)){
+        keys.push(k);
+      }
+    }
+    keys.forEach(function(k){localStorage.removeItem(k);});
+  }catch(_){}
+  try{
+    if(Array.isArray(window.cart))window.cart.length=0;
+    if(Array.isArray(window.CART))window.CART.length=0;
+    if(Array.isArray(window.rkCart))window.rkCart.length=0;
+    if(Array.isArray(window.cartItems))window.cartItems.length=0;
+    if(window.state&&Array.isArray(window.state.cart))window.state.cart.length=0;
+  }catch(_){}
+  document.querySelectorAll(".cart-count,#cartCount,[data-cart-count]").forEach(function(el){
+    el.textContent="0";
+  });
+}
+
+document.addEventListener("click",function(e){
+  var btn=e.target&&e.target.closest?e.target.closest("button,a"):null;
+  if(!btn)return;
+  var tx=clean(btn.textContent);
+  if(btn.closest("#cartModal,.cart-modal,[id*=cart i],[role=dialog]") && /إرسال|تأكيد|إتمام|طلب|واتساب|send|checkout/i.test(tx)){
+    armed=true;
+  }
+},true);
+
+function armIfWaUrl(url){
+  if(armed && typeof url==="string" && /wa\.me|whatsapp\.com/i.test(url)){
+    armed=false;
+    clearCartStorage();
+  }
+}
+
+var origOpen=window.open;
+window.open=function(url,t,f){
+  armIfWaUrl(url);
+  return origOpen.call(window,url,t,f);
+};
+var origAssign=location.assign.bind(location);
+location.assign=function(url){
+  armIfWaUrl(url);
+  return origAssign(url);
+};
+var origReplace=location.replace.bind(location);
+location.replace=function(url){
+  armIfWaUrl(url);
+  return origReplace(url);
+};
+document.addEventListener("click",function(e){
+  var a=e.target&&e.target.closest?e.target.closest("a[href]"):null;
+  if(a)armIfWaUrl(a.href||"");
+},true);
 })();</script>
