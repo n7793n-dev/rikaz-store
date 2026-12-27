@@ -3830,6 +3830,70 @@ nav a[href*="whatsapp.com"] {
 })();
 </script>
 
+
+<script id="rk-sheet-guide-bind">(function(){
+function pickCol(row, keys){
+  if(!row || typeof row !== "object") return "";
+  for(var i=0;i<keys.length;i++){
+    var k = keys[i];
+    if(row[k] != null && String(row[k]).trim() !== "") return String(row[k]).trim();
+  }
+  var entries = Object.keys(row);
+  for(var j=0;j<entries.length;j++){
+    var ek = entries[j];
+    var nk = ek.replace(/\s+/g,"").toLowerCase();
+    for(var i=0;i<keys.length;i++){
+      var tk = keys[i].replace(/\s+/g,"").toLowerCase();
+      if(nk.indexOf(tk) !== -1 && row[ek] != null && String(row[ek]).trim() !== ""){
+        return String(row[ek]).trim();
+      }
+    }
+  }
+  return "";
+}
+function applyGuideFields(list){
+  if(!Array.isArray(list)) return;
+  list.forEach(function(item){
+    if(!item || typeof item !== "object") return;
+    if(!item.usageGuide){
+      item.usageGuide = pickCol(item, ["دليل الاستخدام","usageGuide","usage_guide","usage"]);
+    }
+    if(!item.safetyTip){
+      item.safetyTip = pickCol(item, ["تنبيه السلامة / العناية","تنبيه السلامة","safetyTip","safety_tip","safety"]);
+    }
+    if(!item.afterPurchase){
+      item.afterPurchase = pickCol(item, ["ما بعد البيع / الاستبدال","ما بعد البيع","afterPurchase","after_purchase","afterSales"]);
+    }
+  });
+}
+function syncAll(){
+  try{
+    if(typeof state !== "undefined" && state && Array.isArray(state.products)){
+      applyGuideFields(state.products);
+    }
+  }catch(_){}
+  try{
+    var raw = localStorage.getItem("rikaz_products_backup_v3");
+    if(raw){
+      var parsed = JSON.parse(raw);
+      var arr = Array.isArray(parsed) ? parsed : (parsed && parsed.products);
+      if(Array.isArray(arr)){
+        applyGuideFields(arr);
+        localStorage.setItem("rikaz_products_backup_v3", JSON.stringify(Array.isArray(parsed) ? arr : Object.assign({}, parsed, {products: arr})));
+      }
+    }
+  }catch(_){}
+}
+syncAll();
+window.addEventListener("DOMContentLoaded", function(){
+  syncAll();
+  setTimeout(function(){
+    syncAll();
+    try{ if(typeof renderProducts === "function") renderProducts(); }catch(_){}
+  }, 400);
+});
+})();</script>
+
 </body>
 </html>
 <script id="rk-geo-diag-hook">
