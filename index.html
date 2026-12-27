@@ -3899,9 +3899,10 @@ window.addEventListener("DOMContentLoaded", function(){
 
 
 
+
 <style id="rk-palette-suite-css">
 [data-rk-action="toggle-palette"]{display:inline-flex !important;visibility:visible !important;opacity:1 !important;pointer-events:auto !important;}
-.rk-palette-inline-wrap{display:inline-flex;align-items:center;gap:6px;margin:6px;vertical-align:middle;z-index:50;}
+.rk-palette-inline-wrap{position:relative;display:inline-flex;align-items:center;vertical-align:middle;margin-inline-start:8px;}
 #rkPaletteStandaloneBtn{
   display:inline-flex !important;visibility:visible !important;opacity:1 !important;
   align-items:center;gap:6px;padding:8px 13px;border-radius:12px;
@@ -3928,32 +3929,134 @@ window.addEventListener("DOMContentLoaded", function(){
 .rk-pal-badge{font-size:10px;color:#f3d26b;background:rgba(212,175,55,0.16);border:1px solid rgba(212,175,55,0.45);border-radius:999px;padding:1px 8px;}
 .rk-pal-btn.active{box-shadow:0 0 0 2px rgba(212,175,55,0.55);}
 .rk-pal-dot{width:15px;height:15px;border-radius:50%;flex:0 0 15px;border:1px solid rgba(0,0,0,0.25);}
-body.rk-preview-active,body.rk-preview-active [class*="card"],body.rk-preview-active header,body.rk-preview-active nav,body.rk-preview-active .modal{
-  background:var(--rk-bg) !important;color:var(--rk-text) !important;border-color:var(--rk-border) !important;
+
+/* تناسق كامل للواجهة والأزرار عند تفعيل أي ثيم */
+body.rk-theme-active{
+  background:var(--rk-bg) !important;
+  color:var(--rk-text) !important;
 }
-body.rk-preview-active.rk-theme-white input,body.rk-preview-active.rk-theme-white textarea,body.rk-preview-active.rk-theme-white select{
-  background:#ffffff !important;color:#111827 !important;border-color:#cbd5e1 !important;
+body.rk-theme-active header,
+body.rk-theme-active nav,
+body.rk-theme-active .topbar,
+body.rk-theme-active .identity-banner,
+body.rk-theme-active .card,
+body.rk-theme-active .product-card,
+body.rk-theme-active .panel,
+body.rk-theme-active .box,
+body.rk-theme-active [class*="card"],
+body.rk-theme-active .modal,
+body.rk-theme-active [role="dialog"],
+body.rk-theme-active #cartModal,
+body.rk-theme-active #checkoutModal,
+body.rk-theme-active .rikaz-guide-box{
+  background:var(--rk-surface) !important;
+  color:var(--rk-text) !important;
+  border-color:var(--rk-border) !important;
+}
+body.rk-theme-active p,
+body.rk-theme-active span,
+body.rk-theme-active small,
+body.rk-theme-active label,
+body.rk-theme-active h1,
+body.rk-theme-active h2,
+body.rk-theme-active h3,
+body.rk-theme-active h4,
+body.rk-theme-active li{
+  color:inherit;
+}
+body.rk-theme-active a:not(#rkPaletteStandaloneBtn):not(.rk-pal-btn),
+body.rk-theme-active button:not(#rkPaletteStandaloneBtn):not(.rk-pal-btn):not(.rk-pal-close),
+body.rk-theme-active .btn{
+  background:var(--rk-btn-bg) !important;
+  color:var(--rk-btn-text) !important;
+  border-color:var(--rk-btn-border) !important;
+  box-shadow:none !important;
+}
+body.rk-theme-active a[href*="instagram.com"],
+body.rk-theme-active [class*="insta"],
+body.rk-theme-active [data-rk-action="toggle-palette"],
+body.rk-theme-active .rikaz-guide-btn{
+  background:var(--rk-accent-soft) !important;
+  color:var(--rk-accent-text) !important;
+  border-color:var(--rk-accent) !important;
+}
+body.rk-theme-active input,
+body.rk-theme-active textarea,
+body.rk-theme-active select{
+  background:var(--rk-input-bg) !important;
+  color:var(--rk-text) !important;
+  border-color:var(--rk-border) !important;
+}
+body.rk-theme-active #rkPalettePopover{
+  background:var(--rk-surface) !important;
+  color:var(--rk-text) !important;
+  border-color:var(--rk-accent) !important;
+}
+body.rk-theme-active .rk-pal-btn{
+  background:var(--rk-input-bg) !important;
+  color:var(--rk-text) !important;
+  border-color:var(--rk-border) !important;
 }
 </style>
 <script id="rk-palette-suite-js">(function(){
 var KEY="rk_palette_preview_choice";
 var THEMES=[
-  {id:"default",label:"اللون الافتراضي",badge:"الشكل الرئيسي",dot:"#0b132b",bg:"",text:"",border:"",reset:true,isDefault:true},
-  {id:"white",label:"أبيض نقي",dot:"#ffffff",bg:"#f7f8fa",text:"#111827",border:"rgba(184,134,11,0.35)"},
-  {id:"royal",label:"أزرق ملكي",dot:"#1d4ed8",bg:"#0c1938",text:"#eff6ff",border:"rgba(96,165,250,0.38)"},
-  {id:"emerald",label:"أخضر زمردي",dot:"#059669",bg:"#07261f",text:"#ecfdf5",border:"rgba(52,211,153,0.35)"},
-  {id:"burgundy",label:"عنّابي فاخر",dot:"#9f1239",bg:"#260914",text:"#fff1f2",border:"rgba(251,113,133,0.35)"},
-  {id:"plum",label:"بنفسجي هادئ",dot:"#7e22ce",bg:"#1b0e2e",text:"#faf5ff",border:"rgba(192,132,252,0.35)"},
-  {id:"slate",label:"رمادي أنيق",dot:"#475569",bg:"#14171c",text:"#f1f5f9",border:"rgba(148,163,184,0.35)"},
-  {id:"sand",label:"رملي ذهبي",dot:"#d97706",bg:"#f5efe6",text:"#292524",border:"rgba(180,83,9,0.32)"},
-  {id:"mint",label:"نعناعي هادئ",dot:"#0d9488",bg:"#effaf7",text:"#0f2926",border:"rgba(13,148,136,0.32)"}
+  {id:"default",label:"اللون الافتراضي",badge:"الشكل الرئيسي",dot:"#0b132b",reset:true,isDefault:true},
+  {
+    id:"white",label:"أبيض نقي",dot:"#ffffff",
+    bg:"#f6f7f9",surface:"#ffffff",text:"#111827",border:"rgba(15,23,42,0.14)",
+    accent:"#0f172a",accentSoft:"#eef2f7",accentText:"#0f172a",
+    btnBg:"#0f172a",btnText:"#ffffff",btnBorder:"#0f172a",inputBg:"#f8fafc"
+  },
+  {
+    id:"emerald",label:"أخضر متناسق",dot:"#059669",
+    bg:"#eef7f3",surface:"#ffffff",text:"#0c291e",border:"rgba(5,150,105,0.25)",
+    accent:"#047857",accentSoft:"#d1fae5",accentText:"#064e3b",
+    btnBg:"#047857",btnText:"#ffffff",btnBorder:"#047857",inputBg:"#f4fbf8"
+  },
+  {
+    id:"royal",label:"أزرق ملكي",dot:"#1d4ed8",
+    bg:"#0c1938",surface:"#152854",text:"#eff6ff",border:"rgba(147,197,253,0.28)",
+    accent:"#93c5fd",accentSoft:"rgba(59,130,246,0.22)",accentText:"#dbeafe",
+    btnBg:"#2563eb",btnText:"#ffffff",btnBorder:"#3b82f6",inputBg:"#0f1f42"
+  },
+  {
+    id:"burgundy",label:"عنّابي متناسق",dot:"#9f1239",
+    bg:"#240914",surface:"#361020",text:"#fff1f2",border:"rgba(253,164,175,0.28)",
+    accent:"#fda4af",accentSoft:"rgba(225,29,72,0.24)",accentText:"#ffe4e6",
+    btnBg:"#be123c",btnText:"#ffffff",btnBorder:"#e11d48",inputBg:"#2a0c19"
+  },
+  {
+    id:"plum",label:"بنفسجي هادئ",dot:"#7e22ce",
+    bg:"#190d2b",surface:"#281642",text:"#faf5ff",border:"rgba(216,180,254,0.28)",
+    accent:"#d8b4fe",accentSoft:"rgba(147,51,234,0.24)",accentText:"#f3e8ff",
+    btnBg:"#7e22ce",btnText:"#ffffff",btnBorder:"#9333ea",inputBg:"#1f1034"
+  },
+  {
+    id:"slate",label:"رمادي أنيق",dot:"#475569",
+    bg:"#14171c",surface:"#1f242d",text:"#f1f5f9",border:"rgba(148,163,184,0.28)",
+    accent:"#cbd5e1",accentSoft:"rgba(100,116,139,0.25)",accentText:"#f8fafc",
+    btnBg:"#334155",btnText:"#f8fafc",btnBorder:"#475569",inputBg:"#181c23"
+  },
+  {
+    id:"sand",label:"رملي هادئ",dot:"#b45309",
+    bg:"#f6f1e9",surface:"#fffdf9",text:"#292118",border:"rgba(146,64,14,0.20)",
+    accent:"#92400e",accentSoft:"#fef3c7",accentText:"#78350f",
+    btnBg:"#92400e",btnText:"#fffdf9",btnBorder:"#92400e",inputBg:"#faf6ef"
+  },
+  {
+    id:"mint",label:"نعناعي هادئ",dot:"#0d9488",
+    bg:"#effaf7",surface:"#ffffff",text:"#0f2926",border:"rgba(13,148,136,0.24)",
+    accent:"#0f766e",accentSoft:"#ccfbf1",accentText:"#115e59",
+    btnBg:"#0f766e",btnText:"#ffffff",btnBorder:"#0f766e",inputBg:"#f4fcfa"
+  }
 ];
 function resetStorefront(){
   document.documentElement.removeAttribute("data-rk-theme");
   document.body.removeAttribute("data-rk-theme");
-  document.body.classList.remove("rk-preview-active","rk-theme-white");
+  document.body.classList.remove("rk-theme-active");
   var r=document.documentElement.style;
-  r.removeProperty("--rk-bg");r.removeProperty("--rk-text");r.removeProperty("--rk-border");
+  ["--rk-bg","--rk-surface","--rk-text","--rk-border","--rk-accent","--rk-accent-soft","--rk-accent-text","--rk-btn-bg","--rk-btn-text","--rk-btn-border","--rk-input-bg"].forEach(function(k){r.removeProperty(k);});
 }
 function applyPreview(id){
   var t=THEMES.find(function(x){return x.id===id;})||THEMES[0];
@@ -3964,10 +4067,19 @@ function applyPreview(id){
   if(t.reset){resetStorefront();return;}
   document.documentElement.setAttribute("data-rk-theme",t.id);
   document.body.setAttribute("data-rk-theme",t.id);
-  document.body.classList.add("rk-preview-active");
-  document.body.classList.toggle("rk-theme-white",t.id==="white");
+  document.body.classList.add("rk-theme-active");
   var r=document.documentElement.style;
-  r.setProperty("--rk-bg",t.bg);r.setProperty("--rk-text",t.text);r.setProperty("--rk-border",t.border);
+  r.setProperty("--rk-bg",t.bg);
+  r.setProperty("--rk-surface",t.surface);
+  r.setProperty("--rk-text",t.text);
+  r.setProperty("--rk-border",t.border);
+  r.setProperty("--rk-accent",t.accent);
+  r.setProperty("--rk-accent-soft",t.accentSoft);
+  r.setProperty("--rk-accent-text",t.accentText);
+  r.setProperty("--rk-btn-bg",t.btnBg);
+  r.setProperty("--rk-btn-text",t.btnText);
+  r.setProperty("--rk-btn-border",t.btnBorder);
+  r.setProperty("--rk-input-bg",t.inputBg);
 }
 function findTarget(){
   var nodes=document.querySelectorAll("a,button,.btn");
