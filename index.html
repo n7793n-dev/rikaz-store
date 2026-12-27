@@ -4578,27 +4578,28 @@ setTimeout(boot,500);
 setTimeout(boot,1500);
 })();</script>
 
+
 <style id="rk-subtle-zoom-css">
 body[data-rk-cols="1"] .products-grid,
 body[data-rk-cols="1"] #productsGrid{
-  transform:scale(0.99) !important;
+  transform:none !important;
   transform-origin:top center !important;
-  width:101.01% !important;
-  margin-inline-start:-0.5% !important;
+  width:100% !important;
+  margin-inline-start:0 !important;
 }
 body[data-rk-cols="2"] .products-grid,
 body[data-rk-cols="2"] #productsGrid{
-  transform:scale(0.975) !important;
+  transform:scale(0.995) !important;
   transform-origin:top center !important;
-  width:102.56% !important;
-  margin-inline-start:-1.28% !important;
+  width:100.5% !important;
+  margin-inline-start:-0.25% !important;
 }
 body[data-rk-cols="3"] .products-grid,
 body[data-rk-cols="3"] #productsGrid{
-  transform:scale(0.925) !important;
+  transform:scale(0.965) !important;
   transform-origin:top center !important;
-  width:108.1% !important;
-  margin-inline-start:-4.05% !important;
+  width:103.62% !important;
+  margin-inline-start:-1.81% !important;
 }
 body[data-rk-cols="1"] .product-card,
 body[data-rk-cols="2"] .product-card,
@@ -4612,20 +4613,20 @@ function syncScaleMargins(){
   var grids=document.querySelectorAll(".products-grid,#productsGrid");
   grids.forEach(function(g){
     if(cols==="1"){
-      g.style.transform="scale(0.99)";
+      g.style.transform="none";
       g.style.transformOrigin="top center";
-      g.style.width="101.01%";
-      g.style.marginInlineStart="-0.5%";
+      g.style.width="100%";
+      g.style.marginInlineStart="0";
     }else if(cols==="2"){
-      g.style.transform="scale(0.975)";
+      g.style.transform="scale(0.995)";
       g.style.transformOrigin="top center";
-      g.style.width="102.56%";
-      g.style.marginInlineStart="-1.28%";
+      g.style.width="100.5%";
+      g.style.marginInlineStart="-0.25%";
     }else if(cols==="3"){
-      g.style.transform="scale(0.925)";
+      g.style.transform="scale(0.965)";
       g.style.transformOrigin="top center";
-      g.style.width="108.1%";
-      g.style.marginInlineStart="-4.05%";
+      g.style.width="103.62%";
+      g.style.marginInlineStart="-1.81%";
     }
   });
 }
