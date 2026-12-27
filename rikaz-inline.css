@@ -454,3 +454,25 @@
   color: #e2e8f0;
   cursor: pointer;
 }
+
+
+/* RK_BTN_CONTRAST_FIX */
+button[class*="cart"], a[class*="cart"], [data-cart], .add-to-cart,
+button[class*="order"], a[class*="order"], [class*="buy"], [class*="whatsapp"], [class*="instagram"] {
+  opacity: 1 !important;
+  filter: none !important;
+  font-weight: 700 !important;
+  border: 1px solid rgba(212, 175, 55, 0.45) !important;
+}
+[class*="whatsapp"], a[href*="wa.me"], a[href*="whatsapp"] {
+  background: #16a34a !important;
+  color: #ffffff !important;
+}
+[class*="instagram"], a[href*="instagram.com"] {
+  background: #e11d48 !important;
+  color: #ffffff !important;
+}
+button[class*="cart"], a[class*="cart"], .add-to-cart {
+  background: #d4af37 !important;
+  color: #0b1120 !important;
+}
