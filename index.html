@@ -4609,6 +4609,52 @@ body[data-rk-cols] [class*="product-card"] img{
   aspect-ratio:auto !important;
 }
 </style>
+
+<style id="rk-zoom-2x-css">
+body[data-rk-cols="1"] .products-grid,
+body[data-rk-cols="1"] #productsGrid{
+  transform:none !important;
+  width:100% !important;
+  margin-inline:0 !important;
+}
+body[data-rk-cols="2"] .products-grid,
+body[data-rk-cols="2"] #productsGrid{
+  transform:scale(0.985) !important;
+  transform-origin:top center !important;
+  width:101.52% !important;
+  margin-inline-start:-0.76% !important;
+  transition:transform .2s ease !important;
+}
+</style>
+<script id="rk-zoom-2x-js">(function(){
+function apply2xSubtleZoom(){
+  var cols=document.body.getAttribute("data-rk-cols")||"2";
+  document.querySelectorAll(".products-grid,#productsGrid").forEach(function(g){
+    if(cols==="2"){
+      g.style.transform="scale(0.985)";
+      g.style.transformOrigin="top center";
+      g.style.width="101.52%";
+      g.style.marginInlineStart="-0.76%";
+    }else if(cols==="1"){
+      g.style.transform="none";
+      g.style.width="100%";
+      g.style.marginInline="0";
+      g.style.marginInlineStart="0";
+    }
+  });
+}
+document.addEventListener("click",function(e){
+  if(e.target && e.target.closest && e.target.closest(".rk-grid-btn")){
+    setTimeout(apply2xSubtleZoom,40);
+  }
+});
+if(document.readyState==="loading"){
+  document.addEventListener("DOMContentLoaded",function(){setTimeout(apply2xSubtleZoom,200);});
+}else{
+  setTimeout(apply2xSubtleZoom,200);
+}
+setTimeout(apply2xSubtleZoom,900);
+})();</script>
 </body>
 </html>
 <script id="rk-geo-diag-hook">
