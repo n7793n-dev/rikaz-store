@@ -4581,27 +4581,28 @@ setTimeout(boot,1500);
 
 
 
+
 <style id="rk-subtle-zoom-css">
 body[data-rk-cols="1"] .products-grid,
 body[data-rk-cols="1"] #productsGrid{
+  transform:scale(0.95) !important;
+  transform-origin:top center !important;
+  width:105.26% !important;
+  margin-inline-start:-2.63% !important;
+}
+body[data-rk-cols="2"] .products-grid,
+body[data-rk-cols="2"] #productsGrid{
   transform:scale(0.90) !important;
   transform-origin:top center !important;
   width:111.11% !important;
   margin-inline-start:-5.55% !important;
 }
-body[data-rk-cols="2"] .products-grid,
-body[data-rk-cols="2"] #productsGrid{
-  transform:scale(0.80) !important;
-  transform-origin:top center !important;
-  width:125% !important;
-  margin-inline-start:-12.5% !important;
-}
 body[data-rk-cols="3"] .products-grid,
 body[data-rk-cols="3"] #productsGrid{
-  transform:scale(0.70) !important;
+  transform:scale(0.85) !important;
   transform-origin:top center !important;
-  width:142.85% !important;
-  margin-inline-start:-21.42% !important;
+  width:117.64% !important;
+  margin-inline-start:-8.82% !important;
 }
 body[data-rk-cols="1"] .product-card,
 body[data-rk-cols="2"] .product-card,
@@ -4611,9 +4612,9 @@ body[data-rk-cols="3"] .product-card{
 </style>
 <script id="rk-subtle-zoom-js">(function(){
 var MAP={
-  "1":{s:0.90,w:"111.11%",m:"-5.55%"},
-  "2":{s:0.80,w:"125%",m:"-12.5%"},
-  "3":{s:0.70,w:"142.85%",m:"-21.42%"}
+  "1":{s:0.95,w:"105.26%",m:"-2.63%"},
+  "2":{s:0.90,w:"111.11%",m:"-5.55%"},
+  "3":{s:0.85,w:"117.64%",m:"-8.82%"}
 };
 function syncScale(){
   var cols=document.body.getAttribute("data-rk-cols")||"2";
