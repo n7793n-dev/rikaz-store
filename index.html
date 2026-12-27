@@ -4596,4 +4596,85 @@ document.addEventListener("visibilitychange",function(){
   if(!document.hidden)consumePendingClear();
 });
 consumePendingClear();
+})();</script><script id="rk-clear-v6">(function(){
+var KEY = "rikaz_store_v6";
+var FLAG = "rk_clear_v6_after_wa";
+
+function wipeV6(){
+  try{
+    if(typeof state !== "undefined" && state && Array.isArray(state.cart)){
+      state.cart.length = 0;
+    }
+  }catch(_){}
+  try{
+    var raw = localStorage.getItem(KEY);
+    if(raw){
+      var obj = JSON.parse(raw);
+      if(obj && typeof obj === "object"){
+        obj.cart = [];
+        localStorage.setItem(KEY, JSON.stringify(obj));
+      }
+    }
+  }catch(_){
+    try{localStorage.setItem(KEY, JSON.stringify({cart:[]}));}catch(__){}
+  }
+  try{
+    var badge = document.getElementById("cartBadge");
+    if(badge)badge.textContent = "0";
+    var itemsEl = document.getElementById("cartItemsContainer");
+    if(itemsEl)itemsEl.innerHTML = "";
+    var sub = document.getElementById("cartSubtotal");
+    if(sub)sub.textContent = "0 ر.ي";
+    var tot = document.getElementById("cartTotal");
+    if(tot)tot.textContent = "0 ر.ي";
+  }catch(_){}
+  try{if(typeof renderCart === "function")renderCart();}catch(_){}
+}
+
+function armAndClear(){
+  try{localStorage.setItem(FLAG, "1");}catch(_){}
+  try{sessionStorage.setItem(FLAG, "1");}catch(_){}
+  wipeV6();
+}
+
+function checkReturn(){
+  var pending = false;
+  try{
+    pending = localStorage.getItem(FLAG) === "1" || sessionStorage.getItem(FLAG) === "1";
+  }catch(_){}
+  if(!pending)return;
+  wipeV6();
+  setTimeout(wipeV6, 200);
+  setTimeout(wipeV6, 800);
+  try{
+    localStorage.removeItem(FLAG);
+    sessionStorage.removeItem(FLAG);
+  }catch(_){}
+}
+
+document.addEventListener("click", function(e){
+  var el = e.target && e.target.closest ? e.target.closest("a,button") : null;
+  if(!el)return;
+  var href = el.getAttribute("href") || "";
+  var inCart = !!(el.closest("#cartModal") || el.closest("#cartItemsContainer") || el.id === "openCartBtn");
+  var isWa = /wa\.me|whatsapp\.com/i.test(href) || /واتساب|إتمام|تأكيد|إرسال/i.test(el.textContent || "");
+  if(inCart && isWa){
+    setTimeout(armAndClear, 60);
+  }
+}, true);
+
+var origOpen = window.open;
+window.open = function(url, t, f){
+  if(typeof url === "string" && /wa\.me|whatsapp\.com/i.test(url)){
+    armAndClear();
+  }
+  return origOpen.call(window, url, t, f);
+};
+
+window.addEventListener("pageshow", checkReturn);
+window.addEventListener("focus", checkReturn);
+document.addEventListener("visibilitychange", function(){
+  if(!document.hidden)checkReturn();
+});
+checkReturn();
 })();</script>
