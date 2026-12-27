@@ -4246,6 +4246,7 @@ document.addEventListener("click",function(e){
 },true);
 })();</script><script id="rk-cart-msg-format">(function(){
 var WA_PHONE = String(window.RK_WA_PHONE || window.WA_PHONE || "967785084454").replace(/\D/g,"");
+var NOTE_LINE = "• ملاحظة: سعر التوصيل يحدد حسب المحافظة (منفصل عن سعر المنتجات).";
 var cartCheckoutActive = false;
 var snapItems = null;
 var snapCust = null;
@@ -4260,6 +4261,12 @@ function fmt(n){
 }
 function clean(v){
   return String(v||"").replace(/\s+/g," ").trim();
+}
+function sanitizePay(val){
+  var v=clean(val);
+  if(!v)return "الدفع عند الاستلام";
+  if(/ألف|1,000|1000|ر\.ي|ريال|YER|^\d+$/i.test(v))return "الدفع عند الاستلام";
+  return v;
 }
 function getLoc(){
   if(window.__rkLoc)return window.__rkLoc;
@@ -4359,7 +4366,7 @@ function getCustomerFields(){
       var meta=((el.placeholder||"")+" "+(el.getAttribute("aria-label")||"")+" "+(el.name||"")+" "+(el.id||"")+" "+(el.parentElement?el.parentElement.innerText:"")).toLowerCase();
       var val=clean(el.value);
       if(!val)return;
-      if(el.tagName==="SELECT"||/دفع|payment/.test(meta)){if(!pay)pay=val;}
+      if(el.tagName==="SELECT"||/دفع|payment/.test(meta)){if(!pay)pay=sanitizePay(val);}
       else if(/جوال|هاتف|رقم|phone|tel|mobile/.test(meta)){if(!phone)phone=val;}
       else if(/عنوان|address|حي|منطقة|سواد|حصبة|صنعاء/.test(meta)){if(!addr)addr=val;}
       else if(/اسم|name/.test(meta)&&!/منتج|product/.test(meta)){if(!name)name=val;}
@@ -4372,7 +4379,7 @@ function getCustomerFields(){
     if(!phone&&saved.phone)phone=clean(saved.phone);
     if(!addr&&saved.addr)addr=clean(saved.addr);
   }catch(_){}
-  if(!pay)pay="الدفع عند الاستلام";
+  pay=sanitizePay(pay);
   return {name:name,phone:phone,addr:addr,pay:pay};
 }
 function takeSnapshot(){
@@ -4394,7 +4401,7 @@ function parseFallbackData(url){
     var mAddr=txt.match(/العنوان:\s*([^\n]+)/);
     if(mAddr)addr=clean(mAddr[1]);
     var mPay=txt.match(/طريقة الدفع:\s*([^\n]+)/);
-    if(mPay)pay=clean(mPay[1]);
+    if(mPay)pay=sanitizePay(mPay[1]);
   }catch(_){}
   return {total:total,name:name,phone:phone,addr:addr,pay:pay};
 }
@@ -4407,7 +4414,7 @@ function buildCartMessage(fallbackUrl){
       name:cust.name||snapCust.name,
       phone:cust.phone||snapCust.phone,
       addr:cust.addr||snapCust.addr,
-      pay:cust.pay||snapCust.pay||"الدفع عند الاستلام"
+      pay:sanitizePay(cust.pay||snapCust.pay)
     };
   }
   var fb=parseFallbackData(fallbackUrl);
@@ -4415,7 +4422,7 @@ function buildCartMessage(fallbackUrl){
   var name=cust.name||fb.name;
   var phone=cust.phone||fb.phone;
   var addr=cust.addr||fb.addr;
-  var pay=cust.pay||fb.pay||"الدفع عند الاستلام";
+  var pay=sanitizePay(cust.pay||fb.pay);
   var sum=0;
   var lines=[
     "🛍️ طلب جديد من متجر ركاز",
@@ -4446,6 +4453,7 @@ function buildCartMessage(fallbackUrl){
   if(addr)lines.push("• العنوان: "+addr);
   lines.push("• طريقة الدفع: "+pay);
   if(loc)lines.push("• الموقع: "+loc);
+  lines.push(NOTE_LINE);
   return lines.join("\n");
 }
 function rewriteWaUrl(url){
