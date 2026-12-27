@@ -4247,6 +4247,8 @@ document.addEventListener("click",function(e){
 })();</script><script id="rk-cart-msg-format">(function(){
 var WA_PHONE = String(window.RK_WA_PHONE || window.WA_PHONE || "967785084454").replace(/\D/g,"");
 var cartCheckoutActive = false;
+var snapItems = null;
+var snapCust = null;
 
 function num(v){
   if(typeof v==="number")return isFinite(v)?v:0;
@@ -4287,14 +4289,26 @@ function normalizeItems(arr){
     return {name:name,price:price,qty:qty};
   }).filter(function(it){return !!it.name;});
 }
-function getCartItemsFromWindow(){
-  var cands=[window.cart,window.CART,window.rkCart,window.cartItems,window.rk_cart,window.state&&window.state.cart];
+function getCartItemsFromStateOrStorage(){
+  try{
+    if(typeof state!=="undefined"&&state&&Array.isArray(state.cart)&&state.cart.length){
+      var ns=normalizeItems(state.cart);
+      if(ns.length)return ns;
+    }
+  }catch(_){}
+  var cands=[window.cart,window.CART,window.rkCart,window.cartItems,window.rk_cart];
   for(var i=0;i<cands.length;i++){
     var arr=extractArrayFromObj(cands[i]);
-    if(arr){
-      var n=normalizeItems(arr);
-      if(n.length)return n;
-    }
+    if(arr){var n=normalizeItems(arr);if(n.length)return n;}
+  }
+  var keys=["rikaz_store_v6","rk_cart","cart","rikaz_cart","rkCart","rk_cart_items"];
+  for(var k=0;k<keys.length;k++){
+    try{
+      var raw=localStorage.getItem(keys[k]);
+      if(!raw)continue;
+      var arr2=extractArrayFromObj(JSON.parse(raw));
+      if(arr2){var n2=normalizeItems(arr2);if(n2.length)return n2;}
+    }catch(_){}
   }
   return [];
 }
@@ -4323,8 +4337,10 @@ function getCartItemsFromDom(){
   }
   return [];
 }
-function mergeItemDetails(items){
+function getCartItems(){
+  var items=getCartItemsFromStateOrStorage();
   var domItems=getCartItemsFromDom();
+  if(!items.length)return domItems;
   return items.map(function(it,idx){
     var d=domItems[idx];
     var name=(!/^منتج\s*\d+$/i.test(it.name))?it.name:(d&&d.name?d.name:it.name);
@@ -4333,34 +4349,8 @@ function mergeItemDetails(items){
     return {name:name,price:price,qty:qty};
   });
 }
-function getCartItems(){
-  var items=getCartItemsFromWindow();
-  if(!items.length){
-    var keys=["rk_cart","cart","rikaz_cart","rkCart","rk_cart_items"];
-    for(var k=0;k<keys.length;k++){
-      try{
-        var raw=localStorage.getItem(keys[k]);
-        if(!raw)continue;
-        var arr=extractArrayFromObj(JSON.parse(raw));
-        if(arr){var n=normalizeItems(arr);if(n.length){items=n;break;}}
-      }catch(_){}
-    }
-  }
-  if(!items.length){
-    for(var i=0;i<localStorage.length;i++){
-      var key=localStorage.key(i)||"";
-      if(!/cart|basket|rikaz/i.test(key))continue;
-      try{
-        var arr2=extractArrayFromObj(JSON.parse(localStorage.getItem(key)||""));
-        if(arr2){var n2=normalizeItems(arr2);if(n2.length){items=n2;break;}}
-      }catch(_){}
-    }
-  }
-  if(!items.length)return getCartItemsFromDom();
-  return mergeItemDetails(items);
-}
 function getCustomerFields(){
-  var scopes=Array.from(document.querySelectorAll("#cartModal,.cart-modal,[id*=cart i],[role=dialog]"));
+  var scopes=Array.from(document.querySelectorAll("#cartModal,.cart-modal,#checkoutModal,[id*=cart i],[role=dialog]"));
   scopes.push(document.body);
   var name="",phone="",addr="",pay="";
   for(var sIdx=0;sIdx<scopes.length;sIdx++){
@@ -4385,6 +4375,11 @@ function getCustomerFields(){
   if(!pay)pay="الدفع عند الاستلام";
   return {name:name,phone:phone,addr:addr,pay:pay};
 }
+function takeSnapshot(){
+  var cur=getCartItems();
+  if(cur.length)snapItems=cur.map(function(x){return {name:x.name,price:x.price,qty:x.qty};});
+  snapCust=getCustomerFields();
+}
 function parseFallbackData(url){
   var total=0,name="",phone="",addr="",pay="";
   try{
@@ -4404,8 +4399,17 @@ function parseFallbackData(url){
   return {total:total,name:name,phone:phone,addr:addr,pay:pay};
 }
 function buildCartMessage(fallbackUrl){
-  var items=getCartItems();
+  var liveItems=getCartItems();
+  var items=(liveItems.length&&liveItems.some(function(x){return x.price>0||!/^منتج\s*\d+$/i.test(x.name);}))?liveItems:(snapItems&&snapItems.length?snapItems:liveItems);
   var cust=getCustomerFields();
+  if(snapCust){
+    cust={
+      name:cust.name||snapCust.name,
+      phone:cust.phone||snapCust.phone,
+      addr:cust.addr||snapCust.addr,
+      pay:cust.pay||snapCust.pay||"الدفع عند الاستلام"
+    };
+  }
   var fb=parseFallbackData(fallbackUrl);
   var loc=getLoc();
   var name=cust.name||fb.name;
@@ -4445,7 +4449,7 @@ function buildCartMessage(fallbackUrl){
   return lines.join("\n");
 }
 function rewriteWaUrl(url){
-  if(!cartCheckoutActive)return url;
+  if(!cartCheckoutActive&&!snapItems)return url;
   var msg=buildCartMessage(url);
   if(!msg)return url;
   cartCheckoutActive=false;
@@ -4456,13 +4460,14 @@ function rewriteWaUrl(url){
 document.addEventListener("click",function(e){
   var btn=e.target&&e.target.closest?e.target.closest("button,a"):null;
   if(!btn)return;
-  if(btn.closest("#cartModal,.cart-modal,[id*=cart i],[role=dialog]") && /إرسال|تأكيد|إتمام|طلب|واتساب|send|checkout/i.test(clean(btn.textContent))){
+  if(btn.closest("#cartModal,.cart-modal,#checkoutModal,[id*=cart i],[role=dialog]") && /إرسال|تأكيد|إتمام|طلب|واتساب|send|checkout/i.test(clean(btn.textContent))){
     cartCheckoutActive=true;
+    takeSnapshot();
   }
 },true);
 var origOpen=window.open;
 window.open=function(url,t,f){
-  if(typeof url==="string"&&/wa\.me|whatsapp\.com/i.test(url)&&cartCheckoutActive){
+  if(typeof url==="string"&&/wa\.me|whatsapp\.com/i.test(url)&&(cartCheckoutActive||snapItems)){
     location.href=rewriteWaUrl(url);
     return null;
   }
@@ -4470,133 +4475,27 @@ window.open=function(url,t,f){
 };
 var origAssign=location.assign.bind(location);
 location.assign=function(url){
-  if(typeof url==="string"&&/wa\.me|whatsapp\.com/i.test(url)&&cartCheckoutActive){
+  if(typeof url==="string"&&/wa\.me|whatsapp\.com/i.test(url)&&(cartCheckoutActive||snapItems)){
     return origAssign(rewriteWaUrl(url));
   }
   return origAssign(url);
 };
 var origReplace=location.replace.bind(location);
 location.replace=function(url){
-  if(typeof url==="string"&&/wa\.me|whatsapp\.com/i.test(url)&&cartCheckoutActive){
+  if(typeof url==="string"&&/wa\.me|whatsapp\.com/i.test(url)&&(cartCheckoutActive||snapItems)){
     return origReplace(rewriteWaUrl(url));
   }
   return origReplace(url);
 };
 document.addEventListener("click",function(e){
   var a=e.target&&e.target.closest?e.target.closest("a[href]"):null;
-  if(a&&/wa\.me|whatsapp\.com/i.test(a.href||"")&&cartCheckoutActive){
+  if(a&&/wa\.me|whatsapp\.com/i.test(a.href||"")&&(cartCheckoutActive||snapItems)){
     e.preventDefault();
     location.href=rewriteWaUrl(a.href);
   }
 },true);
-})();</script><script id="rk-clear-cart-on-order">(function(){
-var armed = false;
-var PENDING_KEY = "rk_pending_clear_v2";
-
-function clean(v){
-  return String(v||"").replace(/\s+/g," ").trim();
-}
-function isCartKey(k){
-  if(!k)return false;
-  if(/rk_cust|customer|loc|theme|lang|wa_phone|pending_clear/i.test(k))return false;
-  return /cart|basket|rikaz|items|products|bag|order_items/i.test(k);
-}
-function clearCartStorage(){
-  try{
-    var keys=[];
-    for(var i=0;i<localStorage.length;i++){
-      var k=localStorage.key(i)||"";
-      if(isCartKey(k))keys.push(k);
-    }
-    keys.forEach(function(k){
-      try{localStorage.setItem(k,"[]");}catch(_){}
-      try{localStorage.removeItem(k);}catch(_){}
-    });
-  }catch(_){}
-  try{
-    for(var j=sessionStorage.length-1;j>=0;j--){
-      var sk=sessionStorage.key(j)||"";
-      if(isCartKey(sk))sessionStorage.removeItem(sk);
-    }
-  }catch(_){}
-  try{
-    ["cart","CART","rkCart","rk_cart","cartItems","items"].forEach(function(name){
-      if(Array.isArray(window[name]))window[name].length=0;
-    });
-    if(window.state&&Array.isArray(window.state.cart))window.state.cart.length=0;
-  }catch(_){}
-  ["renderCart","updateCartUI","updateCartBadge","refreshCart"].forEach(function(fn){
-    try{if(typeof window[fn]==="function")window[fn]();}catch(_){}
-  });
-  document.querySelectorAll(".cart-count,#cartCount,[data-cart-count],.cart-badge,#cartBadge").forEach(function(el){
-    el.textContent="0";
-  });
-  document.querySelectorAll(".cart-items,#cartItems,.cart-list,#cartList").forEach(function(el){
-    el.innerHTML="";
-  });
-}
-
-function markPendingClear(){
-  try{sessionStorage.setItem(PENDING_KEY,"1");}catch(_){}
-  try{localStorage.setItem(PENDING_KEY,"1");}catch(_){}
-  clearCartStorage();
-}
-
-function consumePendingClear(){
-  var has=false;
-  try{has=sessionStorage.getItem(PENDING_KEY)==="1"||localStorage.getItem(PENDING_KEY)==="1";}catch(_){}
-  if(has){
-    try{sessionStorage.removeItem(PENDING_KEY);}catch(_){}
-    try{localStorage.removeItem(PENDING_KEY);}catch(_){}
-    clearCartStorage();
-    setTimeout(clearCartStorage,250);
-    setTimeout(clearCartStorage,900);
-  }
-}
-
-document.addEventListener("click",function(e){
-  var btn=e.target&&e.target.closest?e.target.closest("button,a"):null;
-  if(!btn)return;
-  var tx=clean(btn.textContent);
-  if(/إرسال|تأكيد|إتمام|طلب|واتساب|send|checkout/i.test(tx)){
-    armed=true;
-  }
-},true);
-
-function handleWaUrl(url){
-  if(armed && typeof url==="string" && /wa\.me|whatsapp\.com|api\.whatsapp/i.test(url)){
-    armed=false;
-    markPendingClear();
-  }
-}
-
-var origOpen=window.open;
-window.open=function(url,t,f){
-  handleWaUrl(url);
-  return origOpen.call(window,url,t,f);
-};
-var origAssign=location.assign.bind(location);
-location.assign=function(url){
-  handleWaUrl(url);
-  return origAssign(url);
-};
-var origReplace=location.replace.bind(location);
-location.replace=function(url){
-  handleWaUrl(url);
-  return origReplace(url);
-};
-document.addEventListener("click",function(e){
-  var a=e.target&&e.target.closest?e.target.closest("a[href]"):null;
-  if(a)handleWaUrl(a.href||"");
-},true);
-
-window.addEventListener("pageshow",consumePendingClear);
-window.addEventListener("focus",consumePendingClear);
-document.addEventListener("visibilitychange",function(){
-  if(!document.hidden)consumePendingClear();
-});
-consumePendingClear();
-})();</script><script id="rk-clear-v6">(function(){
+})();</script>
+<script id="rk-clear-v6">(function(){
 var KEY = "rikaz_store_v6";
 var FLAG = "rk_clear_v6_after_wa";
 
@@ -4631,10 +4530,9 @@ function wipeV6(){
   try{if(typeof renderCart === "function")renderCart();}catch(_){}
 }
 
-function armAndClear(){
+function armFlag(){
   try{localStorage.setItem(FLAG, "1");}catch(_){}
   try{sessionStorage.setItem(FLAG, "1");}catch(_){}
-  wipeV6();
 }
 
 function checkReturn(){
@@ -4656,17 +4554,19 @@ document.addEventListener("click", function(e){
   var el = e.target && e.target.closest ? e.target.closest("a,button") : null;
   if(!el)return;
   var href = el.getAttribute("href") || "";
-  var inCart = !!(el.closest("#cartModal") || el.closest("#cartItemsContainer") || el.id === "openCartBtn");
+  var inCart = !!(el.closest("#cartModal") || el.closest("#checkoutModal") || el.closest("#cartItemsContainer") || el.id === "openCartBtn");
   var isWa = /wa\.me|whatsapp\.com/i.test(href) || /واتساب|إتمام|تأكيد|إرسال/i.test(el.textContent || "");
   if(inCart && isWa){
-    setTimeout(armAndClear, 60);
+    armFlag();
+    setTimeout(wipeV6, 350);
   }
 }, true);
 
 var origOpen = window.open;
 window.open = function(url, t, f){
   if(typeof url === "string" && /wa\.me|whatsapp\.com/i.test(url)){
-    armAndClear();
+    armFlag();
+    setTimeout(wipeV6, 250);
   }
   return origOpen.call(window, url, t, f);
 };
