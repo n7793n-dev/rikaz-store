@@ -3901,6 +3901,7 @@ window.addEventListener("DOMContentLoaded", function(){
 
 
 
+
 <style id="rk-palette-suite-css">
 [data-rk-action="toggle-palette"]{display:inline-flex !important;visibility:visible !important;opacity:1 !important;pointer-events:auto !important;}
 .rk-palette-inline-wrap{position:relative;display:inline-flex;align-items:center;vertical-align:middle;margin-inline-start:8px;}
@@ -3931,8 +3932,9 @@ window.addEventListener("DOMContentLoaded", function(){
 .rk-pal-btn.active{box-shadow:0 0 0 2px rgba(212,175,55,0.55);}
 .rk-pal-dot{width:15px;height:15px;border-radius:50%;flex:0 0 15px;border:1px solid rgba(0,0,0,0.25);}
 
-/* تناسق كامل للواجهة والأزرار عند تفعيل أي ثيم */
-body.rk-theme-active{
+body.rk-theme-active,
+body.rk-theme-active main,
+body.rk-theme-active section{
   background:var(--rk-bg) !important;
   color:var(--rk-text) !important;
 }
@@ -3975,7 +3977,8 @@ body.rk-theme-active .pill{
 }
 body.rk-theme-active a:not(#rkPaletteStandaloneBtn):not(.rk-pal-btn),
 body.rk-theme-active button:not(#rkPaletteStandaloneBtn):not(.rk-pal-btn):not(.rk-pal-close),
-body.rk-theme-active .btn{
+body.rk-theme-active .btn,
+body.rk-theme-active [class*="btn"]{
   background:var(--rk-btn-bg) !important;
   color:var(--rk-btn-text) !important;
   border-color:var(--rk-btn-border) !important;
@@ -4018,21 +4021,32 @@ body.rk-theme-active .rk-pal-badge{
 }
 </style>
 <script id="rk-palette-suite-js">(function(){
-var KEY="rk_palette_session_choice";
-var LEGACY_KEY="rk_palette_preview_choice";
+var KEY="rk_store_user_theme";
 var THEMES=[
   {id:"default",label:"اللون الافتراضي",badge:"الشكل الرئيسي",dot:"#0b132b",reset:true,isDefault:true},
   {
     id:"white",label:"أبيض نقي",dot:"#ffffff",
-    bg:"#f3f5f8",surface:"#ffffff",text:"#111827",border:"rgba(15,23,42,0.16)",
-    accent:"#1e293b",accentSoft:"#e2e8f0",accentText:"#0f172a",
-    btnBg:"#1e293b",btnText:"#ffffff",btnBorder:"#1e293b",inputBg:"#f8fafc"
+    bg:"#eef1f5",surface:"#ffffff",text:"#18202c",border:"rgba(24,32,44,0.14)",
+    accent:"#334155",accentSoft:"#e2e8f0",accentText:"#0f172a",
+    btnBg:"#334155",btnText:"#ffffff",btnBorder:"#334155",inputBg:"#f8fafc"
   },
   {
     id:"emerald",label:"أخضر متناسق",dot:"#059669",
-    bg:"#e6f4ee",surface:"#f7fcf9",text:"#0b2e21",border:"rgba(5,150,105,0.28)",
-    accent:"#047857",accentSoft:"#d1fae5",accentText:"#064e3b",
-    btnBg:"#047857",btnText:"#ffffff",btnBorder:"#047857",inputBg:"#eef8f3"
+    bg:"#d6eee3",surface:"#eaf7f0",text:"#0a3323",border:"rgba(4,120,87,0.28)",
+    accent:"#047857",accentSoft:"#b7ebd4",accentText:"#064e3b",
+    btnBg:"#047857",btnText:"#ffffff",btnBorder:"#047857",inputBg:"#e3f4ec"
+  },
+  {
+    id:"mint",label:"نعناعي مائي",dot:"#14b8a6",
+    bg:"#c8f1ec",surface:"#e3faf7",text:"#083835",border:"rgba(15,118,110,0.30)",
+    accent:"#0f766e",accentSoft:"#99f6e4",accentText:"#115e59",
+    btnBg:"#0f766e",btnText:"#ffffff",btnBorder:"#0f766e",inputBg:"#daf8f4"
+  },
+  {
+    id:"sand",label:"رملي دافئ",dot:"#c27803",
+    bg:"#e8dcc5",surface:"#f7f0e2",text:"#332412",border:"rgba(146,64,14,0.26)",
+    accent:"#92400e",accentSoft:"#f3d59b",accentText:"#78350f",
+    btnBg:"#92400e",btnText:"#fffaf0",btnBorder:"#92400e",inputBg:"#f2e8d5"
   },
   {
     id:"royal",label:"أزرق ملكي",dot:"#1d4ed8",
@@ -4057,18 +4071,6 @@ var THEMES=[
     bg:"#14171c",surface:"#1f242d",text:"#f1f5f9",border:"rgba(148,163,184,0.28)",
     accent:"#cbd5e1",accentSoft:"rgba(100,116,139,0.25)",accentText:"#f8fafc",
     btnBg:"#334155",btnText:"#f8fafc",btnBorder:"#475569",inputBg:"#181c23"
-  },
-  {
-    id:"sand",label:"رملي هادئ",dot:"#b45309",
-    bg:"#efe7da",surface:"#fbf7f0",text:"#2b2116",border:"rgba(120,53,15,0.22)",
-    accent:"#92400e",accentSoft:"#fde68a",accentText:"#78350f",
-    btnBg:"#92400e",btnText:"#fffdf9",btnBorder:"#92400e",inputBg:"#f5efe4"
-  },
-  {
-    id:"mint",label:"نعناعي هادئ",dot:"#0d9488",
-    bg:"#e6f6f3",surface:"#f6fcfa",text:"#0d2d29",border:"rgba(13,148,136,0.28)",
-    accent:"#0f766e",accentSoft:"#ccfbf1",accentText:"#115e59",
-    btnBg:"#0f766e",btnText:"#ffffff",btnBorder:"#0f766e",inputBg:"#eef9f7"
   }
 ];
 function resetStorefront(){
@@ -4078,10 +4080,10 @@ function resetStorefront(){
   var r=document.documentElement.style;
   ["--rk-bg","--rk-surface","--rk-text","--rk-border","--rk-accent","--rk-accent-soft","--rk-accent-text","--rk-btn-bg","--rk-btn-text","--rk-btn-border","--rk-input-bg"].forEach(function(k){r.removeProperty(k);});
 }
-function applyTheme(id, persistSession){
+function applyTheme(id, save){
   var t=THEMES.find(function(x){return x.id===id;})||THEMES[0];
-  if(persistSession!==false){
-    try{sessionStorage.setItem(KEY,t.id);}catch(_){}
+  if(save!==false){
+    try{localStorage.setItem(KEY,t.id);}catch(_){}
   }
   document.querySelectorAll(".rk-pal-btn").forEach(function(b){
     b.classList.toggle("active",b.getAttribute("data-theme")===t.id);
@@ -4157,12 +4159,11 @@ document.addEventListener("click",function(e){
     pop.classList.remove("open");
   }
 });
-try{localStorage.removeItem(LEGACY_KEY);}catch(_){}
 function boot(){
   ensurePopover();
   mountButton();
   var chosen="default";
-  try{chosen=sessionStorage.getItem(KEY)||"default";}catch(_){}
+  try{chosen=localStorage.getItem(KEY)||"default";}catch(_){}
   applyTheme(chosen,false);
 }
 if(document.readyState==="loading"){
