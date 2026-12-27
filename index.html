@@ -3797,6 +3797,39 @@ nav a[href*="whatsapp.com"] {
   })();
 </script>
 
+
+<script>
+(function(){
+  function hideModal(el){
+    if(!el) return;
+    el.classList.add('hidden');
+    el.style.display = 'none';
+    el.setAttribute('aria-hidden', 'true');
+  }
+  window.rkCloseOrderModals = function(){
+    ['checkoutModal','cartModal','quickModal','orderModal'].forEach(id => hideModal(document.getElementById(id)));
+    document.querySelectorAll('.checkout-modal,.cart-modal,.order-modal').forEach(hideModal);
+  };
+  document.addEventListener('click', function(e){
+    const t = e.target;
+    if(!t) return;
+    const inqBtn = t.closest('[data-inquiry],[onclick*="Inquiry"],[onclick*="inquiry"],#openInquiryBtn,.inquiry-btn');
+    if(inqBtn){
+      window.rkCloseOrderModals();
+      const titleEl = document.querySelector('#detailModal h1,#detailModal h2,#detailModal .product-title,.product-card.active .product-title');
+      const targetProd = document.getElementById('inquiryProductName') || document.querySelector('#inquiryModal [data-product-name]');
+      if(titleEl && targetProd && /منتج محدد/.test(targetProd.textContent || '')){
+        targetProd.textContent = titleEl.textContent.trim();
+      }
+    }
+    const closeInq = t.closest('#closeInquiryBtn,#cancelInquiryBtn,#inquiryModal .close,#inquiryModal button[aria-label*="close" i]');
+    if(closeInq){
+      window.rkCloseOrderModals();
+    }
+  }, true);
+})();
+</script>
+
 </body>
 </html>
 <script id="rk-geo-diag-hook">
@@ -3947,4 +3980,20 @@ window.buildRkWhatsAppUrl = function(phone, payload) {
   const query = encodeURIComponent(lines.join('\n'));
   return cleanPhone ? `https://wa.me/${cleanPhone}?text=${query}` : `https://wa.me/?text=${query}`;
 };
+</script>
+<script>
+(function(){
+  function hideEl(el){if(!el)return;el.classList.add("hidden");el.style.display="none";el.setAttribute("aria-hidden","true");}
+  function closeOrder(){["checkoutModal","cartModal","quickModal","orderModal"].forEach(id=>hideEl(document.getElementById(id)));document.querySelectorAll(".checkout-modal,.cart-modal,.order-modal").forEach(hideEl);}
+  document.addEventListener("click",function(e){
+    var t=e.target;if(!t)return;
+    if(t.closest("#rkInqClose"))closeOrder();
+    if(t.closest("[data-inquiry],[onclick*=Inquiry i],#openInquiryBtn,.inquiry-btn")){
+      setTimeout(function(){
+        var pe=document.getElementById("rkInqProd"),te=document.querySelector("#detailModal h1,#detailModal h2,.product-title");
+        if(pe&&te&&/منتج محدد/.test(pe.textContent||""))pe.textContent=te.textContent.trim();
+      },40);
+    }
+  },true);
+})();
 </script>
