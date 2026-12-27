@@ -3785,27 +3785,7 @@ nav a[href*="whatsapp.com"] {
   document.addEventListener('click', e=>{
     if (e.target.closest('.btn-wa, [data-direct-wa], #checkoutForm button[type="submit"]')) getCart();
   }, true);
-  const origOpen = window.open;
-  window.open = function(url, target, features){
-    if (typeof url === 'string' && /wa\.me|whatsapp\.com/i.test(url)){
-      try {
-        const u = new URL(url, location.href);
-        u.searchParams.set('text', buildRikazMsg(u.searchParams.get('text') || ''));
-        url = u.toString();
-      } catch(_){}
-    }
-    return origOpen.call(this, url, target, features);
-  };
-  const origEncode = window.encodeURIComponent;
-  window.encodeURIComponent = function(str){
-    try {
-      if (typeof str === 'string' && (str.includes('الإجمالي') || str.includes('طلب جديد من متجر ركاز'))){
-        str = buildRikazMsg(str);
-      }
-    } catch(_){}
-    return origEncode(str);
-  };
-})();
+  })();
 </script>
 
 </body>
