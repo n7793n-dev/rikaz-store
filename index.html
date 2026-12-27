@@ -4584,63 +4584,92 @@ setTimeout(boot,1500);
 
 
 
+
 <style id="rk-subtle-zoom-css">
-/* تقريب حقيقي (تكبير) للبطاقات في 1× و2× و3× بدون إبعاد */
+/* إلغاء أي transform يسبب إبعاد أو إزاحة */
 body[data-rk-cols="1"] .products-grid,
-body[data-rk-cols="1"] #productsGrid{
-  transform:scale(1.06) !important;
-  transform-origin:top center !important;
-  width:94.34% !important;
-  margin-inline:auto !important;
-}
+body[data-rk-cols="1"] #productsGrid,
 body[data-rk-cols="2"] .products-grid,
-body[data-rk-cols="2"] #productsGrid{
-  transform:scale(1.03) !important;
-  transform-origin:top center !important;
-  width:97.09% !important;
-  margin-inline:auto !important;
-}
+body[data-rk-cols="2"] #productsGrid,
 body[data-rk-cols="3"] .products-grid,
 body[data-rk-cols="3"] #productsGrid{
-  transform:scale(1.01) !important;
-  transform-origin:top center !important;
-  width:99% !important;
-  margin-inline:auto !important;
+  transform:none !important;
+  width:100% !important;
+  margin-inline:0 !important;
+  padding-inline:4px !important;
 }
+
+/* تقريب فعلي عبر حجم الخط، الصورة، وتعبئة البطاقة */
 body[data-rk-cols="1"] .product-card,
-body[data-rk-cols="2"] .product-card,
-body[data-rk-cols="3"] .product-card{
-  transition:transform .2s ease !important;
+body[data-rk-cols="1"] [class*="product-card"]{
+  padding:10px !important;
+  border-radius:14px !important;
+}
+body[data-rk-cols="1"] .product-card img,
+body[data-rk-cols="1"] [class*="product-card"] img{
+  width:100% !important;
+  max-height:360px !important;
+  object-fit:cover !important;
+}
+body[data-rk-cols="1"] .product-card h2,
+body[data-rk-cols="1"] .product-card h3,
+body[data-rk-cols="1"] .product-card .product-title{
+  font-size:18px !important;
+  line-height:1.35 !important;
+}
+body[data-rk-cols="1"] .product-card p,
+body[data-rk-cols="1"] [class*="product-card"] p{
+  font-size:15px !important;
+  line-height:1.45 !important;
+}
+body[data-rk-cols="1"] .product-card button,
+body[data-rk-cols="1"] .product-card .btn,
+body[data-rk-cols="1"] .product-card a.btn{
+  font-size:13.5px !important;
+  padding:10px 10px !important;
+}
+
+body[data-rk-cols="2"] .product-card h2,
+body[data-rk-cols="2"] .product-card h3,
+body[data-rk-cols="2"] .product-card .product-title{
+  font-size:14.5px !important;
+}
+body[data-rk-cols="2"] .product-card p,
+body[data-rk-cols="2"] [class*="product-card"] p{
+  font-size:12.5px !important;
+}
+
+body[data-rk-cols="3"] .product-card h2,
+body[data-rk-cols="3"] .product-card h3,
+body[data-rk-cols="3"] .product-card .product-title{
+  font-size:12px !important;
+}
+body[data-rk-cols="3"] .product-card p,
+body[data-rk-cols="3"] [class*="product-card"] p{
+  font-size:10.5px !important;
 }
 </style>
 <script id="rk-subtle-zoom-js">(function(){
-var MAP={
-  "1":{s:1.06,w:"94.34%"},
-  "2":{s:1.03,w:"97.09%"},
-  "3":{s:1.01,w:"99%"}
-};
-function syncScale(){
-  var cols=document.body.getAttribute("data-rk-cols")||"1";
-  var cfg=MAP[cols]||MAP["1"];
+function clearTransforms(){
   document.querySelectorAll(".products-grid,#productsGrid").forEach(function(g){
-    g.style.transform="scale("+cfg.s+")";
-    g.style.transformOrigin="top center";
-    g.style.width=cfg.w;
-    g.style.marginInline="auto";
-    g.style.marginInlineStart="auto";
+    g.style.transform="none";
+    g.style.width="100%";
+    g.style.marginInline="0";
+    g.style.marginInlineStart="0";
+    g.style.paddingInline="4px";
   });
 }
 document.addEventListener("click",function(e){
   if(e.target && e.target.closest && e.target.closest(".rk-grid-btn")){
-    setTimeout(syncScale,40);
+    setTimeout(clearTransforms,40);
   }
 });
 if(document.readyState==="loading"){
-  document.addEventListener("DOMContentLoaded",function(){setTimeout(syncScale,200);});
+  document.addEventListener("DOMContentLoaded",function(){setTimeout(clearTransforms,200);});
 }else{
-  setTimeout(syncScale,200);
+  setTimeout(clearTransforms,200);
 }
-setTimeout(syncScale,900);
+setTimeout(clearTransforms,900);
 })();</script>
 </body>
 </html>
