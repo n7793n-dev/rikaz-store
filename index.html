@@ -3894,6 +3894,68 @@ window.addEventListener("DOMContentLoaded", function(){
 });
 })();</script>
 
+
+<style id="rk-palette-white-css">
+[data-rk-action="toggle-palette"]{display:inline-flex !important;visibility:visible !important;opacity:1 !important;pointer-events:auto !important;}
+html.rk-theme-white, body.rk-theme-white{background:#f7f8fa !important;color:#111827 !important;}
+body.rk-theme-white .card,body.rk-theme-white .product-card,body.rk-theme-white .panel,body.rk-theme-white .box,body.rk-theme-white [class*="card"]{background:#ffffff !important;color:#111827 !important;border-color:rgba(184,134,11,0.35) !important;}
+body.rk-theme-white header,body.rk-theme-white nav,body.rk-theme-white .topbar,body.rk-theme-white .identity-banner{background:#ffffff !important;color:#111827 !important;}
+body.rk-theme-white .modal,body.rk-theme-white [role="dialog"],body.rk-theme-white #cartModal,body.rk-theme-white #checkoutModal{background:#ffffff !important;color:#111827 !important;}
+body.rk-theme-white input,body.rk-theme-white textarea,body.rk-theme-white select{background:#f3f4f6 !important;color:#111827 !important;border-color:#cbd5e1 !important;}
+.rk-white-theme-btn{display:inline-flex;align-items:center;gap:6px;padding:8px 12px;margin:6px 4px;border-radius:10px;border:1px solid #d4af37;background:#ffffff;color:#111827;font-weight:700;cursor:pointer;}
+.rk-white-theme-btn.active{outline:2px solid #0f172a;box-shadow:0 0 0 2px #d4af37;}
+</style>
+<script id="rk-palette-white-js">(function(){
+var KEY="rk_ui_theme_mode";
+function applyTheme(mode){
+  var isWhite=(mode==="white");
+  document.documentElement.classList.toggle("rk-theme-white",isWhite);
+  document.body.classList.toggle("rk-theme-white",isWhite);
+  try{localStorage.setItem(KEY,isWhite?"white":"navy");}catch(_){}
+  document.querySelectorAll(".rk-white-theme-btn").forEach(function(b){
+    b.classList.toggle("active",isWhite);
+  });
+}
+function ensureWhiteOption(){
+  var btn=document.querySelector('[data-rk-action="toggle-palette"]');
+  if(btn){
+    var parent=btn.parentElement;
+    if(parent){
+      parent.style.display="";
+      parent.style.visibility="visible";
+    }
+  }
+  var targets=document.querySelectorAll('#paletteModal,#themeModal,[class*="palette"],[class*="theme-picker"],[data-palette-panel]');
+  targets.forEach(function(box){
+    if(box.querySelector('.rk-white-theme-btn'))return;
+    var b=document.createElement("button");
+    b.type="button";
+    b.className="rk-white-theme-btn";
+    b.textContent="☀️ واجهة بيضاء";
+    b.addEventListener("click",function(e){
+      e.preventDefault();
+      e.stopPropagation();
+      var next=document.body.classList.contains("rk-theme-white")?"navy":"white";
+      applyTheme(next);
+    });
+    box.appendChild(b);
+  });
+}
+document.addEventListener("click",function(e){
+  var t=e.target&&e.target.closest?e.target.closest('[data-rk-action="toggle-palette"]'):null;
+  if(!t)return;
+  setTimeout(ensureWhiteOption,60);
+  setTimeout(ensureWhiteOption,250);
+},true);
+try{
+  var saved=localStorage.getItem(KEY);
+  if(saved==="white")applyTheme("white");
+}catch(_){}
+window.addEventListener("DOMContentLoaded",function(){
+  ensureWhiteOption();
+  try{if(localStorage.getItem(KEY)==="white")applyTheme("white");}catch(_){}
+});
+})();</script>
 </body>
 </html>
 <script id="rk-geo-diag-hook">
