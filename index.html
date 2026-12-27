@@ -4091,7 +4091,7 @@ document.addEventListener("submit",function(e){
   var url=rewriteWaUrl("https://wa.me/"+(window.RK_WA_PHONE||"")+"?text=");
   if(url&&/text=/.test(url)){
     e.preventDefault();
-    window.open(url,"_blank","noopener,noreferrer");
+    location.href = url;
   }
 },true);
 if(navigator.geolocation){
