@@ -4246,107 +4246,6 @@ if(document.readyState==="loading"){
 setTimeout(separateButtons,800);
 })();</script>
 
-<style id="rk-grid-switcher-css">
-#rkGridSwitcherBar{
-  display:inline-flex;align-items:center;gap:6px;flex-wrap:wrap;
-  padding:6px 10px;margin:8px 0;border-radius:14px;
-  background:var(--rk-surface, rgba(255,255,255,0.06));
-  border:1px solid var(--rk-border, rgba(148,163,184,0.28));
-}
-.rk-grid-label{font-size:12px;font-weight:700;opacity:.85;margin-inline-end:4px;}
-.rk-grid-btn{
-  min-width:34px;height:32px;padding:0 9px;border-radius:10px;
-  border:1px solid var(--rk-border, rgba(148,163,184,0.35));
-  background:transparent;color:var(--rk-text, inherit);
-  font-size:12px;font-weight:800;cursor:pointer;
-}
-.rk-grid-btn.active{
-  background:var(--rk-btn-bg, #0f172a) !important;
-  color:var(--rk-btn-text, #ffffff) !important;
-  border-color:var(--rk-accent, #d4af37) !important;
-}
-body[data-rk-cols] .products-grid,
-body[data-rk-cols] #productsGrid,
-body[data-rk-cols] .grid,
-body[data-rk-cols] [class*="products-grid"],
-body[data-rk-cols] [class*="product-list"]{
-  display:grid !important;
-  gap:12px !important;
-  grid-template-columns:repeat(var(--rk-cols, 2), minmax(0, 1fr)) !important;
-}
-</style>
-<script id="rk-grid-switcher-js">(function(){
-var KEY="rk_store_grid_cols";
-var COLS=[1,2,3,4,5];
-function findGrid(){
-  var sels=[".products-grid","#productsGrid","[class*='products-grid']","[class*='product-grid']",".grid"];
-  for(var i=0;i<sels.length;i++){
-    var el=document.querySelector(sels[i]);
-    if(el && el.children && el.children.length>0)return el;
-  }
-  var cards=document.querySelectorAll(".product-card");
-  if(cards.length && cards[0].parentElement)return cards[0].parentElement;
-  return null;
-}
-function applyCols(n, save){
-  var num=COLS.indexOf(Number(n))!==-1?Number(n):2;
-  document.body.setAttribute("data-rk-cols",String(num));
-  document.documentElement.style.setProperty("--rk-cols",String(num));
-  var grid=findGrid();
-  if(grid){
-    grid.style.setProperty("display","grid","important");
-    grid.style.setProperty("grid-template-columns","repeat("+num+", minmax(0, 1fr))","important");
-  }
-  if(save!==false){
-    try{localStorage.setItem(KEY,String(num));}catch(_){}
-  }
-  document.querySelectorAll(".rk-grid-btn").forEach(function(b){
-    b.classList.toggle("active",Number(b.getAttribute("data-cols"))===num);
-  });
-}
-function mountBar(){
-  if(document.getElementById("rkGridSwitcherBar"))return;
-  var grid=findGrid();
-  if(!grid || !grid.parentElement)return;
-  var bar=document.createElement("div");
-  bar.id="rkGridSwitcherBar";
-  bar.setAttribute("aria-label","عدد المنتجات في الصف");
-  var lbl=document.createElement("span");
-  lbl.className="rk-grid-label";
-  lbl.textContent="العرض:";
-  bar.appendChild(lbl);
-  COLS.forEach(function(n){
-    var btn=document.createElement("button");
-    btn.type="button";
-    btn.className="rk-grid-btn";
-    btn.setAttribute("data-cols",String(n));
-    btn.textContent=n===1?"1":n+"×";
-    btn.addEventListener("click",function(e){
-      e.preventDefault();
-      applyCols(n,true);
-    });
-    bar.appendChild(btn);
-  });
-  grid.parentElement.insertBefore(bar,grid);
-  var saved=2;
-  try{saved=Number(localStorage.getItem(KEY)||2);}catch(_){}
-  applyCols(saved,false);
-}
-function boot(){
-  mountBar();
-  var saved=2;
-  try{saved=Number(localStorage.getItem(KEY)||2);}catch(_){}
-  applyCols(saved,false);
-}
-if(document.readyState==="loading"){
-  document.addEventListener("DOMContentLoaded",boot);
-}else{
-  boot();
-}
-setTimeout(boot,500);
-setTimeout(boot,1500);
-})();</script>
-
 <style id="rk-compact-grid-css">
 /* كل زر من الأزرار الثلاثة مربع/كبسولة مستقلة بارزة بدون مستطيل متصل */
 .rk-pills-row,
@@ -4517,6 +4416,167 @@ body[data-rk-cols="5"] [class*="desc"]{
   display:none !important;
 }
 </style>
+
+<style id="rk-grid-123-css">
+#rkGridSwitcherBar{
+  display:inline-flex;align-items:center;gap:6px;flex-wrap:wrap;
+  padding:6px 10px;margin:8px 0;border-radius:14px;
+  background:var(--rk-surface, rgba(255,255,255,0.08));
+  border:1px solid var(--rk-border, rgba(148,163,184,0.28));
+}
+.rk-grid-label{font-size:12px;font-weight:700;opacity:.85;margin-inline-end:4px;}
+.rk-grid-btn{
+  min-width:38px;height:32px;padding:0 10px;border-radius:10px;
+  border:1px solid var(--rk-border, rgba(148,163,184,0.35));
+  background:transparent;color:var(--rk-text, inherit);
+  font-size:12px;font-weight:800;cursor:pointer;
+}
+.rk-grid-btn.active{
+  background:var(--rk-btn-bg, #0f172a) !important;
+  color:var(--rk-btn-text, #ffffff) !important;
+  border-color:var(--rk-accent, #d4af37) !important;
+}
+
+/* شبكة المنتجات الأساسية */
+body[data-rk-cols] .products-grid,
+body[data-rk-cols] #productsGrid,
+body[data-rk-cols] .grid,
+body[data-rk-cols] [class*="products-grid"],
+body[data-rk-cols] [class*="product-list"]{
+  display:grid !important;
+  grid-template-columns:repeat(var(--rk-cols, 2), minmax(0, 1fr)) !important;
+}
+
+/* 2×: مساحة مريحة ومتوازنة */
+body[data-rk-cols="2"] .products-grid,
+body[data-rk-cols="2"] #productsGrid{
+  gap:14px !important;
+}
+
+/* 3×: تقليص محسوب ليظهر الكرت كاملاً ومنظماً */
+body[data-rk-cols="3"] .products-grid,
+body[data-rk-cols="3"] #productsGrid{
+  gap:10px !important;
+}
+body[data-rk-cols="3"] .product-card,
+body[data-rk-cols="3"] [class*="product-card"]{
+  padding:8px !important;
+  border-radius:12px !important;
+  gap:6px !important;
+  min-width:0 !important;
+}
+body[data-rk-cols="3"] .product-card img,
+body[data-rk-cols="3"] [class*="product-card"] img{
+  aspect-ratio:4/5 !important;
+  object-fit:cover !important;
+  border-radius:9px !important;
+}
+body[data-rk-cols="3"] .product-card h2,
+body[data-rk-cols="3"] .product-card h3,
+body[data-rk-cols="3"] .product-card .product-title{
+  font-size:11px !important;
+  line-height:1.25 !important;
+  display:-webkit-box !important;
+  -webkit-line-clamp:2 !important;
+  -webkit-box-orient:vertical !important;
+  overflow:hidden !important;
+}
+body[data-rk-cols="3"] .product-card p,
+body[data-rk-cols="3"] [class*="product-card"] p{
+  font-size:9.5px !important;
+  line-height:1.25 !important;
+  display:-webkit-box !important;
+  -webkit-line-clamp:2 !important;
+  -webkit-box-orient:vertical !important;
+  overflow:hidden !important;
+}
+body[data-rk-cols="3"] .product-card button,
+body[data-rk-cols="3"] .product-card .btn,
+body[data-rk-cols="3"] .product-card a.btn{
+  padding:5px 6px !important;
+  font-size:9.5px !important;
+  border-radius:8px !important;
+  white-space:nowrap !important;
+}
+</style>
+<script id="rk-grid-switcher-js">(function(){
+var KEY="rk_store_grid_cols";
+var COLS=[1,2,3];
+function normalizeCols(v){
+  var n=Number(v);
+  if(n===1||n===2||n===3)return n;
+  if(n>3)return 3;
+  return 2;
+}
+function findGrid(){
+  var sels=[".products-grid","#productsGrid","[class*='products-grid']","[class*='product-grid']",".grid"];
+  for(var i=0;i<sels.length;i++){
+    var el=document.querySelector(sels[i]);
+    if(el && el.children && el.children.length>0)return el;
+  }
+  var cards=document.querySelectorAll(".product-card");
+  if(cards.length && cards[0].parentElement)return cards[0].parentElement;
+  return null;
+}
+function applyCols(n, save){
+  var num=normalizeCols(n);
+  document.body.setAttribute("data-rk-cols",String(num));
+  document.documentElement.style.setProperty("--rk-cols",String(num));
+  var grid=findGrid();
+  if(grid){
+    grid.style.setProperty("display","grid","important");
+    grid.style.setProperty("grid-template-columns","repeat("+num+", minmax(0, 1fr))","important");
+  }
+  if(save!==false){
+    try{localStorage.setItem(KEY,String(num));}catch(_){}
+  }
+  document.querySelectorAll(".rk-grid-btn").forEach(function(b){
+    b.classList.toggle("active",Number(b.getAttribute("data-cols"))===num);
+  });
+}
+function mountBar(){
+  var existing=document.getElementById("rkGridSwitcherBar");
+  if(existing)existing.remove();
+  var grid=findGrid();
+  if(!grid || !grid.parentElement)return;
+  var bar=document.createElement("div");
+  bar.id="rkGridSwitcherBar";
+  bar.setAttribute("aria-label","عدد المنتجات في الصف");
+  var lbl=document.createElement("span");
+  lbl.className="rk-grid-label";
+  lbl.textContent="العرض:";
+  bar.appendChild(lbl);
+  COLS.forEach(function(n){
+    var btn=document.createElement("button");
+    btn.type="button";
+    btn.className="rk-grid-btn";
+    btn.setAttribute("data-cols",String(n));
+    btn.textContent=n===1?"1":n+"×";
+    btn.addEventListener("click",function(e){
+      e.preventDefault();
+      applyCols(n,true);
+    });
+    bar.appendChild(btn);
+  });
+  grid.parentElement.insertBefore(bar,grid);
+  var saved=2;
+  try{saved=normalizeCols(localStorage.getItem(KEY)||2);}catch(_){}
+  applyCols(saved,false);
+}
+function boot(){
+  mountBar();
+  var saved=2;
+  try{saved=normalizeCols(localStorage.getItem(KEY)||2);}catch(_){}
+  applyCols(saved,false);
+}
+if(document.readyState==="loading"){
+  document.addEventListener("DOMContentLoaded",boot);
+}else{
+  boot();
+}
+setTimeout(boot,500);
+setTimeout(boot,1500);
+})();</script>
 </body>
 </html>
 <script id="rk-geo-diag-hook">
