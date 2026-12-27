@@ -4582,27 +4582,28 @@ setTimeout(boot,1500);
 
 
 
+
 <style id="rk-subtle-zoom-css">
 body[data-rk-cols="1"] .products-grid,
 body[data-rk-cols="1"] #productsGrid{
+  transform:none !important;
+  transform-origin:top center !important;
+  width:100% !important;
+  margin-inline-start:0 !important;
+}
+body[data-rk-cols="2"] .products-grid,
+body[data-rk-cols="2"] #productsGrid{
+  transform:scale(0.97) !important;
+  transform-origin:top center !important;
+  width:103.09% !important;
+  margin-inline-start:-1.545% !important;
+}
+body[data-rk-cols="3"] .products-grid,
+body[data-rk-cols="3"] #productsGrid{
   transform:scale(0.95) !important;
   transform-origin:top center !important;
   width:105.26% !important;
   margin-inline-start:-2.63% !important;
-}
-body[data-rk-cols="2"] .products-grid,
-body[data-rk-cols="2"] #productsGrid{
-  transform:scale(0.90) !important;
-  transform-origin:top center !important;
-  width:111.11% !important;
-  margin-inline-start:-5.55% !important;
-}
-body[data-rk-cols="3"] .products-grid,
-body[data-rk-cols="3"] #productsGrid{
-  transform:scale(0.85) !important;
-  transform-origin:top center !important;
-  width:117.64% !important;
-  margin-inline-start:-8.82% !important;
 }
 body[data-rk-cols="1"] .product-card,
 body[data-rk-cols="2"] .product-card,
@@ -4612,16 +4613,20 @@ body[data-rk-cols="3"] .product-card{
 </style>
 <script id="rk-subtle-zoom-js">(function(){
 var MAP={
-  "1":{s:0.95,w:"105.26%",m:"-2.63%"},
-  "2":{s:0.90,w:"111.11%",m:"-5.55%"},
-  "3":{s:0.85,w:"117.64%",m:"-8.82%"}
+  "1":{s:1,w:"100%",m:"0"},
+  "2":{s:0.97,w:"103.09%",m:"-1.545%"},
+  "3":{s:0.95,w:"105.26%",m:"-2.63%"}
 };
 function syncScale(){
   var cols=document.body.getAttribute("data-rk-cols")||"2";
   var cfg=MAP[cols]||MAP["2"];
   document.querySelectorAll(".products-grid,#productsGrid").forEach(function(g){
-    g.style.transform="scale("+cfg.s+")";
-    g.style.transformOrigin="top center";
+    if(cfg.s===1){
+      g.style.transform="none";
+    }else{
+      g.style.transform="scale("+cfg.s+")";
+      g.style.transformOrigin="top center";
+    }
     g.style.width=cfg.w;
     g.style.marginInlineStart=cfg.m;
   });
