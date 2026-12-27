@@ -4580,72 +4580,62 @@ setTimeout(boot,1500);
 
 
 
+
 <style id="rk-subtle-zoom-css">
 body[data-rk-cols="1"] .products-grid,
-body[data-rk-cols="1"] #productsGrid,
+body[data-rk-cols="1"] #productsGrid{
+  transform:scale(0.90) !important;
+  transform-origin:top center !important;
+  width:111.11% !important;
+  margin-inline-start:-5.55% !important;
+}
 body[data-rk-cols="2"] .products-grid,
-body[data-rk-cols="2"] #productsGrid,
+body[data-rk-cols="2"] #productsGrid{
+  transform:scale(0.80) !important;
+  transform-origin:top center !important;
+  width:125% !important;
+  margin-inline-start:-12.5% !important;
+}
 body[data-rk-cols="3"] .products-grid,
 body[data-rk-cols="3"] #productsGrid{
-  transform:none !important;
-  width:100% !important;
-  margin-inline-start:0 !important;
+  transform:scale(0.70) !important;
+  transform-origin:top center !important;
+  width:142.85% !important;
+  margin-inline-start:-21.42% !important;
 }
 body[data-rk-cols="1"] .product-card,
-body[data-rk-cols="1"] [class*="product-card"]{
-  padding:14px !important;
-  font-size:1.05em !important;
-}
-body[data-rk-cols="1"] .product-card h2,
-body[data-rk-cols="1"] .product-card h3,
-body[data-rk-cols="1"] .product-card .product-title{
-  font-size:16px !important;
-  line-height:1.4 !important;
-  -webkit-line-clamp:unset !important;
-}
-body[data-rk-cols="1"] .product-card p,
-body[data-rk-cols="1"] [class*="product-card"] p{
-  font-size:13.5px !important;
-  line-height:1.5 !important;
-  -webkit-line-clamp:unset !important;
-}
-body[data-rk-cols="2"] .product-card h2,
-body[data-rk-cols="2"] .product-card h3,
-body[data-rk-cols="2"] .product-card .product-title{
-  font-size:13.5px !important;
-  line-height:1.35 !important;
-}
-body[data-rk-cols="3"] .product-card h2,
-body[data-rk-cols="3"] .product-card h3,
-body[data-rk-cols="3"] .product-card .product-title{
-  font-size:11.5px !important;
-  line-height:1.3 !important;
-}
-body[data-rk-cols="3"] .product-card p,
-body[data-rk-cols="3"] [class*="product-card"] p{
-  font-size:10.5px !important;
-  line-height:1.35 !important;
+body[data-rk-cols="2"] .product-card,
+body[data-rk-cols="3"] .product-card{
+  transition:transform .2s ease !important;
 }
 </style>
 <script id="rk-subtle-zoom-js">(function(){
-function clearScale(){
+var MAP={
+  "1":{s:0.90,w:"111.11%",m:"-5.55%"},
+  "2":{s:0.80,w:"125%",m:"-12.5%"},
+  "3":{s:0.70,w:"142.85%",m:"-21.42%"}
+};
+function syncScale(){
+  var cols=document.body.getAttribute("data-rk-cols")||"2";
+  var cfg=MAP[cols]||MAP["2"];
   document.querySelectorAll(".products-grid,#productsGrid").forEach(function(g){
-    g.style.transform="none";
-    g.style.width="100%";
-    g.style.marginInlineStart="0";
+    g.style.transform="scale("+cfg.s+")";
+    g.style.transformOrigin="top center";
+    g.style.width=cfg.w;
+    g.style.marginInlineStart=cfg.m;
   });
 }
 document.addEventListener("click",function(e){
   if(e.target && e.target.closest && e.target.closest(".rk-grid-btn")){
-    setTimeout(clearScale,40);
+    setTimeout(syncScale,40);
   }
 });
 if(document.readyState==="loading"){
-  document.addEventListener("DOMContentLoaded",function(){setTimeout(clearScale,200);});
+  document.addEventListener("DOMContentLoaded",function(){setTimeout(syncScale,200);});
 }else{
-  setTimeout(clearScale,200);
+  setTimeout(syncScale,200);
 }
-setTimeout(clearScale,900);
+setTimeout(syncScale,900);
 })();</script>
 </body>
 </html>
