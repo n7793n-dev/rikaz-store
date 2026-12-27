@@ -3900,6 +3900,7 @@ window.addEventListener("DOMContentLoaded", function(){
 
 
 
+
 <style id="rk-palette-suite-css">
 [data-rk-action="toggle-palette"]{display:inline-flex !important;visibility:visible !important;opacity:1 !important;pointer-events:auto !important;}
 .rk-palette-inline-wrap{position:relative;display:inline-flex;align-items:center;vertical-align:middle;margin-inline-start:8px;}
@@ -3962,7 +3963,15 @@ body.rk-theme-active h2,
 body.rk-theme-active h3,
 body.rk-theme-active h4,
 body.rk-theme-active li{
-  color:inherit;
+  color:var(--rk-text) !important;
+}
+body.rk-theme-active .badge,
+body.rk-theme-active [class*="badge"],
+body.rk-theme-active .tag,
+body.rk-theme-active .pill{
+  background:var(--rk-accent-soft) !important;
+  color:var(--rk-accent-text) !important;
+  border-color:var(--rk-border) !important;
 }
 body.rk-theme-active a:not(#rkPaletteStandaloneBtn):not(.rk-pal-btn),
 body.rk-theme-active button:not(#rkPaletteStandaloneBtn):not(.rk-pal-btn):not(.rk-pal-close),
@@ -3997,22 +4006,33 @@ body.rk-theme-active .rk-pal-btn{
   color:var(--rk-text) !important;
   border-color:var(--rk-border) !important;
 }
+body.rk-theme-active .rk-pal-btn.is-default{
+  background:var(--rk-btn-bg) !important;
+  color:var(--rk-btn-text) !important;
+  border-color:var(--rk-accent) !important;
+}
+body.rk-theme-active .rk-pal-badge{
+  background:var(--rk-accent-soft) !important;
+  color:var(--rk-accent-text) !important;
+  border-color:var(--rk-accent) !important;
+}
 </style>
 <script id="rk-palette-suite-js">(function(){
-var KEY="rk_palette_preview_choice";
+var KEY="rk_palette_session_choice";
+var LEGACY_KEY="rk_palette_preview_choice";
 var THEMES=[
   {id:"default",label:"اللون الافتراضي",badge:"الشكل الرئيسي",dot:"#0b132b",reset:true,isDefault:true},
   {
     id:"white",label:"أبيض نقي",dot:"#ffffff",
-    bg:"#f6f7f9",surface:"#ffffff",text:"#111827",border:"rgba(15,23,42,0.14)",
-    accent:"#0f172a",accentSoft:"#eef2f7",accentText:"#0f172a",
-    btnBg:"#0f172a",btnText:"#ffffff",btnBorder:"#0f172a",inputBg:"#f8fafc"
+    bg:"#f3f5f8",surface:"#ffffff",text:"#111827",border:"rgba(15,23,42,0.16)",
+    accent:"#1e293b",accentSoft:"#e2e8f0",accentText:"#0f172a",
+    btnBg:"#1e293b",btnText:"#ffffff",btnBorder:"#1e293b",inputBg:"#f8fafc"
   },
   {
     id:"emerald",label:"أخضر متناسق",dot:"#059669",
-    bg:"#eef7f3",surface:"#ffffff",text:"#0c291e",border:"rgba(5,150,105,0.25)",
+    bg:"#e6f4ee",surface:"#f7fcf9",text:"#0b2e21",border:"rgba(5,150,105,0.28)",
     accent:"#047857",accentSoft:"#d1fae5",accentText:"#064e3b",
-    btnBg:"#047857",btnText:"#ffffff",btnBorder:"#047857",inputBg:"#f4fbf8"
+    btnBg:"#047857",btnText:"#ffffff",btnBorder:"#047857",inputBg:"#eef8f3"
   },
   {
     id:"royal",label:"أزرق ملكي",dot:"#1d4ed8",
@@ -4040,15 +4060,15 @@ var THEMES=[
   },
   {
     id:"sand",label:"رملي هادئ",dot:"#b45309",
-    bg:"#f6f1e9",surface:"#fffdf9",text:"#292118",border:"rgba(146,64,14,0.20)",
-    accent:"#92400e",accentSoft:"#fef3c7",accentText:"#78350f",
-    btnBg:"#92400e",btnText:"#fffdf9",btnBorder:"#92400e",inputBg:"#faf6ef"
+    bg:"#efe7da",surface:"#fbf7f0",text:"#2b2116",border:"rgba(120,53,15,0.22)",
+    accent:"#92400e",accentSoft:"#fde68a",accentText:"#78350f",
+    btnBg:"#92400e",btnText:"#fffdf9",btnBorder:"#92400e",inputBg:"#f5efe4"
   },
   {
     id:"mint",label:"نعناعي هادئ",dot:"#0d9488",
-    bg:"#effaf7",surface:"#ffffff",text:"#0f2926",border:"rgba(13,148,136,0.24)",
+    bg:"#e6f6f3",surface:"#f6fcfa",text:"#0d2d29",border:"rgba(13,148,136,0.28)",
     accent:"#0f766e",accentSoft:"#ccfbf1",accentText:"#115e59",
-    btnBg:"#0f766e",btnText:"#ffffff",btnBorder:"#0f766e",inputBg:"#f4fcfa"
+    btnBg:"#0f766e",btnText:"#ffffff",btnBorder:"#0f766e",inputBg:"#eef9f7"
   }
 ];
 function resetStorefront(){
@@ -4058,9 +4078,11 @@ function resetStorefront(){
   var r=document.documentElement.style;
   ["--rk-bg","--rk-surface","--rk-text","--rk-border","--rk-accent","--rk-accent-soft","--rk-accent-text","--rk-btn-bg","--rk-btn-text","--rk-btn-border","--rk-input-bg"].forEach(function(k){r.removeProperty(k);});
 }
-function applyPreview(id){
+function applyTheme(id, persistSession){
   var t=THEMES.find(function(x){return x.id===id;})||THEMES[0];
-  try{localStorage.setItem(KEY,t.id);}catch(_){}
+  if(persistSession!==false){
+    try{sessionStorage.setItem(KEY,t.id);}catch(_){}
+  }
   document.querySelectorAll(".rk-pal-btn").forEach(function(b){
     b.classList.toggle("active",b.getAttribute("data-theme")===t.id);
   });
@@ -4125,7 +4147,7 @@ function ensurePopover(){
   html+='</div>';pop.innerHTML=html;document.body.appendChild(pop);
   pop.querySelector("#rkPalClose").addEventListener("click",function(){pop.classList.remove("open");});
   pop.querySelectorAll(".rk-pal-btn").forEach(function(b){
-    b.addEventListener("click",function(){applyPreview(b.getAttribute("data-theme"));});
+    b.addEventListener("click",function(){applyTheme(b.getAttribute("data-theme"),true);});
   });
 }
 document.addEventListener("click",function(e){
@@ -4135,17 +4157,13 @@ document.addEventListener("click",function(e){
     pop.classList.remove("open");
   }
 });
-resetStorefront();
+try{localStorage.removeItem(LEGACY_KEY);}catch(_){}
 function boot(){
-  resetStorefront();
   ensurePopover();
   mountButton();
-  try{
-    var saved=localStorage.getItem(KEY)||"default";
-    document.querySelectorAll(".rk-pal-btn").forEach(function(b){
-      b.classList.toggle("active",b.getAttribute("data-theme")===saved);
-    });
-  }catch(_){}
+  var chosen="default";
+  try{chosen=sessionStorage.getItem(KEY)||"default";}catch(_){}
+  applyTheme(chosen,false);
 }
 if(document.readyState==="loading"){
   document.addEventListener("DOMContentLoaded",boot);
