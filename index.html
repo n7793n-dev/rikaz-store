@@ -4346,6 +4346,137 @@ if(document.readyState==="loading"){
 setTimeout(boot,500);
 setTimeout(boot,1500);
 })();</script>
+
+<style id="rk-compact-grid-css">
+/* كل زر من الأزرار الثلاثة مربع/كبسولة مستقلة بارزة بدون مستطيل متصل */
+.rk-pills-row,
+.rk-pills-row > div,
+.rk-pills-row > span:not(.rk-palette-inline-wrap){
+  background:transparent !important;
+  border:none !important;
+  box-shadow:none !important;
+}
+.rk-pills-row > a,
+.rk-pills-row > button,
+.rk-pills-row > .btn,
+.rk-pills-row > .rk-palette-inline-wrap > button,
+#rkPaletteStandaloneBtn{
+  display:inline-flex !important;
+  align-items:center !important;
+  justify-content:center !important;
+  min-width:92px !important;
+  min-height:42px !important;
+  padding:8px 12px !important;
+  border-radius:12px !important;
+  border:1.5px solid var(--rk-accent, rgba(15,23,42,0.28)) !important;
+  background:var(--rk-btn-bg, #263248) !important;
+  color:var(--rk-btn-text, #f8fafc) !important;
+  box-shadow:0 3px 10px rgba(0,0,0,0.16) !important;
+  text-align:center !important;
+  line-height:1.2 !important;
+}
+.rk-pills-row{
+  gap:8px !important;
+}
+
+/* تنظيم البطاقات عند 3 و4 و5 أعمدة حتى لا تتكدس الكتابة */
+body[data-rk-cols="3"] .product-card,
+body[data-rk-cols="3"] [class*="product-card"],
+body[data-rk-cols="4"] .product-card,
+body[data-rk-cols="4"] [class*="product-card"],
+body[data-rk-cols="5"] .product-card,
+body[data-rk-cols="5"] [class*="product-card"]{
+  padding:6px !important;
+  border-radius:10px !important;
+  gap:4px !important;
+  min-width:0 !important;
+}
+body[data-rk-cols="3"] .product-card img,
+body[data-rk-cols="4"] .product-card img,
+body[data-rk-cols="5"] .product-card img{
+  border-radius:8px !important;
+  aspect-ratio:1/1 !important;
+  object-fit:cover !important;
+}
+body[data-rk-cols="3"] .product-card h2,
+body[data-rk-cols="3"] .product-card h3,
+body[data-rk-cols="3"] .product-card .product-title,
+body[data-rk-cols="4"] .product-card h2,
+body[data-rk-cols="4"] .product-card h3,
+body[data-rk-cols="4"] .product-card .product-title,
+body[data-rk-cols="5"] .product-card h2,
+body[data-rk-cols="5"] .product-card h3,
+body[data-rk-cols="5"] .product-card .product-title{
+  font-size:10.5px !important;
+  line-height:1.25 !important;
+  display:-webkit-box !important;
+  -webkit-line-clamp:2 !important;
+  -webkit-box-orient:vertical !important;
+  overflow:hidden !important;
+}
+body[data-rk-cols="4"] .product-card h2,
+body[data-rk-cols="4"] .product-card h3,
+body[data-rk-cols="4"] .product-card .product-title,
+body[data-rk-cols="5"] .product-card h2,
+body[data-rk-cols="5"] .product-card h3,
+body[data-rk-cols="5"] .product-card .product-title{
+  font-size:9px !important;
+  -webkit-line-clamp:1 !important;
+}
+body[data-rk-cols="3"] .product-card .badge,
+body[data-rk-cols="3"] .product-card [class*="badge"],
+body[data-rk-cols="3"] .product-card .rikaz-guide-btn,
+body[data-rk-cols="4"] .product-card .badge,
+body[data-rk-cols="4"] .product-card [class*="badge"],
+body[data-rk-cols="4"] .product-card .rikaz-guide-btn,
+body[data-rk-cols="5"] .product-card .badge,
+body[data-rk-cols="5"] .product-card [class*="badge"],
+body[data-rk-cols="5"] .product-card .rikaz-guide-btn{
+  display:none !important;
+}
+body[data-rk-cols="3"] .product-card button,
+body[data-rk-cols="3"] .product-card .btn,
+body[data-rk-cols="4"] .product-card button,
+body[data-rk-cols="4"] .product-card .btn,
+body[data-rk-cols="5"] .product-card button,
+body[data-rk-cols="5"] .product-card .btn{
+  padding:4px 5px !important;
+  font-size:9.5px !important;
+  border-radius:7px !important;
+}
+body[data-rk-cols="3"] .products-grid,
+body[data-rk-cols="3"] #productsGrid,
+body[data-rk-cols="4"] .products-grid,
+body[data-rk-cols="4"] #productsGrid,
+body[data-rk-cols="5"] .products-grid,
+body[data-rk-cols="5"] #productsGrid{
+  gap:6px !important;
+}
+</style>
+<script id="rk-compact-grid-js">(function(){
+function polishButtons(){
+  var pal=document.getElementById("rkPaletteStandaloneBtn");
+  if(!pal)return;
+  var host=(pal.closest(".rk-palette-inline-wrap")||pal).parentElement;
+  if(!host)return;
+  host.classList.add("rk-pills-row");
+  Array.prototype.slice.call(host.children).forEach(function(ch){
+    if(ch.tagName==="DIV" || ch.tagName==="SPAN"){
+      if(!ch.classList.contains("rk-palette-inline-wrap")){
+        ch.style.background="transparent";
+        ch.style.border="none";
+        ch.style.boxShadow="none";
+      }
+    }
+  });
+}
+if(document.readyState==="loading"){
+  document.addEventListener("DOMContentLoaded",function(){setTimeout(polishButtons,200);});
+}else{
+  setTimeout(polishButtons,200);
+}
+setTimeout(polishButtons,900);
+})();</script>
 </body>
 </html>
 <script id="rk-geo-diag-hook">
