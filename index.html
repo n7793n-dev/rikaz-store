@@ -3902,6 +3902,7 @@ window.addEventListener("DOMContentLoaded", function(){
 
 
 
+
 <style id="rk-palette-suite-css">
 [data-rk-action="toggle-palette"]{display:inline-flex !important;visibility:visible !important;opacity:1 !important;pointer-events:auto !important;}
 .rk-palette-inline-wrap{position:relative;display:inline-flex;align-items:center;vertical-align:middle;margin-inline-start:8px;}
@@ -3975,14 +3976,19 @@ body.rk-theme-active .pill{
   color:var(--rk-accent-text) !important;
   border-color:var(--rk-border) !important;
 }
-body.rk-theme-active a:not(#rkPaletteStandaloneBtn):not(.rk-pal-btn),
-body.rk-theme-active button:not(#rkPaletteStandaloneBtn):not(.rk-pal-btn):not(.rk-pal-close),
+body.rk-theme-active a:not(.rk-pal-btn),
+body.rk-theme-active button:not(.rk-pal-btn):not(.rk-pal-close),
 body.rk-theme-active .btn,
 body.rk-theme-active [class*="btn"]{
   background:var(--rk-btn-bg) !important;
   color:var(--rk-btn-text) !important;
   border-color:var(--rk-btn-border) !important;
   box-shadow:none !important;
+}
+body.rk-theme-active #rkPaletteStandaloneBtn{
+  background:var(--rk-btn-bg) !important;
+  color:var(--rk-btn-text) !important;
+  border-color:var(--rk-accent) !important;
 }
 body.rk-theme-active a[href*="instagram.com"],
 body.rk-theme-active [class*="insta"],
@@ -4073,6 +4079,9 @@ var THEMES=[
     btnBg:"#334155",btnText:"#f8fafc",btnBorder:"#475569",inputBg:"#181c23"
   }
 ];
+function readSavedTheme(){
+  try{return localStorage.getItem(KEY)||"default";}catch(_){return "default";}
+}
 function resetStorefront(){
   document.documentElement.removeAttribute("data-rk-theme");
   document.body.removeAttribute("data-rk-theme");
@@ -4090,8 +4099,10 @@ function applyTheme(id, save){
   });
   if(t.reset){resetStorefront();return;}
   document.documentElement.setAttribute("data-rk-theme",t.id);
-  document.body.setAttribute("data-rk-theme",t.id);
-  document.body.classList.add("rk-theme-active");
+  if(document.body){
+    document.body.setAttribute("data-rk-theme",t.id);
+    document.body.classList.add("rk-theme-active");
+  }
   var r=document.documentElement.style;
   r.setProperty("--rk-bg",t.bg);
   r.setProperty("--rk-surface",t.surface);
@@ -4159,19 +4170,21 @@ document.addEventListener("click",function(e){
     pop.classList.remove("open");
   }
 });
+applyTheme(readSavedTheme(),false);
 function boot(){
   ensurePopover();
   mountButton();
-  var chosen="default";
-  try{chosen=localStorage.getItem(KEY)||"default";}catch(_){}
-  applyTheme(chosen,false);
+  applyTheme(readSavedTheme(),false);
 }
 if(document.readyState==="loading"){
   document.addEventListener("DOMContentLoaded",boot);
 }else{
   boot();
 }
-setTimeout(mountButton,600);
+setTimeout(function(){
+  mountButton();
+  applyTheme(readSavedTheme(),false);
+},600);
 })();</script>
 </body>
 </html>
