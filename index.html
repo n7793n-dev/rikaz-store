@@ -3996,7 +3996,7 @@ window.buildRkWhatsAppUrl = function(phone, payload) {
     }
   },true);
 })();
-</script><style id="rk-btn-fix">button,a,[role=button]{pointer-events:auto!important}.rk-btn-dim,[disabled]{opacity:1!important;filter:none!important}</style><script id="rk-btn-fix-js">(function(){function unlockButtons(){document.querySelectorAll("button,a").forEach(function(el){var tx=(el.textContent||"").trim();if(/اطلب الآن|السلة|\+\s*للسلة/i.test(tx)){el.removeAttribute("disabled");el.classList.remove("disabled","rk-kill","rk-hide-all","rk-page-hidden");el.style.removeProperty("opacity");el.style.removeProperty("pointer-events");el.style.removeProperty("filter");}});document.body.style.pointerEvents="";document.body.style.overflow="";document.documentElement.style.overflow="";}function getProductInfo(btn){var card=btn.closest(".product-card,.card,article,[data-product],[data-id],section")||document;var titleEl=card.querySelector("h1,h2,h3,.product-title,[data-product-title]");var title=(titleEl&&titleEl.textContent||"منتج").replace(/\s+/g," ").trim();var priceMatch=(card.textContent||"").match(/[\d,]+(?:\s*ر\.ي)?/);var price=priceMatch?priceMatch[0].trim():"";return{title:title,price:price};}document.addEventListener("click",function(e){var btn=e.target&&e.target.closest?e.target.closest("button,a"):null;if(!btn)return;var tx=(btn.textContent||"").trim();if(/اطلب الآن عبر واتساب/i.test(tx)&&!btn.getAttribute("href")){var info=getProductInfo(btn);if(typeof window.buildRkWhatsAppUrl==="function"){e.preventDefault();window.open(window.buildRkWhatsAppUrl(info.title,info.price),"_blank","noopener,noreferrer");}}if(/اطلب الآن عبر إنستغرام/i.test(tx)&&!btn.getAttribute("href")){var ig=window.RK_IG_URL||"https://www.instagram.com/_h__r1/";e.preventDefault();window.open(ig,"_blank","noopener,noreferrer");}},false);setInterval(unlockButtons,1200);unlockButtons();})();</script><script id="rk-single-wa-msg-v6">(function(){
+</script><style id="rk-btn-fix">button,a,[role=button]{pointer-events:auto!important}.rk-btn-dim,[disabled]{opacity:1!important;filter:none!important}</style><script id="rk-btn-fix-js">(function(){function unlockButtons(){document.querySelectorAll("button,a").forEach(function(el){var tx=(el.textContent||"").trim();if(/اطلب الآن|السلة|\+\s*للسلة/i.test(tx)){el.removeAttribute("disabled");el.classList.remove("disabled","rk-kill","rk-hide-all","rk-page-hidden");el.style.removeProperty("opacity");el.style.removeProperty("pointer-events");el.style.removeProperty("filter");}});document.body.style.pointerEvents="";document.body.style.overflow="";document.documentElement.style.overflow="";}function getProductInfo(btn){var card=btn.closest(".product-card,.card,article,[data-product],[data-id],section")||document;var titleEl=card.querySelector("h1,h2,h3,.product-title,[data-product-title]");var title=(titleEl&&titleEl.textContent||"منتج").replace(/\s+/g," ").trim();var priceMatch=(card.textContent||"").match(/[\d,]+(?:\s*ر\.ي)?/);var price=priceMatch?priceMatch[0].trim():"";return{title:title,price:price};}document.addEventListener("click",function(e){var btn=e.target&&e.target.closest?e.target.closest("button,a"):null;if(!btn)return;var tx=(btn.textContent||"").trim();if(/اطلب الآن عبر واتساب/i.test(tx)&&!btn.getAttribute("href")){var info=getProductInfo(btn);if(typeof window.buildRkWhatsAppUrl==="function"){e.preventDefault();window.open(window.buildRkWhatsAppUrl(info.title,info.price),"_blank","noopener,noreferrer");}}if(/اطلب الآن عبر إنستغرام/i.test(tx)&&!btn.getAttribute("href")){var ig=window.RK_IG_URL||"https://www.instagram.com/_h__r1/";e.preventDefault();window.open(ig,"_blank","noopener,noreferrer");}},false);setInterval(unlockButtons,1200);unlockButtons();})();</script><script id="rk-single-wa-msg-v7">(function(){
 var lastLoc = "";
 function num(v){var n=parseFloat(String(v||"").replace(/[^\d.]/g,""));return isNaN(n)?0:n;}
 function fmt(n){return Math.round(n).toLocaleString("en-US")+" ر.ي";}
@@ -4021,7 +4021,7 @@ function findLoc(root){
   return "";
 }
 function readModalData(){
-  var modal=document.querySelector("#checkoutModal,#orderModal,[id*=checkout i],[id*=order i]");
+  var modal=document.querySelector("#checkoutModal,#orderModal,#rkInquiryCard,[id*=checkout i],[id*=order i],[id*=inq i]");
   var root=modal||document;
   var name="",phone="",addr="",pay="الدفع عند الاستلام",notes="";
   Array.from(root.querySelectorAll("input,textarea,select")).forEach(function(el){
@@ -4066,32 +4066,31 @@ function buildMsg(d){
   if(d.notes)lines.push("• ملاحظات: "+d.notes);
   return lines.join("\n");
 }
-function rewriteWaUrl(url){
-  if(typeof url!=="string"||!/wa\.me|api\.whatsapp\.com/i.test(url))return url;
+function getPhone(url){
+  var m=(url||"").match(/(?:wa\.me\/|phone=)(\d{7,15})/);
+  if(m)return m[1];
+  return String(window.RK_WA_PHONE||window.WA_PHONE||"").replace(/\D/g,"");
+}
+function makeWaUrl(url){
   var d=readModalData();
-  if(!d.nameProd)return url;
   var msg=buildMsg(d);
-  var m=url.match(/wa\.me\/(\d+)/);
-  var ph=m?m[1]:String(window.RK_WA_PHONE||"").replace(/\D/g,"");
+  var ph=getPhone(url);
   return (ph?"https://wa.me/"+ph+"?text=":"https://wa.me/?text=")+encodeURIComponent(msg);
 }
 var origOpen=window.open;
-window.open=function(url,t,f){return origOpen.call(window,rewriteWaUrl(url),t,f);};
-try{
-  var origAssign=location.assign.bind(location);
-  location.assign=function(u){return origAssign(rewriteWaUrl(u));};
-  var origReplace=location.replace.bind(location);
-  location.replace=function(u){return origReplace(rewriteWaUrl(u));};
-}catch(_){}
+window.open=function(url,t,f){
+  if(typeof url==="string"&&/wa\.me|whatsapp\.com/i.test(url)){
+    var finalUrl=makeWaUrl(url);
+    location.href=finalUrl;
+    return null;
+  }
+  return origOpen.call(window,url,t,f);
+};
 document.addEventListener("click",function(e){
   var a=e.target&&e.target.closest?e.target.closest("a[href]"):null;
-  if(a&&/wa\.me|whatsapp/i.test(a.href||"")){a.href=rewriteWaUrl(a.href);}
-},true);
-document.addEventListener("submit",function(e){
-  var url=rewriteWaUrl("https://wa.me/"+(window.RK_WA_PHONE||"")+"?text=");
-  if(url&&/text=/.test(url)){
+  if(a&&/wa\.me|whatsapp\.com/i.test(a.href||"")){
     e.preventDefault();
-    location.href = url;
+    location.href=makeWaUrl(a.href);
   }
 },true);
 if(navigator.geolocation){
