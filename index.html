@@ -3996,11 +3996,9 @@ window.buildRkWhatsAppUrl = function(phone, payload) {
     }
   },true);
 })();
-</script><style id="rk-btn-fix">button,a,[role=button]{pointer-events:auto!important}.rk-btn-dim,[disabled]{opacity:1!important;filter:none!important}</style><script id="rk-btn-fix-js">(function(){function unlockButtons(){document.querySelectorAll("button,a").forEach(function(el){var tx=(el.textContent||"").trim();if(/اطلب الآن|السلة|\+\s*للسلة/i.test(tx)){el.removeAttribute("disabled");el.classList.remove("disabled","rk-kill","rk-hide-all","rk-page-hidden");el.style.removeProperty("opacity");el.style.removeProperty("pointer-events");el.style.removeProperty("filter");}});document.body.style.pointerEvents="";document.body.style.overflow="";document.documentElement.style.overflow="";}function getProductInfo(btn){var card=btn.closest(".product-card,.card,article,[data-product],[data-id],section")||document;var titleEl=card.querySelector("h1,h2,h3,.product-title,[data-product-title]");var title=(titleEl&&titleEl.textContent||"منتج").replace(/\s+/g," ").trim();var priceMatch=(card.textContent||"").match(/[\d,]+(?:\s*ر\.ي)?/);var price=priceMatch?priceMatch[0].trim():"";return{title:title,price:price};}document.addEventListener("click",function(e){var btn=e.target&&e.target.closest?e.target.closest("button,a"):null;if(!btn)return;var tx=(btn.textContent||"").trim();if(/اطلب الآن عبر واتساب/i.test(tx)&&!btn.getAttribute("href")){var info=getProductInfo(btn);if(typeof window.buildRkWhatsAppUrl==="function"){e.preventDefault();window.open(window.buildRkWhatsAppUrl(info.title,info.price),"_blank","noopener,noreferrer");}}if(/اطلب الآن عبر إنستغرام/i.test(tx)&&!btn.getAttribute("href")){var ig=window.RK_IG_URL||"https://www.instagram.com/_h__r1/";e.preventDefault();window.open(ig,"_blank","noopener,noreferrer");}},false);setInterval(unlockButtons,1200);unlockButtons();})();</script><script id="rk-single-wa-msg-v10">(function(){
-var lastLoc = "";
-var lastProd = {name:"", price:0, qty:1};
-var lastCust = {name:"", phone:"", addr:"", pay:"الدفع عند الاستلام", notes:""};
-var checkoutOpen = false;
+</script><style id="rk-btn-fix">button,a,[role=button]{pointer-events:auto!important}.rk-btn-dim,[disabled]{opacity:1!important;filter:none!important}</style><script id="rk-btn-fix-js">(function(){function unlockButtons(){document.querySelectorAll("button,a").forEach(function(el){var tx=(el.textContent||"").trim();if(/اطلب الآن|السلة|\+\s*للسلة/i.test(tx)){el.removeAttribute("disabled");el.classList.remove("disabled","rk-kill","rk-hide-all","rk-page-hidden");el.style.removeProperty("opacity");el.style.removeProperty("pointer-events");el.style.removeProperty("filter");}});document.body.style.pointerEvents="";document.body.style.overflow="";document.documentElement.style.overflow="";}function getProductInfo(btn){var card=btn.closest(".product-card,.card,article,[data-product],[data-id],section")||document;var titleEl=card.querySelector("h1,h2,h3,.product-title,[data-product-title]");var title=(titleEl&&titleEl.textContent||"منتج").replace(/\s+/g," ").trim();var priceMatch=(card.textContent||"").match(/[\d,]+(?:\s*ر\.ي)?/);var price=priceMatch?priceMatch[0].trim():"";return{title:title,price:price};}document.addEventListener("click",function(e){var btn=e.target&&e.target.closest?e.target.closest("button,a"):null;if(!btn)return;var tx=(btn.textContent||"").trim();if(/اطلب الآن عبر واتساب/i.test(tx)&&!btn.getAttribute("href")){var info=getProductInfo(btn);if(typeof window.buildRkWhatsAppUrl==="function"){e.preventDefault();window.open(window.buildRkWhatsAppUrl(info.title,info.price),"_blank","noopener,noreferrer");}}if(/اطلب الآن عبر إنستغرام/i.test(tx)&&!btn.getAttribute("href")){var ig=window.RK_IG_URL||"https://www.instagram.com/_h__r1/";e.preventDefault();window.open(ig,"_blank","noopener,noreferrer");}},false);setInterval(unlockButtons,1200);unlockButtons();})();</script><script id="rk-single-wa-msg-v11">(function(){
+var WA_PHONE = String(window.RK_WA_PHONE || window.WA_PHONE || "967785084454").replace(/\D/g,"");
+var pendingItem = null;
 
 function num(v){
   var n=parseFloat(String(v||"").replace(/[^\d.]/g,""));
@@ -4012,190 +4010,148 @@ function fmt(n){
 function clean(v){
   return String(v||"").replace(/\s+/g," ").trim();
 }
-function setLoc(lat,lng){
+function saveLoc(lat,lng){
   if(typeof lat==="number"&&typeof lng==="number"&&isFinite(lat)&&isFinite(lng)){
-    lastLoc="https://maps.google.com/?q="+lat.toFixed(6)+","+lng.toFixed(6);
+    var url="https://maps.google.com/?q="+lat.toFixed(6)+","+lng.toFixed(6);
+    window.__rkLoc=url;
+    try{localStorage.setItem("rk_last_loc",url);}catch(_){}
+    var out=document.getElementById("rkLocStatus");
+    if(out)out.textContent="تم إرفاق الموقع";
   }
 }
-function findLoc(root){
-  if(lastLoc)return lastLoc;
-  var scope=root||document.body;
-  var txt=(scope.innerText||"")+" "+(scope.textContent||"");
-  var m=txt.match(/https?:\/\/(?:www\.)?(?:maps\.google\.com\/\?q=|goo\.gl\/maps\/|maps\.app\.goo\.gl\/)[^\s"'<>]+/i);
-  if(m)return m[0];
-  var coord=txt.match(/\b(-?\d{1,2}\.\d{4,})\s*,\s*(-?\d{1,3}\.\d{4,})\b/);
-  if(coord)return "https://maps.google.com/?q="+coord[1]+","+coord[2];
+function getLoc(){
+  if(window.__rkLoc)return window.__rkLoc;
+  try{var u=localStorage.getItem("rk_last_loc");if(u)return u;}catch(_){}
   return "";
 }
-function isVisible(el){
-  if(!el)return false;
-  var st=getComputedStyle(el);
-  if(st.display==="none"||st.visibility==="hidden"||parseFloat(st.opacity||"1")===0)return false;
-  var r=el.getBoundingClientRect();
-  return r.width>0&&r.height>0;
+function extractProduct(btn){
+  var scope=(btn && btn.closest(".modal,[role=dialog],.product-card,.card,article,section")) || document;
+  var titleEl=scope.querySelector("[data-product-title],.product-title,.card-title,h1,h2,h3,h4");
+  var name=clean(titleEl?titleEl.textContent:"") || (window.__rkCurrentProduct && window.__rkCurrentProduct.name) || "منتج";
+  var txt=scope.innerText||scope.textContent||"";
+  var pm=txt.match(/([\d,]{3,})\s*(?:ر\.ي|ريال|YER)?/i);
+  var base=pm?num(pm[1]):(window.__rkCurrentProduct?num(window.__rkCurrentProduct.price):0);
+  return {name:name, base:base, qty:1};
 }
-function getActiveModal(){
-  var cands=Array.from(document.querySelectorAll("#checkoutModal,#orderModal,#rkInquiryCard,[id*=checkout i],[id*=order i],[id*=inq i],.modal,[role=dialog]"));
-  for(var i=0;i<cands.length;i++){
-    var el=cands[i];
-    if(el.classList&&el.classList.contains("rk-kill"))continue;
-    if(isVisible(el) && el.querySelector("input,textarea,select"))return el;
-  }
-  return null;
+function ensureModal(){
+  var old=document.getElementById("rkOrderModal");
+  if(old)return old;
+  var wrap=document.createElement("div");
+  wrap.id="rkOrderModal";
+  wrap.style.cssText="position:fixed;inset:0;z-index:999999;background:rgba(0,0,0,.75);display:none;align-items:center;justify-content:center;padding:14px;direction:rtl;";
+  wrap.innerHTML=[
+    '<div style="width:100%;max-width:420px;background:#0b132b;color:#f8fafc;border:1px solid #d4af37;border-radius:14px;padding:16px;font-family:inherit;">',
+      '<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;">',
+        '<strong style="color:#d4af37;font-size:15px;">إتمام طلب المنتج</strong>',
+        '<button type="button" id="rkCloseModal" style="background:none;border:none;color:#fff;font-size:20px;cursor:pointer;">✕</button>',
+      '</div>',
+      '<div id="rkProdPreview" style="font-size:13px;color:#cbd5e1;margin-bottom:10px;line-height:1.5;"></div>',
+      '<label style="display:block;font-size:12px;margin-bottom:4px;">الاسم</label>',
+      '<input id="rkInName" type="text" placeholder="اكتب اسمك" style="width:100%;padding:9px;border-radius:8px;border:1px solid #334155;background:#1e293b;color:#fff;margin-bottom:8px;">',
+      '<label style="display:block;font-size:12px;margin-bottom:4px;">رقم الجوال</label>',
+      '<input id="rkInPhone" type="tel" placeholder="7XXXXXXXX" style="width:100%;padding:9px;border-radius:8px;border:1px solid #334155;background:#1e293b;color:#fff;margin-bottom:8px;">',
+      '<label style="display:block;font-size:12px;margin-bottom:4px;">العنوان</label>',
+      '<input id="rkInAddr" type="text" placeholder="المدينة / الحي / الشارع" style="width:100%;padding:9px;border-radius:8px;border:1px solid #334155;background:#1e293b;color:#fff;margin-bottom:8px;">',
+      '<label style="display:block;font-size:12px;margin-bottom:4px;">الكمية</label>',
+      '<input id="rkInQty" type="number" min="1" value="1" style="width:100%;padding:9px;border-radius:8px;border:1px solid #334155;background:#1e293b;color:#fff;margin-bottom:8px;">',
+      '<label style="display:block;font-size:12px;margin-bottom:4px;">طريقة الدفع</label>',
+      '<select id="rkInPay" style="width:100%;padding:9px;border-radius:8px;border:1px solid #334155;background:#1e293b;color:#fff;margin-bottom:10px;">',
+        '<option value="الدفع عند الاستلام">الدفع عند الاستلام</option>',
+        '<option value="تحويل بنكي / محفظة">تحويل بنكي / محفظة</option>',
+      '</select>',
+      '<div style="display:flex;gap:8px;align-items:center;margin-bottom:12px;">',
+        '<button type="button" id="rkBtnLoc" style="padding:8px 10px;border-radius:8px;border:1px solid #d4af37;background:transparent;color:#d4af37;font-size:12px;cursor:pointer;">📍 إرفاق موقعي</button>',
+        '<span id="rkLocStatus" style="font-size:12px;color:#94a3b8;">اختياري</span>',
+      '</div>',
+      '<button type="button" id="rkSendWa" style="width:100%;padding:11px;border-radius:10px;border:none;background:#16a34a;color:#fff;font-weight:bold;font-size:14px;cursor:pointer;">إرسال الطلب عبر واتساب</button>',
+    '</div>'
+  ].join("");
+  document.body.appendChild(wrap);
+
+  try{
+    var saved=JSON.parse(localStorage.getItem("rk_cust_v11")||"{}");
+    if(saved.name)document.getElementById("rkInName").value=saved.name;
+    if(saved.phone)document.getElementById("rkInPhone").value=saved.phone;
+    if(saved.addr)document.getElementById("rkInAddr").value=saved.addr;
+  }catch(_){}
+
+  document.getElementById("rkCloseModal").onclick=function(){wrap.style.display="none";};
+  document.getElementById("rkBtnLoc").onclick=function(){
+    var st=document.getElementById("rkLocStatus");
+    st.textContent="جاري تحديد الموقع...";
+    if(!navigator.geolocation){st.textContent="غير مدعوم";return;}
+    navigator.geolocation.getCurrentPosition(
+      function(pos){saveLoc(pos.coords.latitude,pos.coords.longitude);},
+      function(){st.textContent="تعذر تحديد الموقع";},
+      {enableHighAccuracy:true,timeout:10000}
+    );
+  };
+  document.getElementById("rkSendWa").onclick=function(){
+    var item=pendingItem||{name:"منتج",base:0,qty:1};
+    var name=clean(document.getElementById("rkInName").value);
+    var phone=clean(document.getElementById("rkInPhone").value);
+    var addr=clean(document.getElementById("rkInAddr").value);
+    var qty=Math.max(1,parseInt(document.getElementById("rkInQty").value||"1",10)||1);
+    var pay=clean(document.getElementById("rkInPay").value)||"الدفع عند الاستلام";
+    var loc=getLoc();
+
+    try{localStorage.setItem("rk_cust_v11",JSON.stringify({name:name,phone:phone,addr:addr}));}catch(_){}
+
+    var unit=item.base+(item.base>0?1000:0);
+    var total=unit*qty;
+    var lines=[
+      "🛍️ طلب جديد من متجر ركاز",
+      "━━━━━━━━━━━━━━━━━━━━",
+      "📦 المنتجات:",
+      "1. "+item.name,
+      "   • السعر: "+fmt(unit),
+      "   • الكمية: "+qty,
+      "   • السعر مع الكمية: "+fmt(total),
+      "━━━━━━━━━━━━━━━━━━━━",
+      "• الإجمالي المطلوب: "+fmt(total)
+    ];
+    if(name)lines.push("• الاسم: "+name);
+    if(phone)lines.push("• الجوال: "+phone);
+    if(addr)lines.push("• العنوان: "+addr);
+    lines.push("• طريقة الدفع: "+pay);
+    if(loc)lines.push("• الموقع: "+loc);
+    lines.push("• ملاحظة: سعر التوصيل يحدد حسب المحافظة (منفصل عن سعر المنتجات).");
+
+    var url=(WA_PHONE?"https://wa.me/"+WA_PHONE+"?text=":"https://wa.me/?text=")+encodeURIComponent(lines.join("\n"));
+    wrap.style.display="none";
+    location.href=url;
+  };
+  return wrap;
 }
-function cacheInputs(){
-  Array.from(document.querySelectorAll("input,textarea,select")).forEach(function(el){
-    var meta=((el.placeholder||"")+" "+(el.getAttribute("aria-label")||"")+" "+(el.name||"")+" "+(el.id||"")+" "+(el.parentElement?el.parentElement.innerText:"")).toLowerCase();
-    var val=clean(el.value);
-    if(!val)return;
-    if(el.tagName==="SELECT"||/دفع|payment/.test(meta))lastCust.pay=val;
-    else if(/جوال|هاتف|رقم|phone|tel|mobile/.test(meta)&&/\d{6,}/.test(val))lastCust.phone=val;
-    else if(/عنوان|address|حي|منطقة|سواد|حصبة|صنعاء/.test(meta))lastCust.addr=val;
-    else if(/ملاحظ|note/.test(meta))lastCust.notes=val;
-    else if(/اسم|name/.test(meta)&&val.length>1)lastCust.name=val;
-  });
+
+function openOrderModal(item){
+  pendingItem=item;
+  var m=ensureModal();
+  var unit=item.base+(item.base>0?1000:0);
+  document.getElementById("rkProdPreview").textContent="المنتج: "+item.name+" — السعر: "+fmt(unit);
+  document.getElementById("rkInQty").value=1;
+  document.getElementById("rkLocStatus").textContent=getLoc()?"تم إرفاق الموقع":"اختياري";
+  m.style.display="flex";
 }
-document.addEventListener("input",cacheInputs,true);
-document.addEventListener("change",cacheInputs,true);
 
 document.addEventListener("click",function(e){
-  cacheInputs();
-  var t=e.target&&e.target.closest?e.target.closest("button,a"):null;
-  if(!t)return;
-  var tx=clean(t.textContent);
-  var card=t.closest(".product-card,.card,article,[data-product],[data-id],section");
-  if(card){
-    var tEl=card.querySelector("[data-product-title],.product-title,.card-title,h1,h2,h3,h4");
-    var name=clean(tEl?tEl.textContent:"");
-    var pm=(card.innerText||"").match(/([\d,]{3,})\s*(?:ر\.ي|ريال|YER)?/i);
-    if(name && name.length<160 && !/اطلب الآن|استفسار|السلة/i.test(name))lastProd.name=name;
-    if(pm)lastProd.price=num(pm[1]);
-  }
-  if(/اطلب الآن عبر واتساب/i.test(tx) && !t.closest("#checkoutModal,#orderModal,[role=dialog]")){
-    checkoutOpen=false;
-    return;
-  }
-  if(t.closest("#checkoutModal,#orderModal,[role=dialog]") && /إرسال|تأكيد|واتساب|send|submit/i.test(tx)){
-    checkoutOpen=true;
-  }
-},true);
-
-function readStorageFallback(){
-  var out={name:"",phone:"",addr:"",pay:"",notes:"",prodName:"",prodPrice:0};
-  for(var i=0;i<localStorage.length;i++){
-    var raw=localStorage.getItem(localStorage.key(i)||"")||"";
-    if(!raw||raw[0]!=="{")continue;
-    try{
-      var d=JSON.parse(raw);
-      if(!d||typeof d!=="object")continue;
-      out.name=out.name||d.name||d.fullName||d.customerName||"";
-      out.phone=out.phone||d.phone||d.mobile||d.customerPhone||"";
-      out.addr=out.addr||d.address||d.addr||d.customerAddress||"";
-      out.pay=out.pay||d.payment||d.payMethod||"";
-      out.notes=out.notes||d.notes||d.note||"";
-      var pr=d.product||d.currentProduct||d.selectedProduct;
-      if(pr){
-        out.prodName=out.prodName||pr.name||pr.title||"";
-        out.prodPrice=out.prodPrice||num(pr.price||pr.basePrice);
-      }
-    }catch(_){}
-  }
-  return out;
-}
-
-function readModalData(){
-  cacheInputs();
-  var modal=getActiveModal();
-  var root=modal||document;
-  var st=readStorageFallback();
-  var name=lastCust.name||st.name||"";
-  var phone=lastCust.phone||st.phone||"";
-  var addr=lastCust.addr||st.addr||"";
-  var pay=lastCust.pay||st.pay||"الدفع عند الاستلام";
-  var notes=lastCust.notes||st.notes||"";
-
-  var text=root.innerText||"";
-  var prodM=text.match(/(?:المنتج|اسم المنتج)[:\s]+([^\n]+)/);
-  var nameProd=clean(prodM?prodM[1]:"") || lastProd.name || st.prodName || "منتج";
-  if(/منتج محدد/.test(nameProd) && lastProd.name)nameProd=lastProd.name;
-
-  var priceM=text.match(/(?:السعر|سعر المنتج)[:\s]+([\d,]+)/);
-  var base=priceM?num(priceM[1]):(lastProd.price || st.prodPrice || 0);
-
-  var qtyEl=root.querySelector("input[type=number],[id*=qty i],[name*=qty i]");
-  var qtyM=text.match(/(?:الكمية)[:\s]+(\d+)/);
-  var qty=qtyEl?Math.max(1,parseInt(qtyEl.value||"1",10)||1):(qtyM?Math.max(1,parseInt(qtyM[1],10)):1);
-  var loc=findLoc(root);
-  return {nameProd:nameProd,base:base,qty:qty,name:name,phone:phone,addr:addr,pay:pay,notes:notes,loc:loc};
-}
-
-function buildMsg(d){
-  var unit=d.base+(d.base>0?1000:0);
-  var total=unit*d.qty;
-  var lines=[
-    "🛍️ طلب جديد من متجر ركاز",
-    "━━━━━━━━━━━━━━━━━━━━",
-    "📦 المنتجات:",
-    "1. "+d.nameProd,
-    "   • السعر: "+fmt(unit),
-    "   • الكمية: "+d.qty,
-    "   • السعر مع الكمية: "+fmt(total),
-    "━━━━━━━━━━━━━━━━━━━━",
-    "• الإجمالي المطلوب: "+fmt(total)
-  ];
-  if(d.name)lines.push("• الاسم: "+d.name);
-  if(d.phone)lines.push("• الجوال: "+d.phone);
-  if(d.addr)lines.push("• العنوان: "+d.addr);
-  lines.push("• طريقة الدفع: "+d.pay);
-  if(d.loc)lines.push("• الموقع: "+d.loc);
-  if(d.notes)lines.push("• ملاحظات: "+d.notes);
-  return lines.join("\n");
-}
-
-function getPhone(url){
-  var m=(url||"").match(/(?:wa\.me\/|phone=)(\d{7,15})/);
-  if(m)return m[1];
-  return String(window.RK_WA_PHONE||window.WA_PHONE||"").replace(/\D/g,"");
-}
-function makeWaUrl(url){
-  var d=readModalData();
-  var msg=buildMsg(d);
-  var ph=getPhone(url);
-  return (ph?"https://wa.me/"+ph+"?text=":"https://wa.me/?text=")+encodeURIComponent(msg);
-}
-
-var origOpen=window.open;
-window.open=function(url,t,f){
-  if(typeof url==="string"&&/wa\.me|whatsapp\.com/i.test(url)){
-    if(!getActiveModal() && !checkoutOpen)return origOpen.call(window,url,t,f);
-    checkoutOpen=false;
-    location.href=makeWaUrl(url);
-    return null;
-  }
-  return origOpen.call(window,url,t,f);
-};
-document.addEventListener("click",function(e){
-  var a=e.target&&e.target.closest?e.target.closest("a[href]"):null;
-  if(a&&/wa\.me|whatsapp\.com/i.test(a.href||"")){
-    if(!getActiveModal() && !checkoutOpen)return;
-    checkoutOpen=false;
+  var btn=e.target&&e.target.closest?e.target.closest("button,a"):null;
+  if(!btn)return;
+  if(btn.id==="rkSendWa"||btn.id==="rkBtnLoc"||btn.id==="rkCloseModal")return;
+  if(btn.closest("#rkOrderModal"))return;
+  if(btn.closest("#cartModal,.cart-modal,[id*=cart i]"))return;
+  var tx=clean(btn.textContent);
+  if(/اطلب الآن عبر واتساب/i.test(tx)){
     e.preventDefault();
-    location.href=makeWaUrl(a.href);
+    e.stopPropagation();
+    openOrderModal(extractProduct(btn));
   }
 },true);
 
-if(navigator.geolocation){
-  if(navigator.geolocation.getCurrentPosition){
-    var og=navigator.geolocation.getCurrentPosition.bind(navigator.geolocation);
-    navigator.geolocation.getCurrentPosition=function(ok,err,opts){
-      return og(function(pos){if(pos&&pos.coords)setLoc(pos.coords.latitude,pos.coords.longitude);if(ok)ok(pos);},err,opts);
-    };
-  }
-  if(navigator.geolocation.watchPosition){
-    var ow=navigator.geolocation.watchPosition.bind(navigator.geolocation);
-    navigator.geolocation.watchPosition=function(ok,err,opts){
-      return ow(function(pos){if(pos&&pos.coords)setLoc(pos.coords.latitude,pos.coords.longitude);if(ok)ok(pos);},err,opts);
-    };
-  }
+if(navigator.geolocation&&navigator.geolocation.getCurrentPosition){
+  var og=navigator.geolocation.getCurrentPosition.bind(navigator.geolocation);
+  navigator.geolocation.getCurrentPosition=function(ok,err,opts){
+    return og(function(pos){if(pos&&pos.coords)saveLoc(pos.coords.latitude,pos.coords.longitude);if(ok)ok(pos);},err,opts);
+  };
 }
 })();</script>
