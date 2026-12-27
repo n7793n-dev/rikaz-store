@@ -4491,66 +4491,109 @@ document.addEventListener("click",function(e){
 },true);
 })();</script><script id="rk-clear-cart-on-order">(function(){
 var armed = false;
+var PENDING_KEY = "rk_pending_clear_v2";
 
 function clean(v){
   return String(v||"").replace(/\s+/g," ").trim();
+}
+function isCartKey(k){
+  if(!k)return false;
+  if(/rk_cust|customer|loc|theme|lang|wa_phone|pending_clear/i.test(k))return false;
+  return /cart|basket|rikaz|items|products|bag|order_items/i.test(k);
 }
 function clearCartStorage(){
   try{
     var keys=[];
     for(var i=0;i<localStorage.length;i++){
       var k=localStorage.key(i)||"";
-      if(/cart|basket|rikaz_cart/i.test(k) && !/cust|customer|loc|theme|lang/i.test(k)){
-        keys.push(k);
-      }
+      if(isCartKey(k))keys.push(k);
     }
-    keys.forEach(function(k){localStorage.removeItem(k);});
+    keys.forEach(function(k){
+      try{localStorage.setItem(k,"[]");}catch(_){}
+      try{localStorage.removeItem(k);}catch(_){}
+    });
   }catch(_){}
   try{
-    if(Array.isArray(window.cart))window.cart.length=0;
-    if(Array.isArray(window.CART))window.CART.length=0;
-    if(Array.isArray(window.rkCart))window.rkCart.length=0;
-    if(Array.isArray(window.cartItems))window.cartItems.length=0;
+    for(var j=sessionStorage.length-1;j>=0;j--){
+      var sk=sessionStorage.key(j)||"";
+      if(isCartKey(sk))sessionStorage.removeItem(sk);
+    }
+  }catch(_){}
+  try{
+    ["cart","CART","rkCart","rk_cart","cartItems","items"].forEach(function(name){
+      if(Array.isArray(window[name]))window[name].length=0;
+    });
     if(window.state&&Array.isArray(window.state.cart))window.state.cart.length=0;
   }catch(_){}
-  document.querySelectorAll(".cart-count,#cartCount,[data-cart-count]").forEach(function(el){
+  ["renderCart","updateCartUI","updateCartBadge","refreshCart"].forEach(function(fn){
+    try{if(typeof window[fn]==="function")window[fn]();}catch(_){}
+  });
+  document.querySelectorAll(".cart-count,#cartCount,[data-cart-count],.cart-badge,#cartBadge").forEach(function(el){
     el.textContent="0";
   });
+  document.querySelectorAll(".cart-items,#cartItems,.cart-list,#cartList").forEach(function(el){
+    el.innerHTML="";
+  });
+}
+
+function markPendingClear(){
+  try{sessionStorage.setItem(PENDING_KEY,"1");}catch(_){}
+  try{localStorage.setItem(PENDING_KEY,"1");}catch(_){}
+  clearCartStorage();
+}
+
+function consumePendingClear(){
+  var has=false;
+  try{has=sessionStorage.getItem(PENDING_KEY)==="1"||localStorage.getItem(PENDING_KEY)==="1";}catch(_){}
+  if(has){
+    try{sessionStorage.removeItem(PENDING_KEY);}catch(_){}
+    try{localStorage.removeItem(PENDING_KEY);}catch(_){}
+    clearCartStorage();
+    setTimeout(clearCartStorage,250);
+    setTimeout(clearCartStorage,900);
+  }
 }
 
 document.addEventListener("click",function(e){
   var btn=e.target&&e.target.closest?e.target.closest("button,a"):null;
   if(!btn)return;
   var tx=clean(btn.textContent);
-  if(btn.closest("#cartModal,.cart-modal,[id*=cart i],[role=dialog]") && /إرسال|تأكيد|إتمام|طلب|واتساب|send|checkout/i.test(tx)){
+  if(/إرسال|تأكيد|إتمام|طلب|واتساب|send|checkout/i.test(tx)){
     armed=true;
   }
 },true);
 
-function armIfWaUrl(url){
-  if(armed && typeof url==="string" && /wa\.me|whatsapp\.com/i.test(url)){
+function handleWaUrl(url){
+  if(armed && typeof url==="string" && /wa\.me|whatsapp\.com|api\.whatsapp/i.test(url)){
     armed=false;
-    clearCartStorage();
+    markPendingClear();
   }
 }
 
 var origOpen=window.open;
 window.open=function(url,t,f){
-  armIfWaUrl(url);
+  handleWaUrl(url);
   return origOpen.call(window,url,t,f);
 };
 var origAssign=location.assign.bind(location);
 location.assign=function(url){
-  armIfWaUrl(url);
+  handleWaUrl(url);
   return origAssign(url);
 };
 var origReplace=location.replace.bind(location);
 location.replace=function(url){
-  armIfWaUrl(url);
+  handleWaUrl(url);
   return origReplace(url);
 };
 document.addEventListener("click",function(e){
   var a=e.target&&e.target.closest?e.target.closest("a[href]"):null;
-  if(a)armIfWaUrl(a.href||"");
+  if(a)handleWaUrl(a.href||"");
 },true);
+
+window.addEventListener("pageshow",consumePendingClear);
+window.addEventListener("focus",consumePendingClear);
+document.addEventListener("visibilitychange",function(){
+  if(!document.hidden)consumePendingClear();
+});
+consumePendingClear();
 })();</script>
