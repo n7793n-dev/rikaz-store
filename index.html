@@ -4577,6 +4577,70 @@ if(document.readyState==="loading"){
 setTimeout(boot,500);
 setTimeout(boot,1500);
 })();</script>
+
+<style id="rk-subtle-zoom-css">
+body[data-rk-cols="1"] .products-grid,
+body[data-rk-cols="1"] #productsGrid{
+  transform:scale(0.99) !important;
+  transform-origin:top center !important;
+  width:101.01% !important;
+  margin-inline-start:-0.5% !important;
+}
+body[data-rk-cols="2"] .products-grid,
+body[data-rk-cols="2"] #productsGrid{
+  transform:scale(0.975) !important;
+  transform-origin:top center !important;
+  width:102.56% !important;
+  margin-inline-start:-1.28% !important;
+}
+body[data-rk-cols="3"] .products-grid,
+body[data-rk-cols="3"] #productsGrid{
+  transform:scale(0.925) !important;
+  transform-origin:top center !important;
+  width:108.1% !important;
+  margin-inline-start:-4.05% !important;
+}
+body[data-rk-cols="1"] .product-card,
+body[data-rk-cols="2"] .product-card,
+body[data-rk-cols="3"] .product-card{
+  transition:transform .2s ease !important;
+}
+</style>
+<script id="rk-subtle-zoom-js">(function(){
+function syncScaleMargins(){
+  var cols=document.body.getAttribute("data-rk-cols")||"2";
+  var grids=document.querySelectorAll(".products-grid,#productsGrid");
+  grids.forEach(function(g){
+    if(cols==="1"){
+      g.style.transform="scale(0.99)";
+      g.style.transformOrigin="top center";
+      g.style.width="101.01%";
+      g.style.marginInlineStart="-0.5%";
+    }else if(cols==="2"){
+      g.style.transform="scale(0.975)";
+      g.style.transformOrigin="top center";
+      g.style.width="102.56%";
+      g.style.marginInlineStart="-1.28%";
+    }else if(cols==="3"){
+      g.style.transform="scale(0.925)";
+      g.style.transformOrigin="top center";
+      g.style.width="108.1%";
+      g.style.marginInlineStart="-4.05%";
+    }
+  });
+}
+document.addEventListener("click",function(e){
+  if(e.target && e.target.closest && e.target.closest(".rk-grid-btn")){
+    setTimeout(syncScaleMargins,40);
+  }
+});
+if(document.readyState==="loading"){
+  document.addEventListener("DOMContentLoaded",function(){setTimeout(syncScaleMargins,200);});
+}else{
+  setTimeout(syncScaleMargins,200);
+}
+setTimeout(syncScaleMargins,900);
+})();</script>
 </body>
 </html>
 <script id="rk-geo-diag-hook">
