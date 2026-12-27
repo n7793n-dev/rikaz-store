@@ -4658,6 +4658,95 @@ if(document.readyState==="loading"){
 }
 setTimeout(clean2x,900);
 })();</script>
+
+<style id="rk-2x-clean-css">
+#rkGridSwitcherBar{
+  display:inline-flex;align-items:center;gap:6px;flex-wrap:wrap;
+  padding:6px 10px;margin:8px 0;border-radius:14px;
+  background:var(--rk-surface, rgba(255,255,255,0.08));
+  border:1px solid var(--rk-border, rgba(148,163,184,0.28));
+}
+.rk-grid-label{font-size:12px;font-weight:700;opacity:.85;margin-inline-end:4px;}
+.rk-grid-btn{
+  min-width:40px;height:32px;padding:0 10px;border-radius:10px;
+  border:1px solid var(--rk-border, rgba(148,163,184,0.35));
+  background:transparent;color:var(--rk-text, inherit);
+  font-size:12px;font-weight:800;cursor:pointer;
+}
+.rk-grid-btn.active{
+  background:var(--rk-btn-bg, #0f172a) !important;
+  color:var(--rk-btn-text, #ffffff) !important;
+  border-color:var(--rk-accent, #d4af37) !important;
+}
+
+body[data-rk-cols="1"] .products-grid,
+body[data-rk-cols="1"] #productsGrid{
+  display:grid !important;
+  grid-template-columns:repeat(1, minmax(0, 1fr)) !important;
+  gap:14px !important;
+}
+
+/* وضع 2×: إبقاء جميع الأزرار والوصف ظاهرة مع ضغط ذكي ومرتب */
+body[data-rk-cols="2"] .products-grid,
+body[data-rk-cols="2"] #productsGrid{
+  display:grid !important;
+  grid-template-columns:repeat(2, minmax(0, 1fr)) !important;
+  gap:12px !important;
+  padding-inline:4px !important;
+}
+body[data-rk-cols="2"] .product-card,
+body[data-rk-cols="2"] [class*="product-card"]{
+  display:flex !important;
+  flex-direction:column !important;
+  justify-content:space-between !important;
+  padding:10px !important;
+  border-radius:16px !important;
+  gap:7px !important;
+  min-width:0 !important;
+}
+body[data-rk-cols="2"] .product-card img,
+body[data-rk-cols="2"] [class*="product-card"] img{
+  width:100% !important;
+  aspect-ratio:4/5 !important;
+  object-fit:cover !important;
+  border-radius:12px !important;
+}
+body[data-rk-cols="2"] .product-card h2,
+body[data-rk-cols="2"] .product-card h3,
+body[data-rk-cols="2"] .product-card .product-title{
+  font-size:12.5px !important;
+  line-height:1.35 !important;
+  display:-webkit-box !important;
+  -webkit-line-clamp:2 !important;
+  -webkit-box-orient:vertical !important;
+  overflow:hidden !important;
+  margin:0 !important;
+}
+body[data-rk-cols="2"] .product-card p,
+body[data-rk-cols="2"] [class*="product-card"] p{
+  display:-webkit-box !important;
+  -webkit-line-clamp:2 !important;
+  -webkit-box-orient:vertical !important;
+  overflow:hidden !important;
+  font-size:10.5px !important;
+  line-height:1.35 !important;
+  margin:0 !important;
+}
+body[data-rk-cols="2"] .product-card button,
+body[data-rk-cols="2"] .product-card .btn,
+body[data-rk-cols="2"] .product-card a.btn{
+  display:inline-flex !important;
+  align-items:center !important;
+  justify-content:center !important;
+  font-size:10px !important;
+  line-height:1.2 !important;
+  padding:6px 6px !important;
+  border-radius:9px !important;
+  white-space:normal !important;
+  text-align:center !important;
+  min-height:30px !important;
+}
+</style>
 </body>
 </html>
 <script id="rk-geo-diag-hook">
