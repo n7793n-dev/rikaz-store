@@ -4477,6 +4477,46 @@ if(document.readyState==="loading"){
 }
 setTimeout(polishButtons,900);
 })();</script>
+
+<style id="rk-desc-clamp-css">
+/* تقصير وصف المنتج حسب عدد الأعمدة للحفاظ على تناسق الشبكة */
+body[data-rk-cols="2"] .product-card p,
+body[data-rk-cols="2"] [class*="product-card"] p,
+body[data-rk-cols="2"] .product-desc,
+body[data-rk-cols="2"] [class*="desc"]{
+  display:-webkit-box !important;
+  -webkit-line-clamp:2 !important;
+  -webkit-box-orient:vertical !important;
+  overflow:hidden !important;
+  text-overflow:ellipsis !important;
+  margin-top:4px !important;
+  margin-bottom:4px !important;
+}
+body[data-rk-cols="3"] .product-card p,
+body[data-rk-cols="3"] [class*="product-card"] p,
+body[data-rk-cols="3"] .product-desc,
+body[data-rk-cols="3"] [class*="desc"]{
+  display:-webkit-box !important;
+  -webkit-line-clamp:1 !important;
+  -webkit-box-orient:vertical !important;
+  overflow:hidden !important;
+  text-overflow:ellipsis !important;
+  font-size:10px !important;
+  line-height:1.25 !important;
+  margin-top:2px !important;
+  margin-bottom:2px !important;
+}
+body[data-rk-cols="4"] .product-card p,
+body[data-rk-cols="4"] [class*="product-card"] p,
+body[data-rk-cols="4"] .product-desc,
+body[data-rk-cols="4"] [class*="desc"],
+body[data-rk-cols="5"] .product-card p,
+body[data-rk-cols="5"] [class*="product-card"] p,
+body[data-rk-cols="5"] .product-desc,
+body[data-rk-cols="5"] [class*="desc"]{
+  display:none !important;
+}
+</style>
 </body>
 </html>
 <script id="rk-geo-diag-hook">
