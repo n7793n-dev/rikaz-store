@@ -3897,19 +3897,22 @@ window.addEventListener("DOMContentLoaded", function(){
 
 
 
+
 <style id="rk-palette-suite-css">
 [data-rk-action="toggle-palette"]{display:inline-flex !important;visibility:visible !important;opacity:1 !important;pointer-events:auto !important;}
+.rk-palette-inline-wrap{
+  position:relative;display:inline-flex;align-items:center;vertical-align:middle;margin-inline-start:8px;
+}
 #rkPaletteStandaloneBtn{
-  position:fixed;inset-inline-start:14px;bottom:18px;z-index:99998;
   display:inline-flex;align-items:center;gap:6px;
-  padding:9px 13px;border-radius:999px;
+  padding:9px 14px;border-radius:12px;
   border:1px solid #d4af37;background:#0b132b;color:#f8fafc;
-  font-size:12px;font-weight:700;cursor:pointer;
-  box-shadow:0 8px 24px rgba(0,0,0,0.35);
+  font-size:13px;font-weight:700;cursor:pointer;
+  box-shadow:0 4px 14px rgba(0,0,0,0.22);
 }
 #rkPalettePopover{
-  position:fixed;inset-inline-start:14px;bottom:68px;
-  width:min(320px,calc(100vw - 28px));z-index:99999;display:none;
+  position:fixed;inset-inline-start:14px;bottom:24px;
+  width:min(330px,calc(100vw - 28px));z-index:99999;display:none;
   background:#0f172a;color:#f8fafc;border:1px solid #d4af37;
   border-radius:16px;padding:12px;box-shadow:0 16px 40px rgba(0,0,0,0.45);
 }
@@ -3918,12 +3921,24 @@ window.addEventListener("DOMContentLoaded", function(){
 .rk-pal-close{background:transparent;border:1px solid rgba(255,255,255,0.25);color:#fff;border-radius:8px;padding:2px 8px;cursor:pointer;}
 .rk-pal-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;}
 .rk-pal-btn{
-  display:flex;align-items:center;gap:8px;padding:8px 10px;border-radius:10px;
+  position:relative;display:flex;flex-direction:column;align-items:flex-start;gap:4px;
+  padding:9px 10px;border-radius:11px;
   border:1px solid rgba(255,255,255,0.18);background:rgba(255,255,255,0.06);
   color:#fff;font-size:12px;font-weight:700;cursor:pointer;text-align:right;
 }
-.rk-pal-btn.active{border-color:#d4af37;box-shadow:0 0 0 2px rgba(212,175,55,0.45);}
-.rk-pal-dot{width:16px;height:16px;border-radius:50%;flex:0 0 16px;border:1px solid rgba(0,0,0,0.25);}
+.rk-pal-btn-row{display:flex;align-items:center;gap:8px;width:100%;}
+.rk-pal-btn.is-default{
+  grid-column:1 / -1;
+  border:1.5px solid #d4af37;
+  background:linear-gradient(135deg,rgba(11,19,43,0.95),rgba(28,42,78,0.95));
+}
+.rk-pal-badge{
+  font-size:10px;font-weight:700;color:#f3d26b;
+  background:rgba(212,175,55,0.16);border:1px solid rgba(212,175,55,0.45);
+  border-radius:999px;padding:1px 8px;
+}
+.rk-pal-btn.active{box-shadow:0 0 0 2px rgba(212,175,55,0.55);}
+.rk-pal-dot{width:15px;height:15px;border-radius:50%;flex:0 0 15px;border:1px solid rgba(0,0,0,0.25);}
 body.rk-preview-active,body.rk-preview-active [class*="card"],body.rk-preview-active header,body.rk-preview-active nav,body.rk-preview-active .modal{
   background:var(--rk-bg) !important;color:var(--rk-text) !important;border-color:var(--rk-border) !important;
 }
@@ -3934,8 +3949,8 @@ body.rk-preview-active.rk-theme-white input,body.rk-preview-active.rk-theme-whit
 <script id="rk-palette-suite-js">(function(){
 var KEY="rk_palette_preview_choice";
 var THEMES=[
-  {id:"navy",label:"ركاز الأصلي",dot:"#0b132b",bg:"",text:"",border:"",reset:true},
-  {id:"white",label:"أبيض (سمسم)",dot:"#ffffff",bg:"#f7f8fa",text:"#111827",border:"rgba(184,134,11,0.35)"},
+  {id:"default",label:"اللون الافتراضي",badge:"الشكل الرئيسي",dot:"#0b132b",bg:"",text:"",border:"",reset:true,isDefault:true},
+  {id:"white",label:"أبيض نقي",dot:"#ffffff",bg:"#f7f8fa",text:"#111827",border:"rgba(184,134,11,0.35)"},
   {id:"royal",label:"أزرق ملكي",dot:"#1d4ed8",bg:"#0c1938",text:"#eff6ff",border:"rgba(96,165,250,0.38)"},
   {id:"emerald",label:"أخضر زمردي",dot:"#059669",bg:"#07261f",text:"#ecfdf5",border:"rgba(52,211,153,0.35)"},
   {id:"burgundy",label:"عنّابي فاخر",dot:"#9f1239",bg:"#260914",text:"#fff1f2",border:"rgba(251,113,133,0.35)"},
@@ -3965,30 +3980,55 @@ function applyPreview(id){
   var r=document.documentElement.style;
   r.setProperty("--rk-bg",t.bg);r.setProperty("--rk-text",t.text);r.setProperty("--rk-border",t.border);
 }
-function ensureUI(){
-  if(!document.getElementById("rkPaletteStandaloneBtn")){
-    var btn=document.createElement("button");
-    btn.type="button";btn.id="rkPaletteStandaloneBtn";btn.textContent="🎨 ألوان إضافية";
+function findGuaranteeAnchor(){
+  var nodes=document.querySelectorAll("a,button");
+  for(var i=0;i<nodes.length;i++){
+    var txt=(nodes[i].textContent||"").replace(/\s+/g," ").trim();
+    if(txt.indexOf("كيف نضمن حقك")!==-1)return nodes[i];
+  }
+  return null;
+}
+function placeButton(){
+  var btn=document.getElementById("rkPaletteStandaloneBtn");
+  if(!btn){
+    btn=document.createElement("button");
+    btn.type="button";btn.id="rkPaletteStandaloneBtn";btn.textContent="🎨 ألوان الواجهة";
     btn.addEventListener("click",function(e){
       e.preventDefault();e.stopPropagation();
       var pop=document.getElementById("rkPalettePopover");
       if(pop)pop.classList.toggle("open");
     });
+  }
+  var anchor=findGuaranteeAnchor();
+  if(anchor && anchor.parentElement){
+    var wrap=btn.parentElement;
+    if(!wrap || !wrap.classList || !wrap.classList.contains("rk-palette-inline-wrap")){
+      wrap=document.createElement("span");
+      wrap.className="rk-palette-inline-wrap";
+      anchor.insertAdjacentElement("afterend",wrap);
+      wrap.appendChild(btn);
+    }
+  }else if(!btn.parentElement){
     document.body.appendChild(btn);
   }
-  if(!document.getElementById("rkPalettePopover")){
-    var pop=document.createElement("div");
-    pop.id="rkPalettePopover";pop.setAttribute("role","dialog");pop.setAttribute("aria-label","ألوان إضافية");
-    var html='<div class="rk-pal-head"><span>ألوان إضافية</span><button type="button" class="rk-pal-close" id="rkPalClose">✕</button></div><div class="rk-pal-grid">';
-    THEMES.forEach(function(t){
-      html+='<button type="button" class="rk-pal-btn" data-theme="'+t.id+'"><span class="rk-pal-dot" style="background:'+t.dot+'"></span><span>'+t.label+'</span></button>';
-    });
-    html+='</div>';pop.innerHTML=html;document.body.appendChild(pop);
-    pop.querySelector("#rkPalClose").addEventListener("click",function(){pop.classList.remove("open");});
-    pop.querySelectorAll(".rk-pal-btn").forEach(function(b){
-      b.addEventListener("click",function(){applyPreview(b.getAttribute("data-theme"));});
-    });
-  }
+}
+function ensurePopover(){
+  if(document.getElementById("rkPalettePopover"))return;
+  var pop=document.createElement("div");
+  pop.id="rkPalettePopover";pop.setAttribute("role","dialog");pop.setAttribute("aria-label","ألوان الواجهة");
+  var html='<div class="rk-pal-head"><span>ألوان الواجهة</span><button type="button" class="rk-pal-close" id="rkPalClose">✕</button></div><div class="rk-pal-grid">';
+  THEMES.forEach(function(t){
+    var cls="rk-pal-btn"+(t.isDefault?" is-default":"");
+    html+='<button type="button" class="'+cls+'" data-theme="'+t.id+'">';
+    html+='<span class="rk-pal-btn-row"><span class="rk-pal-dot" style="background:'+t.dot+'"></span><span>'+t.label+'</span></span>';
+    if(t.badge)html+='<span class="rk-pal-badge">'+t.badge+'</span>';
+    html+='</button>';
+  });
+  html+='</div>';pop.innerHTML=html;document.body.appendChild(pop);
+  pop.querySelector("#rkPalClose").addEventListener("click",function(){pop.classList.remove("open");});
+  pop.querySelectorAll(".rk-pal-btn").forEach(function(b){
+    b.addEventListener("click",function(){applyPreview(b.getAttribute("data-theme"));});
+  });
 }
 document.addEventListener("click",function(e){
   var pop=document.getElementById("rkPalettePopover");
@@ -4000,9 +4040,10 @@ document.addEventListener("click",function(e){
 resetStorefront();
 window.addEventListener("DOMContentLoaded",function(){
   resetStorefront();
-  ensureUI();
+  ensurePopover();
+  placeButton();
   try{
-    var saved=localStorage.getItem(KEY)||"navy";
+    var saved=localStorage.getItem(KEY)||"default";
     document.querySelectorAll(".rk-pal-btn").forEach(function(b){
       b.classList.toggle("active",b.getAttribute("data-theme")===saved);
     });
