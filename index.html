@@ -4583,27 +4583,29 @@ setTimeout(boot,1500);
 
 
 
+
 <style id="rk-subtle-zoom-css">
+/* تقريب حقيقي (تكبير) للبطاقات في 1× و2× و3× بدون إبعاد */
 body[data-rk-cols="1"] .products-grid,
 body[data-rk-cols="1"] #productsGrid{
-  transform:none !important;
+  transform:scale(1.06) !important;
   transform-origin:top center !important;
-  width:100% !important;
-  margin-inline-start:0 !important;
+  width:94.34% !important;
+  margin-inline:auto !important;
 }
 body[data-rk-cols="2"] .products-grid,
 body[data-rk-cols="2"] #productsGrid{
-  transform:scale(0.97) !important;
+  transform:scale(1.03) !important;
   transform-origin:top center !important;
-  width:103.09% !important;
-  margin-inline-start:-1.545% !important;
+  width:97.09% !important;
+  margin-inline:auto !important;
 }
 body[data-rk-cols="3"] .products-grid,
 body[data-rk-cols="3"] #productsGrid{
-  transform:scale(0.95) !important;
+  transform:scale(1.01) !important;
   transform-origin:top center !important;
-  width:105.26% !important;
-  margin-inline-start:-2.63% !important;
+  width:99% !important;
+  margin-inline:auto !important;
 }
 body[data-rk-cols="1"] .product-card,
 body[data-rk-cols="2"] .product-card,
@@ -4613,22 +4615,19 @@ body[data-rk-cols="3"] .product-card{
 </style>
 <script id="rk-subtle-zoom-js">(function(){
 var MAP={
-  "1":{s:1,w:"100%",m:"0"},
-  "2":{s:0.97,w:"103.09%",m:"-1.545%"},
-  "3":{s:0.95,w:"105.26%",m:"-2.63%"}
+  "1":{s:1.06,w:"94.34%"},
+  "2":{s:1.03,w:"97.09%"},
+  "3":{s:1.01,w:"99%"}
 };
 function syncScale(){
-  var cols=document.body.getAttribute("data-rk-cols")||"2";
-  var cfg=MAP[cols]||MAP["2"];
+  var cols=document.body.getAttribute("data-rk-cols")||"1";
+  var cfg=MAP[cols]||MAP["1"];
   document.querySelectorAll(".products-grid,#productsGrid").forEach(function(g){
-    if(cfg.s===1){
-      g.style.transform="none";
-    }else{
-      g.style.transform="scale("+cfg.s+")";
-      g.style.transformOrigin="top center";
-    }
+    g.style.transform="scale("+cfg.s+")";
+    g.style.transformOrigin="top center";
     g.style.width=cfg.w;
-    g.style.marginInlineStart=cfg.m;
+    g.style.marginInline="auto";
+    g.style.marginInlineStart="auto";
   });
 }
 document.addEventListener("click",function(e){
