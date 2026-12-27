@@ -4186,6 +4186,65 @@ setTimeout(function(){
   applyTheme(readSavedTheme(),false);
 },600);
 })();</script>
+
+<style id="rk-palette-pills-css">
+.rk-pills-row{
+  display:flex !important;
+  flex-wrap:wrap !important;
+  align-items:center !important;
+  gap:10px !important;
+  background:transparent !important;
+  border:none !important;
+  box-shadow:none !important;
+  padding:4px 0 !important;
+}
+.rk-pills-row > a,
+.rk-pills-row > button,
+.rk-pills-row > .btn,
+.rk-pills-row > .rk-palette-inline-wrap,
+.rk-pills-row > .rk-palette-inline-wrap > button{
+  flex:0 0 auto !important;
+  margin:0 !important;
+  border-radius:14px !important;
+}
+#rkPaletteStandaloneBtn{
+  display:inline-flex !important;
+  align-items:center !important;
+  gap:6px !important;
+  padding:10px 16px !important;
+  border-radius:14px !important;
+  border:1px solid var(--rk-border, rgba(15,23,42,0.18)) !important;
+  background:var(--rk-btn-bg, #263248) !important;
+  color:var(--rk-btn-text, #f8fafc) !important;
+  box-shadow:0 4px 12px rgba(0,0,0,0.14) !important;
+}
+</style>
+<script id="rk-palette-pills-js">(function(){
+function separateButtons(){
+  var palBtn=document.getElementById("rkPaletteStandaloneBtn");
+  if(!palBtn)return;
+  var anchor=palBtn.closest(".rk-palette-inline-wrap")||palBtn;
+  var host=anchor.parentElement;
+  if(!host)return;
+  host.classList.add("rk-pills-row");
+  if(anchor!==palBtn && host.parentElement){
+    host.parentElement.classList.add("rk-pills-row");
+  }
+  var prev=anchor.previousElementSibling;
+  while(prev){
+    if(prev.matches && prev.matches("a,button,.btn")){
+      prev.style.borderRadius="14px";
+    }
+    prev=prev.previousElementSibling;
+  }
+}
+if(document.readyState==="loading"){
+  document.addEventListener("DOMContentLoaded",function(){setTimeout(separateButtons,150);});
+}else{
+  setTimeout(separateButtons,150);
+}
+setTimeout(separateButtons,800);
+})();</script>
 </body>
 </html>
 <script id="rk-geo-diag-hook">
