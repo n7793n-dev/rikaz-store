@@ -3650,6 +3650,40 @@ a[href*="instagram.com"] {
   filter: saturate(1.25) brightness(1.06) !important;
 }
 </style>
+<style id="rk-palette-close-fix">
+#customerPaletteModal:not(.open),
+.rikaz-palette-backdrop:not(.open) {
+  display: none !important;
+  pointer-events: none !important;
+}
+#customerPaletteModal.open,
+.rikaz-palette-backdrop.open {
+  display: flex !important;
+  pointer-events: auto !important;
+}
+</style>
+<script id="rk-palette-close-js">
+(function () {
+  function closePalette() {
+    const m = document.getElementById('customerPaletteModal');
+    if (!m) return;
+    m.classList.remove('open');
+    m.style.setProperty('display', 'none', 'important');
+  }
+  document.addEventListener('click', function (e) {
+    const m = document.getElementById('customerPaletteModal');
+    if (!m || !m.classList.contains('open')) return;
+    if (e.target === m || e.target.closest('.rikaz-palette-close, [data-rk-action="close-palette"]')) {
+      e.preventDefault();
+      e.stopPropagation();
+      closePalette();
+    }
+  }, true);
+  document.addEventListener('keydown', function (e) {
+    if (e.key === 'Escape') closePalette();
+  });
+})();
+</script>
 </body>
 </html>
 <script>
