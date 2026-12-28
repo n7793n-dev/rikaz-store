@@ -1346,17 +1346,13 @@ button[class*="cart"], a[class*="cart"], .add-to-cart {
     }
 
     function buildProductGuideHtml(p, boxId) {
-      const hasGuide = p.usageGuide || p.safetyTip || p.afterPurchase;
-      if (!hasGuide) return '';
-      return `
-        <button type="button" data-guide-toggle="${boxId}" class="btn rikaz-guide-btn">دليل الاستفادة من المنتج</button>
-        <div id="${boxId}" class="rikaz-guide-box">
-          ${p.usageGuide ? `<div class="rikaz-guide-section"><span class="rikaz-guide-label">طريقة الاستخدام:</span><span>${escapeHtml(p.usageGuide)}</span></div>` : ''}
-          ${p.safetyTip ? `<div class="rikaz-guide-section"><span class="rikaz-guide-label">تنبيه الاستخدام:</span><span>${escapeHtml(p.safetyTip)}</span></div>` : ''}
-          ${p.afterPurchase ? `<div class="rikaz-guide-section"><span class="rikaz-guide-label">ميزة ما بعد الشراء:</span><span>${escapeHtml(p.afterPurchase)}</span></div>` : ''}
-        </div>
-      `;
-    }
+  const usage = (p.usageGuide || '').trim();
+  const safety = (p.safetyTip || '').trim();
+  const afterP = (p.afterPurchase || '').trim();
+  const fallbackDesc = (p.description || '').trim();
+  if (!usage && !safety && !afterP && !fallbackDesc) return '';
+  return `<button type="button" data-guide-toggle="${boxId}" class="btn rikaz-guide-btn">دليل الاستفادة والاستخدام</button>`;
+}
 
     async function loadFromGoogleSheets() {
     const grid = document.getElementById("productsGrid");
