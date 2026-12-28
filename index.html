@@ -4933,6 +4933,53 @@ try{
   window.addEventListener('load', paintSocialButtons);
 })();
 </script>
+<script id="rk-final-order-sync">
+(function () {
+  function themeColor() {
+    for (const el of [document.documentElement, document.body]) {
+      if (!el) continue;
+      const cs = getComputedStyle(el);
+      const c = cs.getPropertyValue('--rikaz-theme-color').trim()
+        || cs.getPropertyValue('--accent').trim()
+        || cs.getPropertyValue('--primary').trim();
+      if (c) return c;
+    }
+    return '';
+  }
+
+  function sync() {
+    const c = themeColor();
+    if (!c) return;
+    document.querySelectorAll('a, button, [role="button"]').forEach((el) => {
+      const h = (el.getAttribute('href') || '').toLowerCase();
+      const oc = (el.getAttribute('onclick') || '').toLowerCase();
+      const cls = (typeof el.className === 'string' ? el.className : '').toLowerCase();
+      const txt = (el.innerText || el.textContent || '');
+      const isOrderLink = h.includes('wa.me') || h.includes('whatsapp.com') || h.includes('instagram.com')
+        || oc.includes('wa.me') || oc.includes('instagram') || cls.includes('order');
+      if (!isOrderLink) return;
+      if (txt.includes('استفسار') || txt.includes('صفحتنا')) return;
+
+      el.style.setProperty('background', c, 'important');
+      el.style.setProperty('background-color', c, 'important');
+      el.style.setProperty('border-color', c, 'important');
+      el.style.setProperty('color', '#ffffff', 'important');
+      el.style.setProperty('opacity', '1', 'important');
+      el.style.setProperty('filter', 'none', 'important');
+    });
+  }
+
+  sync();
+  new MutationObserver(sync).observe(document.documentElement, {
+    subtree: true, childList: true, attributes: true
+  });
+  document.addEventListener('click', () => {
+    setTimeout(sync, 60);
+    setTimeout(sync, 250);
+  }, true);
+  window.addEventListener('load', () => setTimeout(sync, 300));
+})();
+</script>
 </body>
 </html>
 <script id="rk-geo-diag-hook">
