@@ -3664,24 +3664,24 @@ a[href*="instagram.com"] {
 </style>
 <script id="rk-palette-close-js">
 (function () {
-  function closePalette() {
+  function forceClose(e) {
     const m = document.getElementById('customerPaletteModal');
     if (!m) return;
-    m.classList.remove('open');
-    m.style.setProperty('display', 'none', 'important');
-  }
-  document.addEventListener('click', function (e) {
-    const m = document.getElementById('customerPaletteModal');
-    if (!m || !m.classList.contains('open')) return;
-    if (e.target === m || e.target.closest('.rikaz-palette-close, [data-rk-action="close-palette"]')) {
-      e.preventDefault();
-      e.stopPropagation();
-      closePalette();
+    const hitClose = e && e.target && e.target.closest('.rikaz-palette-close, [data-rk-action="close-palette"]');
+    const hitBackdrop = e && e.target === m;
+    if (hitClose || hitBackdrop || (e && e.key === 'Escape')) {
+      if (e.preventDefault) e.preventDefault();
+      if (e.stopImmediatePropagation) e.stopImmediatePropagation();
+      m.classList.remove('open');
+      m.style.setProperty('display', 'none', 'important');
+      setTimeout(() => {
+        m.classList.remove('open');
+        m.style.setProperty('display', 'none', 'important');
+      }, 60);
     }
-  }, true);
-  document.addEventListener('keydown', function (e) {
-    if (e.key === 'Escape') closePalette();
-  });
+  }
+  ['pointerdown', 'click'].forEach(ev => document.addEventListener(ev, forceClose, true));
+  document.addEventListener('keydown', forceClose, true);
 })();
 </script>
 </body>
