@@ -4245,6 +4245,67 @@ a[href*="instagram.com"] {
 })();
 </script>
 
+
+<script id="rk-card-wa-fix">
+(function(){
+  var WA_PHONE = (typeof WHATSAPP_NUMBER !== "undefined" && WHATSAPP_NUMBER) ? WHATSAPP_NUMBER : "9677785084454";
+
+  function extractCardInfo(btn){
+    var card = btn.closest("article, .product-card, .card, [class*='product'], [data-product-id]") || document.body;
+    var titleEl = card.querySelector("h1, h2, h3, h4, .product-title, [class*='title']");
+    var priceEl = card.querySelector(".price, [class*='price']");
+    var title = (titleEl && titleEl.textContent || "").replace(/\s+/g, " ").trim() || "\u0645\u0646\u062a\u062c";
+    var price = (priceEl && priceEl.textContent || "").replace(/\s+/g, " ").trim() || "";
+    return { title: title, price: price };
+  }
+
+  function buildOrderMessage(info){
+    var lines = [
+      "\u0645\u0631\u062d\u0628\u0627\u064b \u0645\u062a\u062c\u0631 \u0631\u0643\u0627\u0632\u060c \u0623\u0631\u063a\u0628 \u0628\u0637\u0644\u0628:",
+      "* " + info.title + (info.price ? " (" + info.price + ")" : ""),
+      "\u0627\u0644\u062a\u0648\u0635\u064a\u0644: \u0631\u0633\u0648\u0645 \u0627\u0644\u062a\u0648\u0635\u064a\u0644 \u062d\u0633\u0628 \u0645\u0648\u0642\u0639\u0643",
+      "\u0627\u0644\u0625\u062c\u0645\u0627\u0644\u064a: " + (info.price || "\u062d\u0633\u0628 \u0627\u0644\u0633\u0644\u0629")
+    ];
+    if (window.checkoutGeoUrl) {
+      lines.push("\u0645\u0648\u0642\u0639\u064a: " + window.checkoutGeoUrl);
+    }
+    return lines.join("\n");
+  }
+
+  function buildInquiryMessage(info){
+    return [
+      "\u0645\u0631\u062d\u0628\u0627\u064b \u0645\u062a\u062c\u0631 \u0631\u0643\u0627\u0632\u060c \u0644\u062f\u064a \u0627\u0633\u062a\u0641\u0633\u0627\u0631 \u0639\u0646 \u0627\u0644\u0645\u0646\u062a\u062c:",
+      "* " + info.title + (info.price ? " (" + info.price + ")" : "")
+    ].join("\n");
+  }
+
+  function openWa(text){
+    var url = "https://wa.me/" + WA_PHONE + "?text=" + encodeURIComponent(text);
+    window.open(url, "_blank", "noopener,noreferrer");
+  }
+
+  document.addEventListener("click", function(e){
+    var btn = e.target && e.target.closest ? e.target.closest("button, a") : null;
+    if (!btn) return;
+    var label = (btn.textContent || "").replace(/\s+/g, " ").trim();
+    var isOrderWa = label.indexOf("\u0627\u0637\u0644\u0628 \u0627\u0644\u0622\u0646 \u0639\u0628\u0631 \u0648\u0627\u062a\u0633\u0627\u0628") !== -1;
+    var isInquiryWa = label.indexOf("\u0627\u0633\u062a\u0641\u0633\u0627\u0631 \u0639\u0646 \u0627\u0644\u0645\u0646\u062a\u062c") !== -1 && label.indexOf("\u0648\u0627\u062a\u0633\u0627\u0628") !== -1;
+    if (!isOrderWa && !isInquiryWa) return;
+
+    e.preventDefault();
+    e.stopPropagation();
+    if (typeof e.stopImmediatePropagation === "function") e.stopImmediatePropagation();
+
+    var info = extractCardInfo(btn);
+    if (isOrderWa) {
+      openWa(buildOrderMessage(info));
+    } else {
+      openWa(buildInquiryMessage(info));
+    }
+  }, true);
+})();
+</script>
+
 </body>
 </html>
 <script>
