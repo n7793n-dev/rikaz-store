@@ -3327,83 +3327,92 @@ nav a[href*="whatsapp.com"] {
   }
 
   function buildMessage(modal, snap){
-  const fmt = (n) => Number(n || 0).toLocaleString('en-US');
-  const parseNum = (t) => {
-    const m = String(t || '').replace(/,/g, '').match(/(\d+(?:\.\d+)?)/);
+  var BAR = "━━━━━━━━━━━━━━━━━━━━━━";
+  function toNum(v){
+    if (typeof v === "number") return Number.isFinite(v) ? v : 0;
+    var raw = String(v == null ? "" : v).replace(/[٠-٩]/g, function(d){ return String(d.charCodeAt(0) - 1632); });
+    var m = raw.replace(/,/g, "").match(/(\d+(?:\.\d+)?)/);
     return m ? Number(m[1]) : 0;
-  };
-  const bar = '\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501';
+  }
+  function fmt(n){ return Number(n || 0).toLocaleString("en-US"); }
 
-  let storeData = null;
+  var items = [];
   try {
-    if (typeof readStoreCart === 'function') storeData = readStoreCart();
-  } catch (e) {}
-
-  let rawV6 = null;
-  try {
-    rawV6 = JSON.parse(localStorage.getItem('rikaz_store_v6') || 'null');
-  } catch (e) {}
-
-  let rawItems = [];
-  const sources = [
-    storeData && storeData.items,
-    rawV6 && rawV6.cart,
-    rawV6 && rawV6.cartItems,
-    rawV6 && rawV6.items,
-    rawV6 && rawV6.state && rawV6.state.cart,
-    snap && snap.items,
-    window.cart,
-    window.RK_CART
-  ];
-  for (let i = 0; i < sources.length; i++) {
-    if (Array.isArray(sources[i]) && sources[i].length) {
-      rawItems = sources[i];
-      break;
+    if (typeof readStoreCart === "function") {
+      var d = readStoreCart();
+      if (d && Array.isArray(d.items) && d.items.length) items = d.items;
     }
+  } catch (e) {}
+
+  if (!items.length && snap && Array.isArray(snap.items)) items = snap.items;
+
+  if (!items.length) {
+    try {
+      var raw = localStorage.getItem("rikaz_store_v6");
+      if (raw) {
+        var st = JSON.parse(raw);
+        var arr = Array.isArray(st) ? st : ((st && (st.cart || st.cartItems || st.items || (st.state && st.state.cart))) || []);
+        items = arr;
+      }
+    } catch (e) {}
   }
 
-  const items = rawItems.map((it) => {
-    const pr = (it && (it.entry || it.product || it.entryItem)) || it || {};
-    const name = String(it.title || it.name || pr.title || pr.name || '\u0645\u0646\u062a\u062c').trim();
-    const qty = Number(it.qty || it.quantity || it.count || pr.qty || 1) || 1;
-    const price = Number(it.price || pr.price || it.entryPrice || parseNum(it.priceText)) || 0;
-    const total = price * qty;
-    return { name, qty, price, total };
-  });
+  var seen = {};
+  var cleanItems = [];
+  for (var i = 0; i < items.length; i++) {
+    var it = items[i] || {};
+    var pr = it.product || it.entry || it.entryItem || it;
+    var title = String(it.title || it.name || pr.title || pr.name || "").trim();
+    var qty = Math.max(1, toNum(it.qty || it.quantity || it.count || pr.qty || 1));
+    var price = toNum(it.price || pr.price || 0);
+    if (!title || price <= 0) continue;
+    var key = title + "|" + price;
+    if (seen[key]) continue;
+    seen[key] = true;
+    cleanItems.push({ title: title, qty: qty, price: price, total: price * qty });
+  }
 
-  const lines = ['\u{1F6CD}\uFE0F \u0637\u0644\u0628 \u062c\u062f\u064a\u062f \u0645\u0646 \u0645\u062a\u062c\u0631 \u0631\u0643\u0627\u0632', bar, '\u{1F4E6} \u0627\u0644\u0645\u0646\u062a\u062c\u0627\u062a:'];
-  let subtotal = 0;
-  if (items.length) {
-    items.forEach((it, i) => {
-      subtotal += it.total;
-      lines.push(`${i + 1}. ${it.name}`);
-      lines.push(`\u2022 \u0627\u0644\u0633\u0639\u0631: ${fmt(it.price)} \u0631.\u064a`);
-      lines.push(`\u2022 \u0627\u0644\u0643\u0645\u064a\u0629: ${it.qty}`);
-      lines.push(`\u2022 \u0627\u0644\u0633\u0639\u0631 \u0645\u0639 \u0627\u0644\u0643\u0645\u064a\u0629: ${fmt(it.total)} \u0631.\u064a`);
+  var name = "", phone = "", address = "", payment = "الدفع عند الاستلام";
+  try {
+    var root = modal || document;
+    root.querySelectorAll("input, textarea, select").forEach(function(el){
+      var v = String(el.value || "").trim();
+      if (!v) return;
+      var k = ((el.getAttribute("placeholder") || "") + " " + (el.getAttribute("aria-label") || "") + " " + (el.name || "") + " " + (el.id || "")).toLowerCase();
+      if (el.tagName === "SELECT") payment = v;
+      else if (k.indexOf("الاسم") !== -1 || k.indexOf("name") !== -1) name = v;
+      else if (el.type === "tel" || k.indexOf("phone") !== -1 || k.indexOf("الجوال") !== -1) phone = v;
+      else if (k.indexOf("العنوان") !== -1 || k.indexOf("address") !== -1) address = v;
     });
+  } catch (e) {}
+
+  var lines = ["🛍️ طلب جديد من متجر ركاز", BAR, "📦 المنتجات:"];
+  var sum = 0;
+  if (cleanItems.length) {
+    for (var j = 0; j < cleanItems.length; j++) {
+      var x = cleanItems[j];
+      sum += x.total;
+      lines.push((j + 1) + ". " + x.title);
+      lines.push("• السعر: " + fmt(x.price) + " ر.ي");
+      lines.push("• الكمية: " + x.qty);
+      lines.push("• السعر مع الكمية: " + fmt(x.total) + " ر.ي");
+    }
   } else {
-    lines.push('\u2022 \u0631\u0627\u062c\u0639 \u0633\u0644\u0629 \u0627\u0644\u0645\u0634\u062a\u0631\u064a\u0627\u062a');
+    lines.push("• راجع سلة المشتريات");
   }
 
-  const bodyText = (modal && modal.innerText) || document.body.innerText || '';
-  const mTotal = bodyText.match(/\u0627\u0644\u0625\u062c\u0645\u0627\u0644\u064a \u0627\u0644\u0645\u0637\u0644\u0648\u0628[^\d]*([\d,]+)/);
-  const totalVal = subtotal > 0 ? subtotal : (mTotal ? parseNum(mTotal[1]) : Number((storeData && storeData.total) || (snap && snap.total) || 0));
+  var loc = "";
+  try { loc = localStorage.getItem("rk_cart_location") || ""; } catch (e) {}
 
-  const nameVal = (modal && (modal.querySelector('[name*="name"],[placeholder*="\u0627\u0644\u0627\u0633\u0645"]')?.value || '') || (snap && snap.name) || '').trim();
-  const phoneVal = (modal && (modal.querySelector('[type="tel"],[name*="phone"],[placeholder*="\u0627\u0644\u062c\u0648\u0627\u0644"],[placeholder*="77"]')?.value || '') || (snap && snap.phone) || '').trim();
-  const addrVal = (modal && (modal.querySelector('[name*="addr"],[placeholder*="\u0627\u0644\u0639\u0646\u0648\u0627\u0646"],[placeholder*="\u0627\u0644\u062d\u064a"]')?.value || '') || (snap && snap.address) || '').trim();
-  const payVal = (modal && (modal.querySelector('select')?.value || '') || (snap && snap.payment) || '\u0627\u0644\u062f\u0641\u0639 \u0639\u0646\u062f \u0627\u0644\u0627\u0633\u062a\u0644\u0627\u0645').trim();
-  const locVal = localStorage.getItem('rk_cart_location') || (snap && snap.location) || '';
-
-  lines.push(bar);
-  lines.push(`\u2022 \u0627\u0644\u0625\u062c\u0645\u0627\u0644\u064a \u0627\u0644\u0645\u0637\u0644\u0648\u0628: ${fmt(totalVal)} \u0631.\u064a`);
-  lines.push(`\u2022 \u0627\u0644\u0627\u0633\u0645: ${nameVal || '\u063a\u064a\u0631 \u0645\u062d\u062f\u062f'}`);
-  if (phoneVal) lines.push(`\u2022 \u0627\u0644\u062c\u0648\u0627\u0644: ${phoneVal}`);
-  if (addrVal) lines.push(`\u2022 \u0627\u0644\u0639\u0646\u0648\u0627\u0646: ${addrVal}`);
-  lines.push(`\u2022 \u0637\u0631\u064a\u0642\u0629 \u0627\u0644\u062f\u0641\u0639: ${payVal}`);
-  if (locVal) lines.push(`\u2022 \u0627\u0644\u0645\u0648\u0642\u0639: ${locVal}`);
-  lines.push('\u2022 \u0645\u0644\u0627\u062d\u0638\u0629: \u0633\u0639\u0631 \u0627\u0644\u062a\u0648\u0635\u064a\u0644 \u064a\u062d\u062f\u062f \u062d\u0633\u0628 \u0627\u0644\u0645\u062d\u0627\u0641\u0638\u0629 (\u0645\u0646\u0641\u0635\u0644 \u0639\u0646 \u0633\u0639\u0631 \u0627\u0644\u0645\u0646\u062a\u062c\u0627\u062a).');
-  return lines.join('\n');
+  lines.push(BAR);
+  lines.push("• الإجمالي المطلوب: " + fmt(sum) + " ر.ي");
+  lines.push("• الاسم: " + (name || "غير محدد"));
+  if (phone) lines.push("• الجوال: " + phone);
+  if (address) lines.push("• العنوان: " + address);
+  lines.push("• طريقة الدفع: " + payment);
+  if (loc) lines.push("• الموقع: " + loc);
+  lines.push("• ملاحظة: سعر التوصيل يحدد حسب المحافظة (منفصل عن سعر المنتجات).");
+  return lines.join("\n");
 })();
 </script>
 <!-- /RIKAZ_CART_STORE_V6 -->
@@ -4144,135 +4153,5 @@ document.addEventListener('touchend',function(e){
     box.style.setProperty('display', isOpen ? 'none' : 'block', 'important');
     e.preventDefault();
     e.stopImmediatePropagation();
-  }, true);
-})();</script>
-<!-- //RK_FINAL_WA_FIX// -->
-<script>(function(){
-  if (window.__RK_WA_CLEAN_DONE__) return;
-  window.__RK_WA_CLEAN_DONE__ = true;
-
-  var BAR = "━━━━━━━━━━━━━━━━━━━━━━";
-
-  function num(v){
-    if (typeof v === "number") return Number.isFinite(v) ? v : 0;
-    var t = String(v == null ? "" : v).replace(/[٠-٩]/g, function(d){ return String(d.charCodeAt(0) - 1632); });
-    var m = t.replace(/,/g, "").match(/(\d+(?:\.\d+)?)/);
-    return m ? Number(m[1]) : 0;
-  }
-
-  function fmt(n){
-    return Number(n || 0).toLocaleString("en-US");
-  }
-
-  function getItems(){
-    var list = [];
-    try {
-      if (typeof readStoreCart === "function") {
-        var d = readStoreCart();
-        if (d && Array.isArray(d.items) && d.items.length) {
-          list = d.items;
-        }
-      }
-    } catch (e) {}
-
-    if (!list.length) {
-      try {
-        var st = JSON.parse(localStorage.getItem("rikaz_store_v6") || "null");
-        var arr = Array.isArray(st) ? st : ((st && (st.cart || st.cartItems || st.items || (st.state && st.state.cart))) || []);
-        list = arr;
-      } catch (e) {}
-    }
-
-    var seen = {};
-    var out = [];
-    for (var i = 0; i < list.length; i++) {
-      var it = list[i] || {};
-      var pr = it.product || it.entry || it.entryItem || it;
-      var title = String(it.title || it.name || pr.title || pr.name || "").trim();
-      var qty = Math.max(1, num(it.qty || it.quantity || it.count || pr.qty || 1));
-      var price = num(it.price || pr.price || 0);
-      if (!title || price <= 0) continue;
-      var key = title + "|" + price;
-      if (seen[key]) continue;
-      seen[key] = true;
-      out.push({ title: title, qty: qty, price: price, total: price * qty });
-    }
-
-    if (out.length) window.__RK_WA_CACHE__ = out;
-    return out.length ? out : (window.__RK_WA_CACHE__ || []);
-  }
-
-  function getCustomer(){
-    var info = { name: "", phone: "", address: "", payment: "الدفع عند الاستلام" };
-    try {
-      document.querySelectorAll("input, textarea, select").forEach(function(el){
-        var v = String(el.value || "").trim();
-        if (!v) return;
-        var k = ((el.getAttribute("placeholder") || "") + " " + (el.getAttribute("aria-label") || "") + " " + (el.name || "") + " " + (el.id || "")).toLowerCase();
-        if (el.tagName === "SELECT") info.payment = v;
-        else if (k.indexOf("الاسم") !== -1 || k.indexOf("name") !== -1) info.name = v;
-        else if (el.type === "tel" || k.indexOf("phone") !== -1 || k.indexOf("الجوال") !== -1) info.phone = v;
-        else if (k.indexOf("العنوان") !== -1 || k.indexOf("address") !== -1) info.address = v;
-      });
-    } catch (e) {}
-    return info;
-  }
-
-  function buildOrderMessage(){
-    var items = getItems();
-    var info = getCustomer();
-    var lines = ["🛍️ طلب جديد من متجر ركاز", BAR, "📦 المنتجات:"];
-    var sum = 0;
-
-    if (items.length) {
-      for (var i = 0; i < items.length; i++) {
-        var it = items[i];
-        sum += it.total;
-        lines.push((i + 1) + ". " + it.title);
-        lines.push("• السعر: " + fmt(it.price) + " ر.ي");
-        lines.push("• الكمية: " + it.qty);
-        lines.push("• السعر مع الكمية: " + fmt(it.total) + " ر.ي");
-      }
-    } else {
-      lines.push("• راجع سلة المشتريات");
-    }
-
-    var loc = "";
-    try { loc = localStorage.getItem("rk_cart_location") || ""; } catch (e) {}
-
-    lines.push(BAR);
-    lines.push("• الإجمالي المطلوب: " + fmt(sum) + " ر.ي");
-    lines.push("• الاسم: " + (info.name || "غير محدد"));
-    if (info.phone) lines.push("• الجوال: " + info.phone);
-    if (info.address) lines.push("• العنوان: " + info.address);
-    lines.push("• طريقة الدفع: " + info.payment);
-    if (loc) lines.push("• الموقع: " + loc);
-    lines.push("• ملاحظة: سعر التوصيل يحدد حسب المحافظة (منفصل عن سعر المنتجات).");
-    return lines.join("\n");
-  }
-
-  function isWa(u){
-    return typeof u === "string" && /(wa\.me|whatsapp\.com|api\.whatsapp\.com|whatsapp:)/i.test(u);
-  }
-
-  function patchWaUrl(u){
-    if (!isWa(u)) return u;
-    var items = getItems();
-    if (!items.length) return u;
-    var encoded = encodeURIComponent(buildOrderMessage());
-    if (/([?&])text=/.test(u)) return u.replace(/([?&])text=[^&]*/, "$1text=" + encoded);
-    return u + (u.indexOf("?") === -1 ? "?" : "&") + "text=" + encoded;
-  }
-
-  var rawOpen = window.open;
-  if (typeof rawOpen === "function") {
-    window.open = function(u, t, f){
-      return rawOpen.call(window, patchWaUrl(u), t, f);
-    };
-  }
-
-  document.addEventListener("click", function(e){
-    var a = e.target && e.target.closest ? e.target.closest("a[href]") : null;
-    if (a && isWa(a.href)) a.href = patchWaUrl(a.href);
   }, true);
 })();</script>
