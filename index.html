@@ -4152,7 +4152,8 @@ document.addEventListener('touchend',function(e){
   const fmt = (n) => Number(n || 0).toLocaleString('en-US');
   const num = (v) => {
     if (typeof v === 'number') return Number.isFinite(v) ? v : 0;
-    const m = String(v ?? '').replace(/,/g, '').match(/(\d+(?:\.\d+)?)/);
+    const raw = String(v ?? '').replace(/[\u0660-\u0669]/g, d => String(d.charCodeAt(0) - 0x0660));
+    const m = raw.replace(/,/g, '').match(/(\d+(?:\.\d+)?)/);
     return m ? Number(m[1]) : 0;
   };
 
@@ -4282,8 +4283,12 @@ document.addEventListener('touchend',function(e){
     return lines.join('\n');
   }
 
+  function isWaUrl(url){
+    return typeof url === 'string' && /(wa\.me|whatsapp\.com|api\.whatsapp\.com|whatsapp:|intent:)/i.test(url);
+  }
+
   function patchUrl(url){
-    if (typeof url !== 'string' || !/(wa\.me|whatsapp\.com|api\.whatsapp\.com|whatsapp:|intent:)/i.test(url)) return url;
+    if (!isWaUrl(url)) return url;
     const enc = encodeURIComponent(buildFinalMessage());
     if (/([?&])text=/.test(url)) return url.replace(/([?&])text=[^&]*/, '$1text=' + enc);
     return url + (url.indexOf('?') === -1 ? '?' : '&') + 'text=' + enc;
@@ -4294,9 +4299,18 @@ document.addEventListener('touchend',function(e){
     return origOpen(patchUrl(url), target, features);
   };
 
+  if (window.location && typeof window.location.assign === 'function') {
+    const origAssign = window.location.assign.bind(window.location);
+    window.location.assign = function(url){ return origAssign(patchUrl(url)); };
+  }
+  if (window.location && typeof window.location.replace === 'function') {
+    const origReplace = window.location.replace.bind(window.location);
+    window.location.replace = function(url){ return origReplace(patchUrl(url)); };
+  }
+
   document.addEventListener('click', function(e){
     const a = e.target && e.target.closest ? e.target.closest('a[href]') : null;
-    if (a && /(wa\.me|whatsapp\.com|api\.whatsapp\.com|whatsapp:|intent:)/i.test(a.href)) {
+    if (a && isWaUrl(a.href)) {
       a.href = patchUrl(a.href);
     }
   }, true);
