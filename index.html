@@ -4148,30 +4148,30 @@ document.addEventListener('touchend',function(e){
 })();</script>
 <!-- //RK_FINAL_WA_FIX// -->
 <script>(function(){
-  if (window.__RK_WA_LOCKED_V3__) return;
-  window.__RK_WA_LOCKED_V3__ = true;
+  if (window.__RK_WA_V4__) return;
+  window.__RK_WA_V4__ = true;
 
-  var BAR = '\u2501'.repeat(22);
+  var BAR = "━━━━━━━━━━━━━━━━━━━━━━";
 
   function toNum(v){
-    if (typeof v === 'number') return Number.isFinite(v) ? v : 0;
-    var raw = String(v == null ? '' : v).replace(/[\u0660-\u0669]/g, function(d){ return String(d.charCodeAt(0) - 0x0660); });
-    var m = raw.replace(/,/g, '').match(/(\d+(?:\.\d+)?)/);
+    if (typeof v === "number") return Number.isFinite(v) ? v : 0;
+    var raw = String(v == null ? "" : v).replace(/[٠-٩]/g, function(d){ return String(d.charCodeAt(0) - 1632); });
+    var m = raw.replace(/,/g, "").match(/(\d+(?:\.\d+)?)/);
     return m ? Number(m[1]) : 0;
   }
 
   function fmt(n){
-    return Number(n || 0).toLocaleString('en-US');
+    return Number(n || 0).toLocaleString("en-US");
   }
 
   function readItems(){
     var items = [];
     try {
-      if (typeof readStoreCart === 'function') {
+      if (typeof readStoreCart === "function") {
         var d = readStoreCart();
         if (d && Array.isArray(d.items) && d.items.length) {
           items = d.items.map(function(it){
-            var title = String((it && (it.title || it.name)) || '').trim();
+            var title = String((it && (it.title || it.name)) || "").trim();
             var qty = Math.max(1, toNum(it && it.qty) || 1);
             var price = toNum(it && it.price);
             return { name: title, qty: qty, price: price, total: price * qty };
@@ -4182,13 +4182,13 @@ document.addEventListener('touchend',function(e){
 
     if (!items.length) {
       try {
-        var raw = localStorage.getItem('rikaz_store_v6');
+        var raw = localStorage.getItem("rikaz_store_v6");
         if (raw) {
           var st = JSON.parse(raw);
           var arr = Array.isArray(st) ? st : ((st && (st.cart || st.cartItems || st.items || (st.state && st.state.cart))) || []);
           items = arr.map(function(entry){
             var pr = (entry && (entry.product || entry.entry || entry.entryItem)) || entry || {};
-            var title = String(pr.title || pr.name || entry.title || entry.name || '').trim();
+            var title = String(pr.title || pr.name || entry.title || entry.name || "").trim();
             var qty = Math.max(1, toNum(entry.qty || entry.quantity || entry.count || pr.qty || 1));
             var price = toNum(pr.price || entry.price || 0);
             return { name: title, qty: qty, price: price, total: price * qty };
@@ -4205,16 +4205,16 @@ document.addEventListener('touchend',function(e){
   }
 
   function readForm(){
-    var name = '', phone = '', address = '', payment = '\u0627\u0644\u062f\u0641\u0639 \u0639\u0646\u062f \u0627\u0644\u0627\u0633\u062a\u0644\u0627\u0645';
+    var name = "", phone = "", address = "", payment = "الدفع عند الاستلام";
     try {
-      document.querySelectorAll('input, textarea, select').forEach(function(el){
-        var v = String(el.value || '').trim();
+      document.querySelectorAll("input, textarea, select").forEach(function(el){
+        var v = String(el.value || "").trim();
         if (!v) return;
-        var k = ((el.getAttribute('placeholder') || '') + ' ' + (el.getAttribute('aria-label') || '') + ' ' + (el.name || '') + ' ' + (el.id || '')).toLowerCase();
-        if (el.tagName === 'SELECT') payment = v;
-        else if (k.indexOf('\u0627\u0644\u0627\u0633\u0645') !== -1 || k.indexOf('name') !== -1) name = v;
-        else if (el.type === 'tel' || k.indexOf('phone') !== -1 || k.indexOf('\u0627\u0644\u062c\u0648\u0627\u0644') !== -1 || k.indexOf('77') !== -1 || k.indexOf('78') !== -1) phone = v;
-        else if (k.indexOf('\u0627\u0644\u0639\u0646\u0648\u0627\u0646') !== -1 || k.indexOf('address') !== -1) address = v;
+        var k = ((el.getAttribute("placeholder") || "") + " " + (el.getAttribute("aria-label") || "") + " " + (el.name || "") + " " + (el.id || "")).toLowerCase();
+        if (el.tagName === "SELECT") payment = v;
+        else if (k.indexOf("الاسم") !== -1 || k.indexOf("name") !== -1) name = v;
+        else if (el.type === "tel" || k.indexOf("phone") !== -1 || k.indexOf("الجوال") !== -1 || k.indexOf("77") !== -1 || k.indexOf("78") !== -1) phone = v;
+        else if (k.indexOf("العنوان") !== -1 || k.indexOf("address") !== -1) address = v;
       });
     } catch (e) {}
     return { name: name, phone: phone, address: address, payment: payment };
@@ -4223,50 +4223,52 @@ document.addEventListener('touchend',function(e){
   function buildMsg(){
     var items = readItems();
     var info = readForm();
-    var lines = ['\u{1F6CD}\uFE0F \u0637\u0644\u0628 \u062c\u062f\u064a\u062f \u0645\u0646 \u0645\u062a\u062c\u0631 \u0631\u0643\u0627\u0632', BAR, '\u{1F4E6} \u0627\u0644\u0645\u0646\u062a\u062c\u0627\u062a:'];
+    var lines = ["🛍️ طلب جديد من متجر ركاز", BAR, "📦 المنتجات:"];
     var sum = 0;
+
     if (items.length) {
       items.forEach(function(it, i){
         sum += it.total;
-        lines.push((i + 1) + '. ' + it.name);
-        lines.push('\u2022 \u0627\u0644\u0633\u0639\u0631: ' + fmt(it.price) + ' \u0631.\u064a');
-        lines.push('\u2022 \u0627\u0644\u0643\u0645\u064a\u0629: ' + it.qty);
-        lines.push('\u2022 \u0627\u0644\u0633\u0639\u0631 \u0645\u0639 \u0627\u0644\u0643\u0645\u064a\u0629: ' + fmt(it.total) + ' \u0631.\u064a');
+        lines.push((i + 1) + ". " + it.name);
+        lines.push("• السعر: " + fmt(it.price) + " ر.ي");
+        lines.push("• الكمية: " + it.qty);
+        lines.push("• السعر مع الكمية: " + fmt(it.total) + " ر.ي");
       });
     } else {
-      lines.push('\u2022 \u0631\u0627\u062c\u0639 \u0633\u0644\u0629 \u0627\u0644\u0645\u0634\u062a\u0631\u064a\u0627\u062a');
+      lines.push("• راجع سلة المشتريات");
     }
-    var loc = '';
-    try { loc = localStorage.getItem('rk_cart_location') || ''; } catch (e) {}
+
+    var loc = "";
+    try { loc = localStorage.getItem("rk_cart_location") || ""; } catch (e) {}
     lines.push(BAR);
-    lines.push('\u2022 \u0627\u0644\u0625\u062c\u0645\u0627\u0644\u064a \u0627\u0644\u0645\u0637\u0644\u0648\u0628: ' + fmt(sum) + ' \u0631.\u064a');
-    lines.push('\u2022 \u0627\u0644\u0627\u0633\u0645: ' + (info.name || '\u063a\u064a\u0631 \u0645\u062d\u062f\u062f'));
-    if (info.phone) lines.push('\u2022 \u0627\u0644\u062c\u0648\u0627\u0644: ' + info.phone);
-    if (info.address) lines.push('\u2022 \u0627\u0644\u0639\u0646\u0648\u0627\u0646: ' + info.address);
-    lines.push('\u2022 \u0637\u0631\u064a\u0642\u0629 \u0627\u0644\u062f\u0641\u0639: ' + info.payment);
-    if (loc) lines.push('\u2022 \u0627\u0644\u0645\u0648\u0642\u0639: ' + loc);
-    lines.push('\u2022 \u0645\u0644\u0627\u062d\u0638\u0629: \u0633\u0639\u0631 \u0627\u0644\u062a\u0648\u0635\u064a\u0644 \u064a\u062d\u062f\u062f \u062d\u0633\u0628 \u0627\u0644\u0645\u062d\u0627\u0641\u0638\u0629 (\u0645\u0646\u0641\u0635\u0644 \u0639\u0646 \u0633\u0639\u0631 \u0627\u0644\u0645\u0646\u062a\u062c\u0627\u062a).');
-    return lines.join('\n');
+    lines.push("• الإجمالي المطلوب: " + fmt(sum) + " ر.ي");
+    lines.push("• الاسم: " + (info.name || "غير محدد"));
+    if (info.phone) lines.push("• الجوال: " + info.phone);
+    if (info.address) lines.push("• العنوان: " + info.address);
+    lines.push("• طريقة الدفع: " + info.payment);
+    if (loc) lines.push("• الموقع: " + loc);
+    lines.push("• ملاحظة: سعر التوصيل يحدد حسب المحافظة (منفصل عن سعر المنتجات).");
+    return lines.join("\n");
   }
 
   function isWa(u){
-    return typeof u === 'string' && /(wa\.me|whatsapp\.com|api\.whatsapp\.com|whatsapp:|intent:)/i.test(u);
+    return typeof u === "string" && /(wa\.me|whatsapp\.com|api\.whatsapp\.com|whatsapp:|intent:)/i.test(u);
   }
 
   function fixUrl(u){
     if (!isWa(u)) return u;
     var enc = encodeURIComponent(buildMsg());
-    if (/([?&])text=/.test(u)) return u.replace(/([?&])text=[^&]*/, '$1text=' + enc);
-    return u + (u.indexOf('?') === -1 ? '?' : '&') + 'text=' + enc;
+    if (/([?&])text=/.test(u)) return u.replace(/([?&])text=[^&]*/, "$1text=" + enc);
+    return u + (u.indexOf("?") === -1 ? "?" : "&") + "text=" + enc;
   }
 
   var origOpen = window.open;
-  if (typeof origOpen === 'function') {
+  if (typeof origOpen === "function") {
     window.open = function(u, t, f){ return origOpen.call(window, fixUrl(u), t, f); };
   }
 
-  document.addEventListener('click', function(e){
-    var a = e.target && e.target.closest ? e.target.closest('a[href]') : null;
+  document.addEventListener("click", function(e){
+    var a = e.target && e.target.closest ? e.target.closest("a[href]") : null;
     if (a && isWa(a.href)) a.href = fixUrl(a.href);
   }, true);
 })();</script>
