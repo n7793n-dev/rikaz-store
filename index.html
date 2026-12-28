@@ -901,6 +901,24 @@ button[class*="cart"], a[class*="cart"], .add-to-cart {
   color: #0b1120 !important;
 }
 </style>
+<style id="rk-final-theme-css">
+.customer-palette-btn,
+.rikaz-guide-btn,
+.btn-wa,
+.btn-ig,
+.btn-ig-card,
+.btn-accent,
+a[href*="wa.me"],
+a[href*="whatsapp.com"],
+a[href*="instagram.com"] {
+  background: var(--rikaz-theme-color, var(--accent)) !important;
+  background-color: var(--rikaz-theme-color, var(--accent)) !important;
+  border-color: var(--rikaz-theme-color, var(--accent)) !important;
+  color: #ffffff !important;
+  opacity: 1 !important;
+  filter: none !important;
+}
+</style>
 </head>
 <body>
 <h1 class="rk-seo-h1">متجر ركاز</h1><!-- RIKAZ_H1_SEO -->
@@ -3605,62 +3623,6 @@ nav a[href*="whatsapp.com"] {
 </script>
 
 
-<style id="rk-theme-vars-btns">
-.btn-wa, .btn-ig, .btn-ig-card,
-a[href*="wa.me"], a[href*="whatsapp.com"], a[href*="instagram.com"] {
-  background: var(--rikaz-theme-color, var(--accent)) !important;
-  border-color: var(--rikaz-theme-color, var(--accent)) !important;
-  color: #070d19 !important;
-  opacity: 1 !important;
-  filter: none !important;
-}
-</style>
-<style id="rk-guide-cart-glow">
-[data-rk-guide-visible="1"],
-.guide-btn, .product-guide, [class*="guide"], [class*="benefit"] {
-  display: flex !important;
-  visibility: visible !important;
-  opacity: 1 !important;
-}
-[data-rk-cart-lit="1"],
-.cart-btn, .btn-cart, [class*="cart-btn"], [class*="add-to-cart"],
-.btn-wa, .btn-ig, .btn-ig-card,
-a[href*="wa.me"], a[href*="whatsapp.com"], a[href*="instagram.com"] {
-  opacity: 1 !important;
-  filter: saturate(1.45) brightness(1.12) !important;
-  box-shadow: 0 0 0 1.5px var(--rikaz-theme-color, var(--accent)), 0 6px 18px color-mix(in srgb, var(--rikaz-theme-color, var(--accent)) 45%, transparent) !important;
-  font-weight: 800 !important;
-}
-</style>
-<script id="rk-guide-cart-sync">
-(function () {
-  function run() {
-    const root = document.documentElement;
-    const cs = getComputedStyle(root);
-    const theme = cs.getPropertyValue('--rikaz-theme-color').trim() || cs.getPropertyValue('--accent').trim() || '';
-    document.querySelectorAll('a, button, [role="button"], div, span').forEach((el) => {
-      if (el.children.length > 5) return;
-      const t = (el.textContent || '').replace(/\s+/g, ' ').trim();
-      const cls = (typeof el.className === 'string' ? el.className : '').toLowerCase();
-      if (t.includes('دليل الاستفادة') || cls.includes('guide') || cls.includes('benefit')) {
-        el.removeAttribute('data-rk-hidden-guide');
-        el.setAttribute('data-rk-guide-visible', '1');
-        el.style.removeProperty('display');
-        el.style.setProperty('opacity', '1', 'important');
-      }
-      if (t.includes('السلة') || t.includes('للسلة') || cls.includes('cart') || cls.includes('wa') || cls.includes('ig')) {
-        el.setAttribute('data-rk-cart-lit', '1');
-        if (theme) {
-          el.style.setProperty('border-color', theme, 'important');
-        }
-      }
-    });
-  }
-  run();
-  window.addEventListener('load', () => setTimeout(run, 250));
-  document.addEventListener('click', () => setTimeout(run, 120), true);
-})();
-</script>
 </body>
 </html>
 <script>
