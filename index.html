@@ -4231,3 +4231,71 @@ document.addEventListener('touchend',function(e){
     sendExactWhatsApp(btn, e);
   }, true);
 })();</script>
+<!-- //RK_WA_FORCE_JS// -->
+<script>(function(){
+  function fmtNum(n){ n = Number(n || 0); return isNaN(n) ? '0' : n.toLocaleString('en-US'); }
+  function parsePrice(t){ var m = (t || '').replace(/,/g,'').match(/(\d+(?:\.\d+)?)/); return m ? Number(m[1]) : 0; }
+
+  function buildMsg(){
+    var cart = Array.isArray(window.cart) ? window.cart : (Array.isArray(window.RK_CART) ? window.RK_CART : []);
+    var items = [], subtotal = 0;
+    cart.forEach(function(it){
+      var qty = Number(it.qty || it.quantity || 1);
+      var price = Number(it.price || 0);
+      var total = price * qty;
+      subtotal += total;
+      items.push({name: it.name || 'منتج', qty: qty, price: price, total: total});
+    });
+
+    var name = '', phone = '', address = '', payment = 'الدفع عند الاستلام';
+    document.querySelectorAll('input, textarea, select').forEach(function(inp){
+      var v = (inp.value || '').trim();
+      if (!v) return;
+      var k = (inp.getAttribute('placeholder') || '') + ' ' + (inp.name || '') + ' ' + (inp.id || '');
+      if (inp.tagName === 'SELECT') payment = v;
+      else if (/الاسم|name/i.test(k)) name = v;
+      else if (/الجوال|هاتف|77|78|phone|tel/i.test(k) || inp.type === 'tel') phone = v;
+      else if (/العنوان|الحي|محافظة|address/i.test(k)) address = v;
+    });
+
+    var mTotal = (document.body.innerText || '').match(/الإجمالي المطلوب[^\d]*([\d,]+)/);
+    var grand = subtotal > 0 ? subtotal : (mTotal ? parsePrice(mTotal[1]) : 0);
+    var loc = localStorage.getItem('rk_cart_location') || '';
+    var bar = '━━━━━━━━━━━━━━━━━━━━━━';
+    var lines = ['🛍️ طلب جديد من متجر ركاز', bar, '📦 المنتجات:'];
+    if (items.length) {
+      items.forEach(function(it, i){
+        lines.push((i+1) + '. ' + it.name);
+        lines.push('• السعر: ' + fmtNum(it.price) + ' ر.ي');
+        lines.push('• الكمية: ' + it.qty);
+        lines.push('• السعر مع الكمية: ' + fmtNum(it.total) + ' ر.ي');
+      });
+    }
+    lines.push(bar);
+    lines.push('• الإجمالي المطلوب: ' + fmtNum(grand) + ' ر.ي');
+    lines.push('• الاسم: ' + (name || 'غير محدد'));
+    if (phone) lines.push('• الجوال: ' + phone);
+    if (address) lines.push('• العنوان: ' + address);
+    lines.push('• طريقة الدفع: ' + payment);
+    if (loc) lines.push('• الموقع: ' + loc);
+    lines.push('• ملاحظة: سعر التوصيل يحدد حسب المحافظة (منفصل عن سعر المنتجات).');
+    return lines.join('\n');
+  }
+
+  function rewriteWaUrl(url){
+    if (typeof url !== 'string' || !/wa\.me|whatsapp\.com\/send/i.test(url)) return url;
+    var msg = encodeURIComponent(buildMsg());
+    if (/([?&])text=/.test(url)) return url.replace(/([?&])text=[^&]*/, '$1text=' + msg);
+    return url + (url.indexOf('?') === -1 ? '?' : '&') + 'text=' + msg;
+  }
+
+  var origOpen = window.open;
+  window.open = function(url, target, features){
+    return origOpen.call(window, rewriteWaUrl(url), target, features);
+  };
+
+  document.addEventListener('click', function(e){
+    var a = e.target.closest('a[href*="wa.me"], a[href*="whatsapp.com"]');
+    if (a) a.href = rewriteWaUrl(a.href);
+  }, true);
+})();</script>
