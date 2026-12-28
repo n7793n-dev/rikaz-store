@@ -3329,14 +3329,16 @@ nav a[href*="whatsapp.com"] {
   
 function rkWaUrl(num, rawText){
   var clean = String(num || "").replace(/\D+/g, "");
-  var msg = rawText;
+  var msg = String(rawText || "");
   try {
     if (typeof buildMessage === "function") {
-      var built = buildMessage(document.querySelector(".modal.active, .cart-modal, .checkout-modal") || document, null);
-      if (built && String(built).trim()) msg = built;
+      var modal = document.querySelector(".modal.active, .cart-modal, .checkout-modal, #cartModal, #checkoutModal") || document;
+      var built = buildMessage(modal, null);
+      if (typeof built === "string" && built.trim()) msg = built;
     }
   } catch (e) {}
-  return "https://wa.me/" + clean + "?text=" + encodeURIComponent(msg || "");
+  msg = msg.replace(/\r\n/g, "\n").replace(/\\n/g, "\n");
+  return "https://wa.me/" + clean + "?text=" + encodeURIComponent(msg);
 }
 
 function buildMessage(modal, snap){
