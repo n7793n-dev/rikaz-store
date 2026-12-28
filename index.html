@@ -3877,79 +3877,72 @@ document.addEventListener('touchend',function(e){
   window.addEventListener('DOMContentLoaded', boot);
   window.addEventListener('load', function(){ boot(); setTimeout(boot, 500); });
 })();</script>
-<!-- //RK_FORCE_ALL_V13// -->
+<!-- //RK_REAL_FIX_V14// -->
 <script>(function(){
-  var THEMES = {
+  var T = {
     'rikaz-gold': {
       name: 'ذهبي ركاز',
-      bg: '#0b192c', card: '#102440', text: '#f8fafc', border: '#d4af37',
-      btn: '#152e52', btnText: '#f8fafc', primary: '#d4af37', primaryText: '#0b192c'
+      bg: '#0b192c', surface: '#102440', card: '#102440', text: '#f8fafc', muted: '#cbd5e1',
+      border: '#d4af37', accent: '#d4af37', accent2: '#f3d26b', accentDark: '#9e7b1b',
+      btnAccentBg: '#d4af37', btnAccentFg: '#0b192c',
+      btnDarkBg: '#162f52', btnDarkFg: '#f8fafc',
+      btnOutlineBg: '#0e213d', btnOutlineFg: '#f3d26b'
     },
     'night-navy': {
       name: 'ليلي ركاز',
-      bg: '#090d16', card: '#121927', text: '#e5e7eb', border: '#c9a227',
-      btn: '#1a2438', btnText: '#e5e7eb', primary: '#c9a227', primaryText: '#090d16'
+      bg: '#070b14', surface: '#0e1626', card: '#0e1626', text: '#e5e7eb', muted: '#94a3b8',
+      border: '#c9a227', accent: '#c9a227', accent2: '#e2c25a', accentDark: '#7c6112',
+      btnAccentBg: '#c9a227', btnAccentFg: '#070b14',
+      btnDarkBg: '#131e33', btnDarkFg: '#e5e7eb',
+      btnOutlineBg: '#0c1322', btnOutlineFg: '#e2c25a'
     },
     'soft-white': {
       name: 'أبيض ناعم',
-      bg: '#f3f5f8', card: '#ffffff', text: '#0f172a', border: '#94a3b8',
-      btn: '#1e293b', btnText: '#f8fafc', primary: '#334155', primaryText: '#ffffff'
+      bg: '#f3f5f8', surface: '#ffffff', card: '#ffffff', text: '#0f172a', muted: '#475569',
+      border: '#94a3b8', accent: '#1e293b', accent2: '#334155', accentDark: '#0f172a',
+      btnAccentBg: '#1e293b', btnAccentFg: '#f8fafc',
+      btnDarkBg: '#334155', btnAccentFg: '#ffffff',
+      btnOutlineBg: '#e2e8f0', btnOutlineFg: '#0f172a'
     },
     'dark': {
       name: 'داكن ملكي',
-      bg: '#141416', card: '#1f1f24', text: '#f5f5f5', border: '#71717a',
-      btn: '#27272a', btnText: '#f5f5f5', primary: '#e4e4e7', primaryText: '#141416'
+      bg: '#121316', surface: '#1b1d22', card: '#1b1d22', text: '#f4f4f5', muted: '#a1a1aa',
+      border: '#71717a', accent: '#e4e4e7', accent2: '#ffffff', accentDark: '#52525b',
+      btnAccentBg: '#e4e4e7', btnAccentFg: '#121316',
+      btnDarkBg: '#272a30', btnAccentFg: '#f4f4f5',
+      btnOutlineBg: '#181a1f', btnOutlineFg: '#e4e4e7'
     }
   };
 
-  function paintAll(key){
-    var t = THEMES[key] || THEMES['rikaz-gold'];
-    document.documentElement.setAttribute('data-rk-theme', key);
-    document.documentElement.setAttribute('data-theme', key);
+  function applyRealTheme(key){
+    var t = T[key] || T['rikaz-gold'];
+    var root = document.documentElement;
+    root.setAttribute('data-rk-theme', key);
+    root.setAttribute('data-theme', key);
 
-    // تحديث كل متغيرات CSS المعروفة في الصفحة
-    var rootStyle = document.documentElement.style;
-    ['--bg','--background','--surface','--card','--card-bg','--panel','--text','--fg','--color','--border','--accent','--primary','--btn-bg','--btn-color'].forEach(function(v){
-      rootStyle.removeProperty(v);
-    });
-    rootStyle.setProperty('--bg', t.bg, 'important');
-    rootStyle.setProperty('--surface', t.card, 'important');
-    rootStyle.setProperty('--card', t.card, 'important');
-    rootStyle.setProperty('--text', t.text, 'important');
-    rootStyle.setProperty('--border', t.border, 'important');
-    rootStyle.setProperty('--accent', t.primary, 'important');
-    rootStyle.setProperty('--primary', t.primary, 'important');
+    var vars = {
+      '--bg': t.bg, '--surface': t.surface, '--card': t.card,
+      '--text': t.text, '--muted': t.muted, '--border': t.border,
+      '--accent': t.accent, '--accent-2': t.accent2, '--accent-dark': t.accentDark,
+      '--accent-gradient': 'linear-gradient(135deg,' + t.accent2 + ',' + t.accent + ')',
+      '--rikaz-theme-color': t.accent, '--rikaz-theme-soft': t.surface,
+      '--rikaz-tint-bg': t.surface, '--rikaz-tint-border': t.border
+    };
+    Object.keys(vars).forEach(function(k){ root.style.setProperty(k, vars[k], 'important'); });
 
-    var st = document.getElementById('rk-v13-css');
+    var st = document.getElementById('rk-real-fix-v14');
     if (!st) {
       st = document.createElement('style');
-      st.id = 'rk-v13-css';
+      st.id = 'rk-real-fix-v14';
       document.head.appendChild(st);
     }
     st.textContent =
-      'html,body,main,#app,#root,.page,.wrapper{background:'+t.bg+' !important;background-color:'+t.bg+' !important;background-image:none !important;color:'+t.text+' !important;}' +
-      'header,nav,footer,section,aside,article,div[class*="card"],div[class*="box"],div[class*="hero"],div[class*="panel"],div[class*="modal"]{background:'+t.card+' !important;background-color:'+t.card+' !important;background-image:none !important;color:'+t.text+' !important;border-color:'+t.border+' !important;}' +
-      'input,select,textarea{background:'+t.card+' !important;background-color:'+t.card+' !important;color:'+t.text+' !important;border-color:'+t.border+' !important;}' +
-      'button:not(#rkQuickPaletteBox *),a.btn:not(#rkQuickPaletteBox *),[role="button"]:not(#rkQuickPaletteBox *){background:'+t.btn+' !important;background-color:'+t.btn+' !important;background-image:none !important;color:'+t.btnText+' !important;border:1px solid '+t.border+' !important;box-shadow:none !important;}' +
-      '.btn-primary:not(#rkQuickPaletteBox *),[data-rk-action="toggle-palette"]{background:'+t.primary+' !important;background-color:'+t.primary+' !important;color:'+t.primaryText+' !important;border-color:'+t.primary+' !important;}' +
-      '[class*="usage"],[class*="guide"],[class*="manual"]{display:block !important;visibility:visible !important;opacity:1 !important;}';
-
-    // إزالة أي ستايل داخلي يثبت الألوان القديمة على العناصر
-    var nodes = document.body ? document.body.querySelectorAll('*') : [];
-    for (var i = 0; i < nodes.length; i++) {
-      var el = nodes[i];
-      if (el.closest && el.closest('#rkQuickPaletteBox')) continue;
-      if (/^(SCRIPT|STYLE|SVG|PATH|IMG)$/.test(el.tagName)) continue;
-      el.style.removeProperty('background');
-      el.style.removeProperty('background-color');
-      el.style.removeProperty('background-image');
-      el.style.removeProperty('color');
-      el.style.removeProperty('border-color');
-    }
-    if (document.body) {
-      document.body.style.setProperty('background-color', t.bg, 'important');
-      document.body.style.setProperty('color', t.text, 'important');
-    }
+      'html,body{background:' + t.bg + ' !important;background-image:none !important;color:' + t.text + ' !important;}' +
+      'header,nav,main,section,footer,.card,.panel,.box,.hero,.product-card,.modal-content{background:' + t.card + ' !important;background-image:none !important;color:' + t.text + ' !important;border-color:' + t.border + ' !important;}' +
+      'body .btn-accent:not(#rkQuickPaletteBox *){background:' + t.btnAccentBg + ' !important;background-image:none !important;color:' + t.btnAccentFg + ' !important;border-color:' + t.border + ' !important;}' +
+      'body .btn-dark:not(#rkQuickPaletteBox *),body .btn-ig-card:not(#rkQuickPaletteBox *){background:' + t.btnDarkBg + ' !important;background-image:none !important;color:' + t.btnDarkFg + ' !important;border-color:' + t.border + ' !important;}' +
+      'body .btn-outline:not(#rkQuickPaletteBox *){background:' + t.btnOutlineBg + ' !important;background-image:none !important;color:' + t.btnOutlineFg + ' !important;border-color:' + t.border + ' !important;}' +
+      'body [data-rk-action="toggle-palette"]{background:' + t.btnAccentBg + ' !important;color:' + t.btnAccentFg + ' !important;border-color:' + t.border + ' !important;}';
 
     try { localStorage.setItem('rk_palette_choice', key); } catch(e){}
   }
@@ -3963,18 +3956,13 @@ document.addEventListener('touchend',function(e){
     var card = document.createElement('div');
     card.style.cssText = 'background:#0b192c;color:#fff;border:1px solid #d4af37;border-radius:14px;padding:16px;max-width:320px;width:100%;display:flex;flex-direction:column;gap:10px;';
     card.innerHTML = '<div style="font-weight:700;color:#d4af37">ألوان الواجهة</div>';
-    Object.keys(THEMES).forEach(function(k){
-      var t = THEMES[k];
+    Object.keys(T).forEach(function(k){
+      var t = T[k];
       var b = document.createElement('button');
       b.type = 'button';
       b.textContent = t.name;
       b.style.cssText = 'padding:10px;border-radius:10px;border:1px solid '+t.border+';background:'+t.card+';color:'+t.text+';font-weight:700;cursor:pointer;';
-      b.onclick = function(e){
-        e.preventDefault();
-        e.stopPropagation();
-        paintAll(k);
-        box.remove();
-      };
+      b.onclick = function(e){ e.preventDefault(); e.stopPropagation(); applyRealTheme(k); box.remove(); };
       card.appendChild(b);
     });
     var close = document.createElement('button');
@@ -3990,8 +3978,7 @@ document.addEventListener('touchend',function(e){
   document.addEventListener('click', function(e){
     var btn = e.target && e.target.closest('[data-rk-action="toggle-palette"],.customer-palette-btn,.rk-next-guarantee');
     if (!btn) return;
-    e.preventDefault();
-    e.stopPropagation();
+    e.preventDefault(); e.stopPropagation();
     if (typeof e.stopImmediatePropagation === 'function') e.stopImmediatePropagation();
     openBox();
   }, true);
@@ -3999,8 +3986,8 @@ document.addEventListener('touchend',function(e){
   function boot(){
     var saved = 'rikaz-gold';
     try { saved = localStorage.getItem('rk_palette_choice') || 'rikaz-gold'; } catch(e){}
-    paintAll(saved);
+    applyRealTheme(saved);
   }
   document.addEventListener('DOMContentLoaded', boot);
-  window.addEventListener('load', function(){ boot(); setTimeout(boot, 700); });
+  window.addEventListener('load', function(){ boot(); setTimeout(boot, 800); });
 })();</script>
