@@ -4050,11 +4050,19 @@ document.addEventListener('touchend',function(e){
     var id = btn.getAttribute('data-guide-toggle') || btn.getAttribute('data-guide');
     var scope = btn.closest('article, .card, .modal, #detailModal') || document;
     var box = (id && document.getElementById(id)) || scope.querySelector('.rikaz-guide-box');
-    if (!box) return;
+    if (!box) {
+      box = document.createElement('div');
+      if (id) box.id = id;
+      box.className = 'rikaz-guide-box';
+      box.textContent = btn.getAttribute('data-guide-text') || 'راجع تعليمات الاستخدام والجرعة أو العناية المدونة على العبوة قبل التطبيق.';
+      btn.insertAdjacentElement('afterend', box);
+    }
     var isOpen = box.classList.contains('is-open') || box.classList.contains('open') || getComputedStyle(box).display === 'block';
     box.classList.toggle('is-open', !isOpen);
     box.classList.toggle('open', !isOpen);
     box.classList.remove('hidden');
     box.style.setProperty('display', isOpen ? 'none' : 'block', 'important');
+    e.preventDefault();
+    e.stopImmediatePropagation();
   }, true);
 })();</script>
