@@ -3820,18 +3820,20 @@ a[href*="instagram.com"] {
 </script>
 
 
+
 <script id="rk-clear-after-order">
 (function(){
-  function rkClearOrderState(){
+  var DEF_PAY = "\u0627\u0644\u062f\u0641\u0639 \u0639\u0646\u062f \u0627\u0644\u0627\u0633\u062a\u0644\u0627\u0645";
+  var ORDER_DONE = false;
+
+  function wipeAll(){
     try {
       if (typeof state !== "undefined" && state) {
         state.cart = [];
-        state.draftCustomer = { name: "", phone: "", address: "", payment: "الدفع عند الاستلام" };
+        state.draftCustomer = { name: "", phone: "", address: "", payment: DEF_PAY };
       }
     } catch (e) {}
-    try {
-      if (typeof save === "function") save();
-    } catch (e) {}
+
     try {
       var raw = localStorage.getItem("rikaz_store_v6");
       if (raw) {
@@ -3840,45 +3842,63 @@ a[href*="instagram.com"] {
           localStorage.setItem("rikaz_store_v6", "[]");
         } else if (parsed && typeof parsed === "object") {
           parsed.cart = [];
-          delete parsed.draftCustomer;
+          parsed.draftCustomer = { name: "", phone: "", address: "", payment: DEF_PAY };
           localStorage.setItem("rikaz_store_v6", JSON.stringify(parsed));
         }
       }
     } catch (e) {}
-    ["rk_cart_location", "rk_draft_customer", "rk_order_draft"].forEach(function(k){
-      try { localStorage.removeItem(k); } catch (e) {}
-    });
+
+    try {
+      for (var i = localStorage.length - 1; i >= 0; i--) {
+        var k = localStorage.key(i);
+        if (!k) continue;
+        if (k === "rk_cart_location" || k.indexOf("draft") !== -1 || k.indexOf("checkout") !== -1 || k.indexOf("order") !== -1) {
+          localStorage.removeItem(k);
+        }
+      }
+    } catch (e) {}
+
     ["checkoutForm", "quickWaForm", "qwaForm"].forEach(function(id){
       var f = document.getElementById(id);
       if (f && typeof f.reset === "function") {
         try { f.reset(); } catch (e) {}
       }
     });
-    ["qwaName", "qwaPhone", "qwaAddress", "qwaNotes"].forEach(function(id){
-      var el = document.getElementById(id);
-      if (el) el.value = "";
+
+    document.querySelectorAll("#checkoutForm input, #checkoutForm textarea, #quickWaForm input, #quickWaForm textarea, #qwaName, #qwaPhone, #qwaAddress, #qwaNotes").forEach(function(el){
+      if (el.type === "radio" || el.type === "checkbox") return;
+      el.value = "";
     });
-    try {
-      if (typeof renderCart === "function") renderCart();
-    } catch (e) {}
+
+    try { if (typeof save === "function") save(); } catch (e) {}
+    try { if (typeof renderCart === "function") renderCart(); } catch (e) {}
     window.dispatchEvent(new CustomEvent("rk:orderCompleted"));
   }
 
-  window.rkClearOrderState = rkClearOrderState;
+  window.rkClearOrderState = wipeAll;
 
   document.addEventListener("click", function(e){
     var t = e.target && e.target.closest ? e.target.closest("#doneOrderBtn, #waSendLink, [data-clear-order='1']") : null;
     if (!t) return;
-    setTimeout(rkClearOrderState, 350);
+    ORDER_DONE = true;
+    wipeAll();
+    setTimeout(wipeAll, 250);
+    setTimeout(wipeAll, 900);
   }, true);
 
   document.addEventListener("submit", function(e){
     var f = e.target;
     if (!f || !f.id) return;
     if (f.id === "checkoutForm" || f.id === "quickWaForm") {
-      setTimeout(rkClearOrderState, 500);
+      ORDER_DONE = true;
+      setTimeout(wipeAll, 200);
+      setTimeout(wipeAll, 800);
     }
   }, true);
+
+  window.addEventListener("pageshow", function(){
+    if (ORDER_DONE) wipeAll();
+  });
 })();
 </script>
 
