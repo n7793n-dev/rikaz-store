@@ -4148,185 +4148,125 @@ document.addEventListener('touchend',function(e){
 })();</script>
 <!-- //RK_FINAL_WA_FIX// -->
 <script>(function(){
-  if (window.__RK_WA_SAFE_INSTALLED__) return;
-  window.__RK_WA_SAFE_INSTALLED__ = true;
+  if (window.__RK_WA_LOCKED_V2__) return;
+  window.__RK_WA_LOCKED_V2__ = true;
 
-  const BAR = '\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501';
-  const fmt = (n) => Number(n || 0).toLocaleString('en-US');
-  const num = (v) => {
+  var BAR = '\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501';
+
+  function toNum(v){
     if (typeof v === 'number') return Number.isFinite(v) ? v : 0;
-    const raw = String(v ?? '').replace(/[\u0660-\u0669]/g, d => String(d.charCodeAt(0) - 0x0660));
-    const m = raw.replace(/,/g, '').match(/(\d+(?:\.\d+)?)/);
+    var raw = String(v == null ? '' : v).replace(/[\u0660-\u0669]/g, function(d){ return String(d.charCodeAt(0) - 0x0660); });
+    var m = raw.replace(/,/g, '').match(/(\d+(?:\.\d+)?)/);
     return m ? Number(m[1]) : 0;
-  };
-
-  function isBadName(name){
-    const t = String(name || '').trim();
-    if (!t || t.length < 2) return true;
-    return /^(المجموع|الإجمالي|التوصيل|الشحن|خصم|ضريبة|واتساب|إرفاق|تأكيد|الاسم|الجوال|العنوان|الموقع|ملاحظة|ر\.ي|ريال|\d+[\d,.\s]*$)/i.test(t);
   }
 
-  function pickName(obj){
-    if (!obj || typeof obj !== 'object') return '';
-    for (const k of ['title','name','productName','productTitle','sku_name']) {
-      if (typeof obj[k] === 'string' && obj[k].trim() && !isBadName(obj[k])) return obj[k].trim();
-    }
-    for (const nest of ['product','entry','entryItem','item','data','meta']) {
-      if (obj[nest] && typeof obj[nest] === 'object') {
-        const n = pickName(obj[nest]);
-        if (n) return n;
-      }
-    }
-    return '';
+  function fmt(n){
+    return Number(n || 0).toLocaleString('en-US');
   }
 
-  function pickPrice(obj){
-    if (!obj || typeof obj !== 'object') return 0;
-    for (const k of ['price','unitPrice','entryPrice','salePrice','finalPrice','price_yer','priceText']) {
-      const v = num(obj[k]);
-      if (v > 0) return v;
-    }
-    for (const nest of ['product','entry','entryItem','item','data','meta']) {
-      if (obj[nest] && typeof obj[nest] === 'object') {
-        const v = pickPrice(obj[nest]);
-        if (v > 0) return v;
-      }
-    }
-    return 0;
-  }
-
-  function pickQty(obj){
-    if (!obj || typeof obj !== 'object') return 1;
-    for (const k of ['qty','quantity','count','amountQty','units']) {
-      const v = num(obj[k]);
-      if (v > 0) return v;
-    }
-    for (const nest of ['product','entry','entryItem','item','data','meta']) {
-      if (obj[nest] && typeof obj[nest] === 'object') {
-        const v = pickQty(obj[nest]);
-        if (v > 0) return v;
-      }
-    }
-    return 1;
-  }
-
-  function normalizeList(raw){
-    const seen = new Set();
-    const out = [];
-    (raw || []).forEach((it) => {
-      const name = pickName(it);
-      const qty = Math.max(1, pickQty(it));
-      const price = pickPrice(it);
-      if (!name || isBadName(name) || price <= 0) return;
-      const key = name + '|' + price;
-      if (seen.has(key)) return;
-      seen.add(key);
-      out.push({ name, qty, price, total: price * qty });
-    });
-    return out;
-  }
-
-  function readLiveItems(){
-    let raw = [];
+  function readItems(){
+    var items = [];
     try {
       if (typeof readStoreCart === 'function') {
-        const d = readStoreCart();
-        if (d && Array.isArray(d.items) && d.items.length) raw = d.items;
+        var d = readStoreCart();
+        if (d && Array.isArray(d.items) && d.items.length) {
+          items = d.items.map(function(it){
+            var title = String((it && (it.title || it.name)) || '').trim();
+            var qty = Math.max(1, toNum(it && it.qty) || 1);
+            var price = toNum(it && it.price);
+            return { name: title, qty: qty, price: price, total: price * qty };
+          }).filter(function(x){ return x.name && x.price > 0; });
+        }
       }
     } catch (e) {}
 
-    if (!raw.length) {
+    if (!items.length) {
       try {
-        const v6 = JSON.parse(localStorage.getItem('rikaz_store_v6') || 'null');
-        const arr = (v6 && (v6.cart || v6.cartItems || v6.items || (v6.state && v6.state.cart))) || [];
-        if (Array.isArray(arr) && arr.length) raw = arr;
+        var raw = localStorage.getItem('rikaz_store_v6');
+        if (raw) {
+          var st = JSON.parse(raw);
+          var arr = Array.isArray(st) ? st : ((st && (st.cart || st.cartItems || st.items || (st.state && st.state.cart))) || []);
+          items = arr.map(function(entry){
+            var pr = (entry && (entry.product || entry.entry || entry.entryItem)) || entry || {};
+            var title = String(pr.title || pr.name || entry.title || entry.name || '').trim();
+            var qty = Math.max(1, toNum(entry.qty || entry.quantity || entry.count || pr.qty || 1));
+            var price = toNum(pr.price || entry.price || 0);
+            return { name: title, qty: qty, price: price, total: price * qty };
+          }).filter(function(x){ return x.name && x.price > 0; });
+        }
       } catch (e) {}
     }
 
-    const items = normalizeList(raw);
     if (items.length) {
-      window.__RK_LAST_ITEMS = items;
+      window.__RK_LAST_WA_ITEMS__ = items;
       return items;
     }
-    return Array.isArray(window.__RK_LAST_ITEMS) ? window.__RK_LAST_ITEMS : [];
+    return Array.isArray(window.__RK_LAST_WA_ITEMS__) ? window.__RK_LAST_WA_ITEMS__ : [];
   }
 
-  function getFormInfo(){
-    let name = '', phone = '', address = '', payment = 'الدفع عند الاستلام';
+  function readForm(){
+    var name = '', phone = '', address = '', payment = '\u0627\u0644\u062f\u0641\u0639 \u0639\u0646\u062f \u0627\u0644\u0627\u0633\u062a\u0644\u0627\u0645';
     try {
-      document.querySelectorAll('input, textarea, select').forEach((el) => {
-        const v = (el.value || '').trim();
+      document.querySelectorAll('input, textarea, select').forEach(function(el){
+        var v = String(el.value || '').trim();
         if (!v) return;
-        const meta = ((el.getAttribute('placeholder') || '') + ' ' + (el.getAttribute('aria-label') || '') + ' ' + (el.name || '') + ' ' + (el.id || '')).toLowerCase();
+        var k = ((el.getAttribute('placeholder') || '') + ' ' + (el.getAttribute('aria-label') || '') + ' ' + (el.name || '') + ' ' + (el.id || '')).toLowerCase();
         if (el.tagName === 'SELECT') payment = v;
-        else if (/اسم|name/.test(meta)) name = v;
-        else if (/جوال|هاتف|tel|phone|77|78|73|71/.test(meta) || el.type === 'tel') phone = v;
-        else if (/عنوان|حي|محافظة|address/.test(meta)) address = v;
+        else if (k.indexOf('\u0627\u0644\u0627\u0633\u0645') !== -1 || k.indexOf('name') !== -1) name = v;
+        else if (el.type === 'tel' || k.indexOf('phone') !== -1 || k.indexOf('\u0627\u0644\u062c\u0648\u0627\u0644') !== -1 || k.indexOf('77') !== -1 || k.indexOf('78') !== -1) phone = v;
+        else if (k.indexOf('\u0627\u0644\u0639\u0646\u0648\u0627\u0646') !== -1 || k.indexOf('address') !== -1) address = v;
       });
     } catch (e) {}
-    return { name, phone, address, payment };
+    return { name: name, phone: phone, address: address, payment: payment };
   }
 
-  function buildFinalMessage(){
-    const items = readLiveItems();
-    const info = getFormInfo();
-    const lines = ['🛍️ طلب جديد من متجر ركاز', BAR, '📦 المنتجات:'];
-    let productsTotal = 0;
-
+  function buildMsg(){
+    var items = readItems();
+    var info = readForm();
+    var lines = ['\u{1F6CD}\uFE0F \u0637\u0644\u0628 \u062c\u062f\u064a\u062f \u0645\u0646 \u0645\u062a\u062c\u0631 \u0631\u0643\u0627\u0632', BAR, '\u{1F4E6} \u0627\u0644\u0645\u0646\u062a\u062c\u0627\u062a:'];
+    var sum = 0;
     if (items.length) {
-      items.forEach((it, idx) => {
-        productsTotal += it.total;
-        lines.push(`${idx + 1}. ${it.name}`);
-        lines.push(`• السعر: ${fmt(it.price)} ر.ي`);
-        lines.push(`• الكمية: ${it.qty}`);
-        lines.push(`• السعر مع الكمية: ${fmt(it.total)} ر.ي`);
+      items.forEach(function(it, i){
+        sum += it.total;
+        lines.push((i + 1) + '. ' + it.name);
+        lines.push('\u2022 \u0627\u0644\u0633\u0639\u0631: ' + fmt(it.price) + ' \u0631.\u064a');
+        lines.push('\u2022 \u0627\u0644\u0643\u0645\u064a\u0629: ' + it.qty);
+        lines.push('\u2022 \u0627\u0644\u0633\u0639\u0631 \u0645\u0639 \u0627\u0644\u0643\u0645\u064a\u0629: ' + fmt(it.total) + ' \u0631.\u064a');
       });
     } else {
-      lines.push('• راجع سلة المشتريات');
+      lines.push('\u2022 \u0631\u0627\u062c\u0639 \u0633\u0644\u0629 \u0627\u0644\u0645\u0634\u062a\u0631\u064a\u0627\u062a');
     }
-
-    const loc = localStorage.getItem('rk_cart_location') || '';
+    var loc = '';
+    try { loc = localStorage.getItem('rk_cart_location') || ''; } catch (e) {}
     lines.push(BAR);
-    lines.push(`• الإجمالي المطلوب: ${fmt(productsTotal)} ر.ي`);
-    lines.push(`• الاسم: ${info.name || 'غير محدد'}`);
-    if (info.phone) lines.push(`• الجوال: ${info.phone}`);
-    if (info.address) lines.push(`• العنوان: ${info.address}`);
-    lines.push(`• طريقة الدفع: ${info.payment}`);
-    if (loc) lines.push(`• الموقع: ${loc}`);
-    lines.push('• ملاحظة: سعر التوصيل يحدد حسب المحافظة (منفصل عن سعر المنتجات).');
+    lines.push('\u2022 \u0627\u0644\u0625\u062c\u0645\u0627\u0644\u064a \u0627\u0644\u0645\u0637\u0644\u0648\u0628: ' + fmt(sum) + ' \u0631.\u064a');
+    lines.push('\u2022 \u0627\u0644\u0627\u0633\u0645: ' + (info.name || '\u063a\u064a\u0631 \u0645\u062d\u062f\u062f'));
+    if (info.phone) lines.push('\u2022 \u0627\u0644\u062c\u0648\u0627\u0644: ' + info.phone);
+    if (info.address) lines.push('\u2022 \u0627\u0644\u0639\u0646\u0648\u0627\u0646: ' + info.address);
+    lines.push('\u2022 \u0637\u0631\u064a\u0642\u0629 \u0627\u0644\u062f\u0641\u0639: ' + info.payment);
+    if (loc) lines.push('\u2022 \u0627\u0644\u0645\u0648\u0642\u0639: ' + loc);
+    lines.push('\u2022 \u0645\u0644\u0627\u062d\u0638\u0629: \u0633\u0639\u0631 \u0627\u0644\u062a\u0648\u0635\u064a\u0644 \u064a\u062d\u062f\u062f \u062d\u0633\u0628 \u0627\u0644\u0645\u062d\u0627\u0641\u0638\u0629 (\u0645\u0646\u0641\u0635\u0644 \u0639\u0646 \u0633\u0639\u0631 \u0627\u0644\u0645\u0646\u062a\u062c\u0627\u062a).');
     return lines.join('\n');
   }
 
-  function isWaUrl(url){
-    return typeof url === 'string' && /(wa\.me|whatsapp\.com|api\.whatsapp\.com|whatsapp:|intent:)/i.test(url);
+  function isWa(u){
+    return typeof u === 'string' && /(wa\.me|whatsapp\.com|api\.whatsapp\.com|whatsapp:|intent:)/i.test(u);
   }
 
-  function patchUrl(url){
-    try {
-      if (!isWaUrl(url)) return url;
-      const msg = buildFinalMessage();
-      if (!msg) return url;
-      const enc = encodeURIComponent(msg);
-      if (/([?&])text=/.test(url)) return url.replace(/([?&])text=[^&]*/, '$1text=' + enc);
-      return url + (url.indexOf('?') === -1 ? '?' : '&') + 'text=' + enc;
-    } catch (e) {
-      return url;
-    }
+  function fixUrl(u){
+    if (!isWa(u)) return u;
+    var enc = encodeURIComponent(buildMsg());
+    if (/([?&])text=/.test(u)) return u.replace(/([?&])text=[^&]*/, '$1text=' + enc);
+    return u + (u.indexOf('?') === -1 ? '?' : '&') + 'text=' + enc;
   }
 
-  const origOpen = window.open;
+  var origOpen = window.open;
   if (typeof origOpen === 'function') {
-    window.open = function(url, target, features){
-      return origOpen.call(window, patchUrl(url), target, features);
-    };
+    window.open = function(u, t, f){ return origOpen.call(window, fixUrl(u), t, f); };
   }
 
   document.addEventListener('click', function(e){
-    try {
-      const a = e.target && e.target.closest ? e.target.closest('a[href]') : null;
-      if (a && isWaUrl(a.href)) {
-        a.href = patchUrl(a.href);
-      }
-    } catch (err) {}
+    var a = e.target && e.target.closest ? e.target.closest('a[href]') : null;
+    if (a && isWa(a.href)) a.href = fixUrl(a.href);
   }, true);
 })();</script>
