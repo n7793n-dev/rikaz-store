@@ -4207,7 +4207,23 @@ document.addEventListener('touchend',function(e){
     return 1;
   }
 
-  function getCartItems(){
+  function normalizeList(raw){
+    const seen = new Set();
+    const out = [];
+    (raw || []).forEach((it) => {
+      const name = pickName(it);
+      const qty = Math.max(1, pickQty(it));
+      const price = pickPrice(it);
+      if (!name || isBadName(name) || price <= 0) return;
+      const key = name + '|' + price;
+      if (seen.has(key)) return;
+      seen.add(key);
+      out.push({ name, qty, price, total: price * qty });
+    });
+    return out;
+  }
+
+  function readLiveItems(){
     let raw = [];
     try {
       if (typeof readStoreCart === 'function') {
@@ -4224,20 +4240,15 @@ document.addEventListener('touchend',function(e){
       } catch (e) {}
     }
 
-    const seen = new Set();
-    const items = [];
-    raw.forEach((it) => {
-      const name = pickName(it);
-      const qty = Math.max(1, pickQty(it));
-      const price = pickPrice(it);
-      if (!name || isBadName(name) || price <= 0) return;
-      const key = name + '|' + price + '|' + qty;
-      if (seen.has(key)) return;
-      seen.add(key);
-      items.push({ name, qty, price, total: price * qty });
-    });
-    return items;
+    const items = normalizeList(raw);
+    if (items.length) {
+      window.__RK_LAST_ITEMS = items;
+      return items;
+    }
+    return Array.isArray(window.__RK_LAST_ITEMS) ? window.__RK_LAST_ITEMS : [];
   }
+
+  setInterval(() => { try { readLiveItems(); } catch (e) {} }, 1200);
 
   function getFormInfo(){
     let name = '', phone = '', address = '', payment = 'الدفع عند الاستلام';
@@ -4254,7 +4265,7 @@ document.addEventListener('touchend',function(e){
   }
 
   function buildFinalMessage(){
-    const items = getCartItems();
+    const items = readLiveItems();
     const info = getFormInfo();
     const lines = ['🛍️ طلب جديد من متجر ركاز', BAR, '📦 المنتجات:'];
     let productsTotal = 0;
