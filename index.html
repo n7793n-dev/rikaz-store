@@ -4045,19 +4045,16 @@ document.addEventListener('touchend',function(e){
 <!-- //RK_BIND_SAMPLE_GUIDE_JS// -->
 <script>(function(){
   document.addEventListener('click', function(e){
-    var guideBtn = e.target.closest('[data-guide-toggle], .rikaz-guide-btn');
-    if (guideBtn) {
-      var boxId = guideBtn.getAttribute('data-guide-toggle');
-      var box = boxId ? document.getElementById(boxId) : guideBtn.nextElementSibling;
-      if (box && box.classList && box.classList.contains('rikaz-guide-box')) {
-        var open = box.style.display === 'block';
-        box.style.display = open ? 'none' : 'block';
-      }
-    }
-    var sampleBtn = e.target.closest('.btn-sample, #detailSampleBtn, [data-sample]');
-    if (sampleBtn && typeof window.openSampleModal === 'function') {
-      var id = sampleBtn.getAttribute('data-sample') || sampleBtn.getAttribute('data-id') || '';
-      if (id) window.openSampleModal(id);
-    }
+    var btn = e.target.closest('[data-guide-toggle], .rikaz-guide-btn');
+    if (!btn) return;
+    var id = btn.getAttribute('data-guide-toggle') || btn.getAttribute('data-guide');
+    var scope = btn.closest('article, .card, .modal, #detailModal') || document;
+    var box = (id && document.getElementById(id)) || scope.querySelector('.rikaz-guide-box');
+    if (!box) return;
+    var isOpen = box.classList.contains('is-open') || box.classList.contains('open') || getComputedStyle(box).display === 'block';
+    box.classList.toggle('is-open', !isOpen);
+    box.classList.toggle('open', !isOpen);
+    box.classList.remove('hidden');
+    box.style.setProperty('display', isOpen ? 'none' : 'block', 'important');
   }, true);
 })();</script>
