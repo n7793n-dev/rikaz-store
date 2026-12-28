@@ -1270,7 +1270,7 @@ button[class*="cart"], a[class*="cart"], .add-to-cart {
       const saved = localStorage.getItem('rikaz_store_v6');
       if (saved) {
         const p = JSON.parse(saved);
-        if (Array.isArray(p.cart)) state.cart = p.cart;
+        if (Array.isArray(p.cart)) state.cart = p.cart.filter(function(c){ return c && c.id !== undefined && c.id !== null; }).map(function(c){ var qty = Number(c.qty || 1); return { id: c.id, qty: Number.isFinite(qty) && qty >= 1 ? qty : 1 }; });
         if (Array.isArray(p.wishlist)) state.wishlist = p.wishlist;
         if (p.draftCustomer) state.draftCustomer = p.draftCustomer;
       }
