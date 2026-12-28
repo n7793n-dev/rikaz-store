@@ -3741,92 +3741,86 @@ document.addEventListener('touchend',function(e){
   if(t){e.preventDefault();handlePalette(e);}
 },{passive:false,capture:true});
 })();</script>
-<!-- //RK_FACE_V10// -->
+<!-- //RK_FACE_V11// -->
 <script>(function(){
   var PALETTES = {
     'rikaz-gold': {
       name: 'ذهبي ركاز',
-      bg: '#071326', surface: '#0e2140', text: '#f8fafc', muted: '#cbd5e1',
-      border: 'rgba(212,175,55,.55)', btnBg: '#13294b', btnFg: '#f8fafc',
-      btnBd: 'rgba(212,175,55,.75)', priBg: '#d4af37', priFg: '#071326',
+      bg: '#071326', surface: '#0e2140', chip: '#132a4f',
+      text: '#f8fafc', muted: '#cbd5e1', border: 'rgba(212,175,55,.55)',
+      btnBg: '#13294b', btnFg: '#f8fafc', btnBd: 'rgba(212,175,55,.78)',
+      priBg: '#d4af37', priFg: '#071326',
       swatchBg: '#0e2140', swatchBd: '#d4af37'
     },
     'night-navy': {
       name: 'ليلي ركاز',
-      bg: '#090d16', surface: '#111929', text: '#e5e7eb', muted: '#94a3b8',
-      border: 'rgba(201,162,39,.45)', btnBg: '#172238', btnFg: '#e5e7eb',
-      btnBd: 'rgba(201,162,39,.65)', priBg: '#c9a227', priFg: '#090d16',
+      bg: '#090d16', surface: '#111929', chip: '#182338',
+      text: '#e5e7eb', muted: '#94a3b8', border: 'rgba(201,162,39,.45)',
+      btnBg: '#172238', btnFg: '#e5e7eb', btnBd: 'rgba(201,162,39,.65)',
+      priBg: '#c9a227', priFg: '#090d16',
       swatchBg: '#111929', swatchBd: '#c9a227'
     },
     'soft-white': {
       name: 'أبيض ناعم',
-      bg: '#f3f5f8', surface: '#ffffff', text: '#0f172a', muted: '#475569',
-      border: '#cbd5e1', btnBg: '#e2e8f0', btnFg: '#0f172a',
-      btnBd: '#94a3b8', priBg: '#1e293b', priFg: '#f8fafc',
+      bg: '#f3f5f8', surface: '#ffffff', chip: '#e8edf3',
+      text: '#0f172a', muted: '#475569', border: '#cbd5e1',
+      btnBg: '#1e293b', btnFg: '#f8fafc', btnBd: '#1e293b',
+      priBg: '#334155', priFg: '#ffffff',
       swatchBg: '#f3f5f8', swatchBd: '#1e293b'
     },
     'dark': {
       name: 'داكن ملكي',
-      bg: '#0f141c', surface: '#18202c', text: '#f1f5f9', muted: '#94a3b8',
-      border: 'rgba(148,163,184,.40)', btnBg: '#1f2937', btnFg: '#f1f5f9',
-      btnBd: 'rgba(148,163,184,.58)', priBg: '#e2e8f0', priFg: '#0f172a',
+      bg: '#0f141c', surface: '#18202c', chip: '#222d3d',
+      text: '#f1f5f9', muted: '#94a3b8', border: 'rgba(148,163,184,.40)',
+      btnBg: '#1f2937', btnFg: '#f1f5f9', btnBd: 'rgba(148,163,184,.60)',
+      priBg: '#e2e8f0', priFg: '#0f172a',
       swatchBg: '#18202c', swatchBd: '#94a3b8'
     }
   };
 
-  var busy = false;
-  var timer = 0;
-
-  function ensureStyleTag(key){
+  function writeMasterCss(key){
     var pal = PALETTES[key] || PALETTES['rikaz-gold'];
-    var tag = document.getElementById('rk-live-face-css');
+    var tag = document.getElementById('rk-master-face-css');
     if (!tag) {
       tag = document.createElement('style');
-      tag.id = 'rk-live-face-css';
+      tag.id = 'rk-master-face-css';
       document.head.appendChild(tag);
     }
     tag.textContent = [
-      'html, body { background:' + pal.bg + ' !important; color:' + pal.text + ' !important; }',
-      'body :not(#rkQuickPaletteBox):not(#rkQuickPaletteBox *) { border-color:' + pal.border + ' !important; }',
-      'header, nav, main, section, footer, aside, .card, .panel, .box, .hero, .hero-card, .trust-card, .product-card, .modal-content, .drawer, .sheet { background:' + pal.surface + ' !important; color:' + pal.text + ' !important; }',
-      'input, select, textarea, .search-box, .search-input { background:' + pal.surface + ' !important; color:' + pal.text + ' !important; }',
-      '.trust-badges span, .badge, .pill, .chip, .trust-grid > div, .trust-grid > a, [class*="usage"], [class*="guide"] { background:' + pal.bg + ' !important; color:' + pal.text + ' !important; display:block !important; visibility:visible !important; opacity:1 !important; }',
-      'button:not(#rkQuickPaletteBox *), .btn:not(#rkQuickPaletteBox *), .btn-outline:not(#rkQuickPaletteBox *), .tab-btn:not(#rkQuickPaletteBox *), .hero-btns a:not(#rkQuickPaletteBox *), [role="button"]:not(#rkQuickPaletteBox *) { background:' + pal.btnBg + ' !important; color:' + pal.btnFg + ' !important; border:1px solid ' + pal.btnBd + ' !important; outline:none !important; box-shadow:none !important; }',
-      '.btn-primary:not(#rkQuickPaletteBox *), .tab-btn.active:not(#rkQuickPaletteBox *), [data-rk-action="toggle-palette"] { background:' + pal.priBg + ' !important; color:' + pal.priFg + ' !important; border:1px solid ' + pal.priBg + ' !important; }'
+      'html, body { background:' + pal.bg + ' !important; background-image:none !important; color:' + pal.text + ' !important; }',
+      'header, nav, main, section, footer, aside, .card, .panel, .box, .hero, .hero-card, .trust-card, .product-card, .modal-content, .drawer, .sheet { background:' + pal.surface + ' !important; background-image:none !important; color:' + pal.text + ' !important; border-color:' + pal.border + ' !important; }',
+      'input, select, textarea, .search-box, .search-input { background:' + pal.surface + ' !important; background-image:none !important; color:' + pal.text + ' !important; border-color:' + pal.border + ' !important; }',
+      '.trust-badges span, .badge, .pill, .chip, .trust-grid > div, .trust-grid > a, [class*="usage"], [class*="guide"] { background:' + pal.chip + ' !important; background-image:none !important; color:' + pal.text + ' !important; border-color:' + pal.border + ' !important; display:block !important; visibility:visible !important; opacity:1 !important; }',
+      'button:not(#rkQuickPaletteBox *), a.btn:not(#rkQuickPaletteBox *), .btn:not(#rkQuickPaletteBox *), .btn-outline:not(#rkQuickPaletteBox *), .tab-btn:not(#rkQuickPaletteBox *), .hero-btns a:not(#rkQuickPaletteBox *), .product-card a:not(#rkQuickPaletteBox *), [role="button"]:not(#rkQuickPaletteBox *) { background:' + pal.btnBg + ' !important; background-image:none !important; color:' + pal.btnFg + ' !important; border:1px solid ' + pal.btnBd + ' !important; outline:none !important; box-shadow:none !important; }',
+      'button:not(#rkQuickPaletteBox *) *, a.btn:not(#rkQuickPaletteBox *) *, .btn:not(#rkQuickPaletteBox *) *, .tab-btn:not(#rkQuickPaletteBox *) *, .product-card a:not(#rkQuickPaletteBox *) * { color:' + pal.btnFg + ' !important; }',
+      '.btn-primary:not(#rkQuickPaletteBox *), .tab-btn.active:not(#rkQuickPaletteBox *), [data-rk-action="toggle-palette"] { background:' + pal.priBg + ' !important; background-image:none !important; color:' + pal.priFg + ' !important; border:1px solid ' + pal.priBg + ' !important; }',
+      '.btn-primary:not(#rkQuickPaletteBox *) *, .tab-btn.active:not(#rkQuickPaletteBox *) *, [data-rk-action="toggle-palette"] * { color:' + pal.priFg + ' !important; }'
     ].join('\n');
   }
 
-  function applyFace(key){
+  function applyEverything(key){
     var valid = PALETTES[key] ? key : 'rikaz-gold';
     var pal = PALETTES[valid];
-    busy = true;
-    try {
-      document.documentElement.setAttribute('data-rk-theme', valid);
-      ensureStyleTag(valid);
+    document.documentElement.setAttribute('data-rk-theme', valid);
+    writeMasterCss(valid);
 
-      var targets = document.querySelectorAll('html, body, header, nav, main, section, footer, aside, .card, .panel, .box, .hero, .hero-card, .trust-card, .product-card, .modal-content, input, select, textarea, button, .btn, .tab-btn, .hero-btns a');
-      for (var i = 0; i < targets.length; i++) {
-        var el = targets[i];
-        if (el.closest('#rkQuickPaletteBox')) continue;
-        var isBtn = el.matches('button, .btn, .btn-outline, .tab-btn, .hero-btns a, [role="button"]');
-        if (isBtn) {
-          var isPri = el.classList.contains('btn-primary') || el.classList.contains('active') || el.hasAttribute('data-rk-action');
-          el.style.setProperty('background', isPri ? pal.priBg : pal.btnBg, 'important');
-          el.style.setProperty('color', isPri ? pal.priFg : pal.btnFg, 'important');
-          el.style.setProperty('border-color', isPri ? pal.priBg : pal.btnBd, 'important');
-        } else if (el === document.documentElement || el === document.body) {
-          el.style.setProperty('background', pal.bg, 'important');
-          el.style.setProperty('color', pal.text, 'important');
-        } else {
-          el.style.setProperty('background', pal.surface, 'important');
-          el.style.setProperty('color', pal.text, 'important');
-          el.style.setProperty('border-color', pal.border, 'important');
-        }
+    var all = document.querySelectorAll('body *:not(#rkQuickPaletteBox):not(#rkQuickPaletteBox *)');
+    for (var i = 0; i < all.length; i++) {
+      var el = all[i];
+      if (el.style && (el.style.background || el.style.backgroundColor || el.style.backgroundImage || el.style.color)) {
+        el.style.removeProperty('background');
+        el.style.removeProperty('background-color');
+        el.style.removeProperty('background-image');
+        el.style.removeProperty('color');
+        el.style.removeProperty('border-color');
       }
-      try { localStorage.setItem('rk_palette_choice', valid); } catch(e){}
-    } finally {
-      busy = false;
     }
+    if (document.body) {
+      document.body.style.removeProperty('background');
+      document.body.style.removeProperty('background-color');
+      document.body.style.removeProperty('color');
+    }
+    try { localStorage.setItem('rk_palette_choice', valid); } catch(e){}
   }
 
   function openBox(){
@@ -3848,7 +3842,7 @@ document.addEventListener('touchend',function(e){
       b.addEventListener('click', function(ev){
         ev.preventDefault();
         ev.stopPropagation();
-        applyFace(key);
+        applyEverything(key);
         box.remove();
       });
       card.appendChild(b);
@@ -3877,26 +3871,9 @@ document.addEventListener('touchend',function(e){
   function boot(){
     var saved = 'rikaz-gold';
     try { saved = localStorage.getItem('rk_palette_choice') || 'rikaz-gold'; } catch(e){}
-    applyFace(saved);
-    if (document.body && !window.__rkFaceObs) {
-      window.__rkFaceObs = new MutationObserver(function(muts){
-        if (busy) return;
-        for (var i = 0; i < muts.length; i++) {
-          var t = muts[i].target;
-          if (t && t.closest && t.closest('#rkQuickPaletteBox')) continue;
-          clearTimeout(timer);
-          timer = setTimeout(function(){
-            var cur = 'rikaz-gold';
-            try { cur = localStorage.getItem('rk_palette_choice') || 'rikaz-gold'; } catch(e){}
-            applyFace(cur);
-          }, 120);
-          break;
-        }
-      });
-      window.__rkFaceObs.observe(document.body, { childList: true, subtree: true });
-    }
+    applyEverything(saved);
   }
 
   window.addEventListener('DOMContentLoaded', boot);
-  window.addEventListener('load', function(){ boot(); setTimeout(boot, 600); });
+  window.addEventListener('load', function(){ boot(); setTimeout(boot, 500); });
 })();</script>
