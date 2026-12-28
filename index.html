@@ -1194,10 +1194,10 @@ button[class*="cart"], a[class*="cart"], .add-to-cart {
         <div class="summary-row">
           <span>التوصيل</span>
           <select id="shippingSelect" class="input rk-chip-sm">
-            <option value="1000">صنعاء</option></option>
-            <option value="2000">عدن / تعز / إب</option></option>
-            <option value="2500">محافظات أخرى</option></option>
-            <option value="0">تسليم إلكتروني PDF / استلام شخصي (مجاناً)</option>
+            <option value="1000">صنعاء</option></option></option>
+            <option value="2000">عدن / تعز / إب</option></option></option>
+            <option value="2500">محافظات أخرى</option></option></option>
+            <option value="0">تسليم إلكتروني PDF / استلام شخصي (مجاناً)</option></option>
           </select>
         </div>
         <div class="summary-row"><span>رسوم التوصيل</span><span id="cartShipping">0 ر.ي</span></div>
@@ -4180,14 +4180,18 @@ a[href*="instagram.com"] {
 </script>
 
 
+
 <script id="rk-delivery-labels-clean">
 (function(){
-  function cleanDeliveryOptions(){
-    var sel = document.getElementById("govSelect") || document.querySelector("select[id*='gov'], select[id*='ship'], select[id*='delivery']");
+  function cleanShippingSelect(){
+    var sel = document.getElementById("shippingSelect");
     if (sel && sel.options) {
       for (var i = 0; i < sel.options.length; i++) {
         var opt = sel.options[i];
-        var txt = (opt.textContent || "").replace(/\s*\([^)]*(?:ر\.ي|ريال|[0-9,]+)[^)]*\)/g, "").trim();
+        var txt = (opt.textContent || "")
+          .replace(/\s*[\(\-–—]?\s*[0-9,]+\s*(?:ر\.ي|ريال)?\s*\)?/g, "")
+          .replace(/\s+/g, " ")
+          .trim();
         if (txt) opt.textContent = txt;
       }
     }
@@ -4196,8 +4200,15 @@ a[href*="instagram.com"] {
       shipEl.parentElement.style.display = "none";
     }
   }
-  document.addEventListener("DOMContentLoaded", cleanDeliveryOptions);
-  document.addEventListener("click", function(){ setTimeout(cleanDeliveryOptions, 120); }, true);
+  document.addEventListener("DOMContentLoaded", cleanShippingSelect);
+  document.addEventListener("click", function(){
+    cleanShippingSelect();
+    setTimeout(cleanShippingSelect, 100);
+    setTimeout(cleanShippingSelect, 350);
+  }, true);
+  document.addEventListener("change", function(e){
+    if (e.target && e.target.id === "shippingSelect") setTimeout(cleanShippingSelect, 50);
+  }, true);
 })();
 </script>
 
