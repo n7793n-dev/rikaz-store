@@ -597,3 +597,17 @@ button[class*="cart"], a[class*="cart"], .add-to-cart {
   pointer-events: auto !important;
 }
 /* RK_RESTORE_USAGE_END */
+
+/* RK_FIX_GUIDE_OFFER_START */
+.rikaz-guide-btn,
+[data-guide-toggle],
+.card-cat :is(button, a, [data-add], [data-share], [data-sample], [data-detail]) {
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  visibility: visible !important;
+  opacity: 1 !important;
+  pointer-events: auto !important;
+}
+/* RK_FIX_GUIDE_OFFER_END */
+
