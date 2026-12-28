@@ -1479,7 +1479,7 @@ button[class*="cart"], a[class*="cart"], .add-to-cart {
         try {
           await navigator.share({
             title: `${p.name} — متجر ركاز`,
-            text: `${p.name} (${fmt(p.price)})`,
+            text: `${p.name} (${_fmt(p.price)})`,
             url: shareUrl
           });
           return;
@@ -1587,7 +1587,7 @@ button[class*="cart"], a[class*="cart"], .add-to-cart {
       const msg = `مرحباً متجر ركاز، أرغب في طلب:\n` +
         `• المنتج: ${p.name}\n` +
         `• القسم: ${cat}\n` +
-        `• السعر: ${fmt(p.price)}`;
+        `• السعر: ${_fmt(p.price)}`;
       return `https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent(msg)}`;
     }
 
@@ -1764,9 +1764,9 @@ function renderProducts() {
               <div class="card-foot">
                 <div class="price-row">
                   <div class="price-wrap">
-                    <span class="price">${fmt(p.price)}</span>
-                    ${p.oldPrice > p.price ? `<span class="old-price">${fmt(p.oldPrice)}</span>` : ''}
-                    ${savedAmt > 0 ? `<span class="save-tag">وفّر ${fmt(savedAmt)}</span>` : ''}
+                    <span class="price">${_fmt(p.price)}</span>
+                    ${p.oldPrice > p.price ? `<span class="old-price">${_fmt(p.oldPrice)}</span>` : ''}
+                    ${savedAmt > 0 ? `<span class="save-tag">وفّر ${_fmt(savedAmt)}</span>` : ''}
                   </div>
                   <button type="button" data-share="${p.id}" class="btn btn-outline rk-auto-a7f833">🔗 مشاركة</button>
                 </div>
@@ -1892,8 +1892,8 @@ function renderProducts() {
         <div class="rk-auto-3ef1fa"><span class="card-delivery">${getDeliveryLabel(p)}</span></div>
         <div class="rk-auto-b91085">
           <div>
-            ${p.oldPrice > p.price ? `<div class="old-price">${fmt(p.oldPrice)}</div>` : ''}
-            <div class="rk-auto-e1e053">${fmt(p.price)}</div>
+            ${p.oldPrice > p.price ? `<div class="old-price">${_fmt(p.oldPrice)}</div>` : ''}
+            <div class="rk-auto-e1e053">${_fmt(p.price)}</div>
           </div>
           <span class="rk-auto-5c198f">${soldOut ? 'نفدت الكمية' : 'متوفر للطلب'}</span>
         </div>
@@ -1982,10 +1982,10 @@ function renderProducts() {
     function renderCart() {
       document.getElementById('cartBadge').textContent = state.cart.reduce((s, c) => s + c.qty, 0);
       const { subtotal, shipping, total } = getTotals();
-      document.getElementById('cartSubtotal').textContent = fmt(subtotal);
-      document.getElementById('cartShipping').textContent = fmt(shipping);
-      document.getElementById('cartTotal').textContent = fmt(total);
-      document.getElementById('checkoutTotalDisplay').textContent = fmt(total);
+      document.getElementById('cartSubtotal').textContent = _fmt(subtotal);
+      document.getElementById('cartShipping').textContent = _fmt(shipping);
+      document.getElementById('cartTotal').textContent = _fmt(total);
+      document.getElementById('checkoutTotalDisplay').textContent = _fmt(total);
 
       const container = document.getElementById('cartItemsContainer');
       const btn = document.getElementById('proceedCheckoutBtn');
@@ -2004,7 +2004,7 @@ function renderProducts() {
           <div class="cart-row">
             <div>
               <div class="rk-auto-71d7c9">${escapeHtml(p.emoji)}${escapeHtml(p.name)}</div>
-              <div class="rk-auto-5f3468">${fmt(p.price)}</div>
+              <div class="rk-auto-5f3468">${_fmt(p.price)}</div>
             </div>
             <div class="rk-auto-ac86ac">
               <button type="button" data-q="${p.id}:-1" class="qty-btn">-</button>
@@ -2142,7 +2142,7 @@ function renderProducts() {
       const orderNum = 'RKZ-' + Math.floor(1000 + Math.random() * 9000);
       const lines = state.cart.map(c => {
         const p = state.products.find(x => String(x.id) === String(c.id));
-        return p ? `• ${p.name} (×${c.qty}) — ${fmt(p.price * c.qty)}` : '';
+        return p ? `• ${p.name} (×${c.qty}) — ${_fmt(p.price * c.qty)}` : '';
       }).filter(Boolean).join('\n');
 
       let msg = `طلب جديد من *${state.storeName}*\n` +
@@ -2155,9 +2155,9 @@ function renderProducts() {
       }
       msg += `\nالدفع: ${payment}\n\n` +
         `المنتجات:\n${lines}\n\n` +
-        `المجموع الفرعي: ${fmt(subtotal)}\n` +
-        `التوصيل: ${fmt(shipping)}\n` +
-        `الإجمالي: ${fmt(total)}`;
+        `المجموع الفرعي: ${_fmt(subtotal)}\n` +
+        `التوصيل: ${_fmt(shipping)}\n` +
+        `الإجمالي: ${_fmt(total)}`;
       document.getElementById('orderReceiptSummary').textContent = msg;
       const __cartText = (typeof window.rikazBuildCartMsg === 'function') ? window.rikazBuildCartMsg() : '';
 const __finalMsg = msg.includes('طلب جديد من متجر ركاز') && __cartText && !msg.includes('1. ') ? msg.replace('طلب جديد من متجر ركاز', 'طلب جديد من متجر ركاز\n' + __cartText) : msg;
@@ -2234,7 +2234,7 @@ document.getElementById('waSendLink').href = window.buildRkWhatsAppUrl(typeof WH
         document.getElementById('quickWaProductBox').innerHTML = `
           <div class="summary-row"><span>المنتج:</span><strong>${escapeHtml(product.name)}</strong></div>
           <div class="summary-row"><span>القسم:</span><span>${escapeHtml(cat)}</span></div>
-          <div class="summary-row summary-total"><span>السعر:</span><span>${fmt(product.price)}</span></div>
+          <div class="summary-row summary-total"><span>السعر:</span><span>${_fmt(product.price)}</span></div>
         `;
 
         document.getElementById('qwaName').value = state.draftCustomer.name || '';
@@ -2281,7 +2281,7 @@ document.getElementById('waSendLink').href = window.buildRkWhatsAppUrl(typeof WH
         let msg = `مرحباً *${state.storeName}*، أرغب في طلب:\n` +
           `• المنتج: ${activeQuickProduct.name}\n` +
           `• القسم: ${cat}\n` +
-          `• السعر: ${fmt(activeQuickProduct.price)}\n\n` +
+          `• السعر: ${_fmt(activeQuickProduct.price)}\n\n` +
           `بيانات العميل:\n` +
           `• الاسم: ${name}\n` +
           `• رقم الجوال: ${phone}\n` +
@@ -3328,6 +3328,7 @@ nav a[href*="whatsapp.com"] {
 
   function buildMessage(modal, snap){
   var root = modal || document;
+  var _fmt = (typeof fmt === 'function') ? fmt : function(n){ return Number(n||0).toLocaleString('en-US'); };
   function valByKeys(keys){
     var els = root.querySelectorAll("input, textarea, select");
     for (var i = 0; i < els.length; i++){
@@ -3373,9 +3374,9 @@ nav a[href*="whatsapp.com"] {
       var lineTotal = price * qty;
       total += lineTotal;
       lines.push((j + 1) + ". " + title);
-      lines.push("• السعر: " + fmt(price) + " ر.ي");
+      lines.push("• السعر: " + _fmt(price) + " ر.ي");
       lines.push("• الكمية: " + qty);
-      lines.push("• السعر مع الكمية: " + fmt(lineTotal) + " ر.ي");
+      lines.push("• السعر مع الكمية: " + _fmt(lineTotal) + " ر.ي");
     }
   } else {
     lines.push("• لا توجد منتجات في السلة");
@@ -3388,7 +3389,7 @@ nav a[href*="whatsapp.com"] {
   try { loc = localStorage.getItem("rk_cart_location") || ""; } catch (e) {}
   if (!loc) loc = valByKeys(["location", "map", "الموقع", "موقع"]);
   lines.push(bar);
-  lines.push("• الإجمالي المطلوب: " + fmt(total) + " ر.ي");
+  lines.push("• الإجمالي المطلوب: " + _fmt(total) + " ر.ي");
   if (name) lines.push("• الاسم: " + name);
   if (phone) lines.push("• الجوال: " + phone);
   if (address) lines.push("• العنوان: " + address);
