@@ -3525,7 +3525,7 @@ function buildMessage(modal, snap){
         if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(msg).catch(() => {});
         window.open(`https://ig.me/m/${IG_USER}`, '_blank', 'noopener,noreferrer');
       } else {
-        window.open(`https://wa.me/${WA_NUM}?text=` + encodeURIComponent(msg), '_blank', 'noopener,noreferrer');
+        window.open(rkWaUrl(WA_NUM, msg), '_blank', 'noopener,noreferrer');
       }
       close();
     };
