@@ -3668,6 +3668,105 @@ a[href*="instagram.com"] {
   opacity: 1 !important;
 }
 </style>
+
+<script id="rk-exact-wa-template">
+(function(){
+  function rkNum(v){
+    var n = Number(String(v == null ? 0 : v).replace(/[^0-9.]/g, ""));
+    return Number.isFinite(n) ? n : 0;
+  }
+  function rkFmt(n){
+    var v = rkNum(n);
+    try {
+      if (typeof fmt === "function"){
+        var out = String(fmt(v)).replace(/\s*ر\.ي/g, "").trim();
+        if (out) return out;
+      }
+    } catch (e) {}
+    return v.toLocaleString("en-US");
+  }
+  function rkField(keys){
+    var els = document.querySelectorAll("input, textarea, select");
+    for (var i = 0; i < els.length; i++){
+      var el = els[i];
+      var m = ((el.name||"")+" "+(el.id||"")+" "+(el.placeholder||"")+" "+(el.getAttribute("aria-label")||"")).toLowerCase();
+      for (var k = 0; k < keys.length; k++){
+        if (m.indexOf(keys[k]) !== -1){
+          var val = (el.value || "").trim();
+          if (val) return val;
+        }
+      }
+    }
+    return "";
+  }
+  function rkGetItems(input){
+    if (Array.isArray(input) && input.length) return input;
+    if (input && Array.isArray(input.items) && input.items.length) return input.items;
+    try {
+      if (typeof state !== "undefined" && state && Array.isArray(state.cart) && state.cart.length) return state.cart;
+    } catch (e) {}
+    try {
+      var raw = localStorage.getItem("rikaz_store_v6");
+      var parsed = raw ? JSON.parse(raw) : null;
+      if (Array.isArray(parsed) && parsed.length) return parsed;
+      if (parsed && Array.isArray(parsed.cart) && parsed.cart.length) return parsed.cart;
+    } catch (e) {}
+    return [];
+  }
+  function rkBuildExactOrderMsg(opts){
+    opts = opts || {};
+    var items = rkGetItems(opts);
+    var line = "━━━━━━━━━━━━━━━━━━━━";
+    var lines = ["🛍️ طلب جديد من متجر ركاز", line, "📦 المنتجات:"];
+    var total = 0;
+    if (items.length){
+      for (var i = 0; i < items.length; i++){
+        var it = items[i] || {};
+        var pr = (typeof state !== "undefined" && state && Array.isArray(state.products))
+          ? state.products.find(function(x){ return String(x.id) === String(it.id); })
+          : null;
+        var name = it.title || it.name || (pr && (pr.title || pr.name)) || ("#" + (i + 1));
+        var qty = Math.max(1, Math.floor(rkNum(it.qty || it.quantity || it.count || 1) || 1));
+        var price = rkNum(it.price !== undefined ? it.price : (it.unitPrice !== undefined ? it.unitPrice : (pr ? pr.price : 0)));
+        var sub = price * qty;
+        total += sub;
+        lines.push((i + 1) + ". " + name);
+        lines.push("\u2022 السعر: " + rkFmt(price) + " ر.ي");
+        lines.push("\u2022 الكمية: " + qty);
+        lines.push("\u2022 السعر مع الكمية: " + rkFmt(sub) + " ر.ي");
+      }
+    } else {
+      lines.push("• لا توجد منتجات في السلة");
+    }
+    var draft = (typeof state !== "undefined" && state && state.draftCustomer) ? state.draftCustomer : {};
+    var custName = opts.name || rkField(["name","full"]) || draft.name || "";
+    var phone = opts.phone || rkField(["phone","tel","mobile"]) || draft.phone || "";
+    var addr = opts.address || rkField(["address","addr"]) || draft.address || "";
+    var pay = opts.payment || rkField(["pay","payment"]) || draft.payment || "الدفع عند الاستلام";
+    var geo = opts.geo || "";
+    try { if (!geo) geo = localStorage.getItem("rk_cart_location") || ""; } catch (e) {}
+    if (!geo) geo = rkField(["location","map"]);
+    lines.push(line);
+    lines.push("\u2022 الإجمالي المطلوب: " + rkFmt(total) + " ر.ي");
+    if (custName) lines.push("\u2022 الاسم: " + custName);
+    if (phone) lines.push("\u2022 الجوال: " + phone);
+    if (addr) lines.push("\u2022 العنوان: " + addr);
+    if (pay) lines.push("\u2022 طريقة الدفع: " + pay);
+    if (geo) lines.push("\u2022 الموقع: " + geo);
+    lines.push("\u2022 ملاحظة: سعر التوصيل يحدد حسب المحافظة (منفصل عن سعر المنتجات).");
+    return lines.join("\n");
+  }
+  window.rikazBuildCartMsg = function(modal, snap){
+    return rkBuildExactOrderMsg(snap || {});
+  };
+  window.buildRkWhatsAppUrl = function(phone, opts){
+    var num = String(phone || (typeof WHATSAPP_NUMBER !== "undefined" ? WHATSAPP_NUMBER : "") || "967785084454").replace(/[^0-9]/g, "");
+    var msg = rkBuildExactOrderMsg(opts || {});
+    return "https://wa.me/" + num + "?text=" + encodeURIComponent(msg);
+  };
+})();
+</script>
+
 </body>
 </html>
 <script>
