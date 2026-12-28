@@ -3992,28 +3992,33 @@ document.addEventListener('touchend',function(e){
   window.addEventListener('load', function(){ boot(); setTimeout(boot, 800); });
 })();</script>
 <script>(function(){
-  function rkSyncTargetArrows(){
-    var root = document.documentElement;
-    var cs = getComputedStyle(root);
+  function rkSyncRealClasses(){
+    var cs = getComputedStyle(document.documentElement);
     var bg = cs.getPropertyValue('--bg').trim() || '#0b192c';
     var surface = cs.getPropertyValue('--surface').trim() || '#102440';
     var text = cs.getPropertyValue('--text').trim() || '#f8fafc';
     var border = cs.getPropertyValue('--border').trim() || '#d4af37';
+    var accent = cs.getPropertyValue('--accent').trim() || '#d4af37';
 
-    document.querySelectorAll('.product-card, [class*="product-card"]').forEach(function(card){
+    document.querySelectorAll('.cat-btn, .subcat-btn').forEach(function(btn){
+      if (btn.closest('#rkQuickPaletteBox')) return;
+      var active = btn.classList.contains('active');
+      btn.style.setProperty('background', active ? accent : surface, 'important');
+      btn.style.setProperty('color', active ? bg : text, 'important');
+      btn.style.setProperty('border-color', border, 'important');
+    });
+
+    document.querySelectorAll('.card-cat').forEach(function(card){
+      if (card.closest('#rkQuickPaletteBox')) return;
+      card.style.setProperty('background', surface, 'important');
+      card.style.setProperty('color', text, 'important');
       card.style.setProperty('border-color', border, 'important');
-      card.querySelectorAll('h1,h2,h3,h4,p,.product-title,.product-desc').forEach(function(el){
+      card.querySelectorAll('h1,h2,h3,h4,p,span,div').forEach(function(el){
         if (!el.closest('button,a')) el.style.setProperty('color', text, 'important');
       });
     });
-
-    document.querySelectorAll('.category-btn,.cat-btn,.filter-btn,.chip,[class*="category"] button').forEach(function(btn){
-      if (btn.closest('#rkQuickPaletteBox')) return;
-      btn.style.setProperty('background', surface, 'important');
-      btn.style.setProperty('color', text, 'important');
-      btn.style.setProperty('border-color', border, 'important');
-    });
   }
-  window.addEventListener('load', function(){ setTimeout(rkSyncTargetArrows, 300); setTimeout(rkSyncTargetArrows, 1200); });
-  new MutationObserver(function(){ setTimeout(rkSyncTargetArrows, 120); }).observe(document.documentElement, {attributes:true, attributeFilter:['data-rk-theme','data-theme']});
+  window.addEventListener('load', function(){ setTimeout(rkSyncRealClasses, 300); setTimeout(rkSyncRealClasses, 1200); });
+  new MutationObserver(function(){ setTimeout(rkSyncRealClasses, 120); }).observe(document.documentElement, {attributes:true, attributeFilter:['data-rk-theme','data-theme']});
+  if (document.body) new MutationObserver(function(){ setTimeout(rkSyncRealClasses, 180); }).observe(document.body, {childList:true, subtree:true});
 })();</script>
