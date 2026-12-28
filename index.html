@@ -3741,3 +3741,138 @@ document.addEventListener('touchend',function(e){
   if(t){e.preventDefault();handlePalette(e);}
 },{passive:false,capture:true});
 })();</script>
+<!-- //RK_THEME_PACK_V2_STYLE// -->
+<style id="rk-theme-pack-v2">
+  html[data-rk-theme="white"],
+  html[data-rk-theme="white"] body {
+    background: #f8fafc !important;
+    color: #0f172a !important;
+  }
+  html[data-rk-theme="white"] .card,
+  html[data-rk-theme="white"] .panel,
+  html[data-rk-theme="white"] .box,
+  html[data-rk-theme="white"] .hero,
+  html[data-rk-theme="white"] .hero-card,
+  html[data-rk-theme="white"] .trust-card,
+  html[data-rk-theme="white"] .product-card,
+  html[data-rk-theme="white"] header,
+  html[data-rk-theme="white"] nav,
+  html[data-rk-theme="white"] section,
+  html[data-rk-theme="white"] footer,
+  html[data-rk-theme="white"] .modal-content {
+    background: #ffffff !important;
+    color: #0f172a !important;
+    border-color: #cbd5e1 !important;
+  }
+  html[data-rk-theme="white"] input,
+  html[data-rk-theme="white"] select,
+  html[data-rk-theme="white"] textarea {
+    background: #ffffff !important;
+    color: #0f172a !important;
+    border-color: #94a3b8 !important;
+  }
+  html[data-rk-theme="white"] .btn-outline,
+  html[data-rk-theme="white"] .tab-btn {
+    background: #ffffff !important;
+    color: #0f172a !important;
+    border-color: #cbd5e1 !important;
+  }
+
+  html[data-rk-theme="night-navy"],
+  html[data-rk-theme="night-navy"] body {
+    background: #090d16 !important;
+    color: #e5e7eb !important;
+  }
+  html[data-rk-theme="night-navy"] .card,
+  html[data-rk-theme="night-navy"] .panel,
+  html[data-rk-theme="night-navy"] .box,
+  html[data-rk-theme="night-navy"] .hero,
+  html[data-rk-theme="night-navy"] .hero-card,
+  html[data-rk-theme="night-navy"] .trust-card,
+  html[data-rk-theme="night-navy"] .product-card,
+  html[data-rk-theme="night-navy"] header,
+  html[data-rk-theme="night-navy"] section,
+  html[data-rk-theme="night-navy"] footer {
+    background: #101726 !important;
+    color: #e5e7eb !important;
+    border-color: rgba(212, 175, 55, 0.28) !important;
+  }
+</style>
+<!-- //RK_THEME_PACK_V2// -->
+<script>(function(){
+  var THEMES = [
+    { name: 'ذهبي ركاز', theme: 'rikaz-gold', bg: '#0b192c', accent: '#d4af37', text: '#d4af37' },
+    { name: 'ليلي ركاز', theme: 'night-navy', bg: '#090d16', accent: '#d4af37', text: '#e5e7eb' },
+    { name: 'أبيض', theme: 'white', bg: '#ffffff', accent: '#0f172a', text: '#0f172a' },
+    { name: 'داكن ملكي', theme: 'dark', bg: '#111827', accent: '#e5e7eb', text: '#ffffff' }
+  ];
+  function applyRkTheme(t){
+    var html = document.documentElement;
+    html.setAttribute('data-rk-theme', t.theme);
+    html.style.setProperty('--rikaz-theme-color', t.accent);
+    html.style.setProperty('--accent', t.accent);
+    if (t.theme === 'white') {
+      html.style.setProperty('--bg', '#f8fafc');
+      html.style.setProperty('--surface', '#ffffff');
+      html.style.setProperty('--text', '#0f172a');
+    } else if (t.theme === 'night-navy') {
+      html.style.setProperty('--bg', '#090d16');
+      html.style.setProperty('--surface', '#101726');
+      html.style.setProperty('--text', '#e5e7eb');
+    } else {
+      html.style.removeProperty('--bg');
+      html.style.removeProperty('--surface');
+      html.style.removeProperty('--text');
+    }
+    try { localStorage.setItem('rk_palette_choice', t.theme); } catch(e){}
+  }
+  function cleanLabels(){
+    document.querySelectorAll('button,a,div,span').forEach(function(el){
+      if (el.children.length === 0 && /سمسم/.test(el.textContent || '')) {
+        el.textContent = 'أبيض';
+      }
+    });
+  }
+  function openCustomBox(){
+    var old = document.getElementById('rkQuickPaletteBox');
+    if (old) old.remove();
+    var box = document.createElement('div');
+    box.id = 'rkQuickPaletteBox';
+    box.style.cssText = 'position:fixed;inset:0;z-index:2147483647;background:rgba(0,0,0,.65);display:flex;align-items:center;justify-content:center;padding:16px;';
+    var card = document.createElement('div');
+    card.style.cssText = 'background:#0b192c;color:#fff;border:1px solid #d4af37;border-radius:14px;padding:16px;max-width:320px;width:100%;display:flex;flex-direction:column;gap:10px;';
+    card.innerHTML = '<div style="font-weight:700;color:#d4af37">ألوان الواجهة</div>';
+    THEMES.forEach(function(t){
+      var b = document.createElement('button');
+      b.type = 'button';
+      b.textContent = t.name;
+      b.style.cssText = 'padding:10px;border-radius:10px;border:1px solid '+t.accent+';background:'+t.bg+';color:'+t.text+';font-weight:700;cursor:pointer;';
+      b.onclick = function(){ applyRkTheme(t); box.remove(); };
+      card.appendChild(b);
+    });
+    var close = document.createElement('button');
+    close.type = 'button';
+    close.textContent = 'إغلاق';
+    close.style.cssText = 'padding:8px;border-radius:8px;border:0;background:#334155;color:#fff;cursor:pointer;';
+    close.onclick = function(){ box.remove(); };
+    card.appendChild(close);
+    box.appendChild(card);
+    document.body.appendChild(box);
+  }
+  document.addEventListener('click', function(e){
+    var btn = e.target && e.target.closest('[data-rk-action="toggle-palette"],.customer-palette-btn,.rk-next-guarantee');
+    if (!btn) return;
+    e.preventDefault();
+    e.stopPropagation();
+    if (typeof e.stopImmediatePropagation === 'function') e.stopImmediatePropagation();
+    openCustomBox();
+  }, true);
+  window.addEventListener('load', function(){
+    cleanLabels();
+    try {
+      var saved = localStorage.getItem('rk_palette_choice');
+      var found = THEMES.find(function(x){ return x.theme === saved; });
+      if (found) applyRkTheme(found);
+    } catch(e){}
+  });
+})();</script>
