@@ -4148,10 +4148,10 @@ document.addEventListener('touchend',function(e){
 })();</script>
 <!-- //RK_FINAL_WA_FIX// -->
 <script>(function(){
-  if (window.__RK_WA_LOCKED_V2__) return;
-  window.__RK_WA_LOCKED_V2__ = true;
+  if (window.__RK_WA_LOCKED_V3__) return;
+  window.__RK_WA_LOCKED_V3__ = true;
 
-  var BAR = '\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501';
+  var BAR = '\u2501'.repeat(22);
 
   function toNum(v){
     if (typeof v === 'number') return Number.isFinite(v) ? v : 0;
