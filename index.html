@@ -1588,7 +1588,7 @@ button[class*="cart"], a[class*="cart"], .add-to-cart {
         `• المنتج: ${p.name}\n` +
         `• القسم: ${cat}\n` +
         `• السعر: ${fmt(p.price)}`;
-      return `https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent(msg)}`;
+      return `${rkWaUrl(WHATSAPP_NUMBER, msg)}`;
     }
 
     function getDirectIgUrl(msg) {
@@ -2307,7 +2307,7 @@ document.getElementById('waSendLink').href = window.buildRkWhatsAppUrl(typeof WH
           const igUrl = getDirectIgUrl(msg);
           try { const w = window.open(igUrl, '_blank', 'noopener'); if (!w) window.location.href = igUrl; } catch (_) { window.location.href = igUrl; }
         } else {
-          const url = `https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent(msg)}`;
+          const url = `${rkWaUrl(WHATSAPP_NUMBER, msg)}`;
           try { const w = window.open(url, '_blank', 'noopener'); if (!w) window.location.href = url; } catch (_) { window.location.href = url; }
         }
       });
@@ -2788,7 +2788,7 @@ document.getElementById('waSendLink').href = window.buildRkWhatsAppUrl(typeof WH
       const totalEl = document.getElementById('checkoutTotalDisplay');
       const totalTxt = totalEl ? (totalEl.textContent || '').trim() : '';
       const msg = `طلب سلة من *متجر ركاز*\n${totalTxt ? 'الإجمالي: ' + totalTxt + '\n' : ''}البيانات: ${vals.join(' | ')}`;
-      const url = `https://wa.me/${WA_NUM}?text=${encodeURIComponent(msg)}`;
+      const url = `${rkWaUrl(WA_NUM, msg)}`;
       try {
         const w = window.open(url, '_blank', 'noopener');
         if (!w) window.location.href = url;
@@ -3326,7 +3326,20 @@ nav a[href*="whatsapp.com"] {
     return r.width > 120 && r.height > 120 && st.display !== 'none' && st.visibility !== 'hidden' && st.opacity !== '0';
   }
 
-  function buildMessage(modal, snap){
+  
+function rkWaUrl(num, rawText){
+  var clean = String(num || "").replace(/\D+/g, "");
+  var msg = rawText;
+  try {
+    if (typeof buildMessage === "function") {
+      var built = buildMessage(document.querySelector(".modal.active, .cart-modal, .checkout-modal") || document, null);
+      if (built && String(built).trim()) msg = built;
+    }
+  } catch (e) {}
+  return "https://wa.me/" + clean + "?text=" + encodeURIComponent(msg || "");
+}
+
+function buildMessage(modal, snap){
   var BAR = "━━━━━━━━━━━━━━━━━━━━━━";
   function toNum(v){
     if (typeof v === "number") return Number.isFinite(v) ? v : 0;
@@ -3593,7 +3606,7 @@ nav a[href*="whatsapp.com"] {
     const cleanNum = String(waNum || '').replace(/\D/g, '');
     const pName = (productName || '').trim() || 'منتج من متجر ركاز';
     const text = 'مرحباً متجر ركاز، أستفسر عن: ' + pName;
-    return 'https://wa.me/' + cleanNum + '?text=' + encodeURIComponent(text);
+    return 'rkWaUrl(cleanNum, text);
   };
 })();
 </script>
