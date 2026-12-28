@@ -4148,8 +4148,8 @@ document.addEventListener('touchend',function(e){
 })();</script>
 <!-- //RK_FINAL_WA_FIX// -->
 <script>(function(){
-  if (window.__RK_WA_V4__) return;
-  window.__RK_WA_V4__ = true;
+  if (window.__RK_WA_V5__) return;
+  window.__RK_WA_V5__ = true;
 
   var BAR = "━━━━━━━━━━━━━━━━━━━━━━";
 
@@ -4248,7 +4248,7 @@ document.addEventListener('touchend',function(e){
     lines.push("• طريقة الدفع: " + info.payment);
     if (loc) lines.push("• الموقع: " + loc);
     lines.push("• ملاحظة: سعر التوصيل يحدد حسب المحافظة (منفصل عن سعر المنتجات).");
-    return lines.join("\n");
+    return lines.join(String.fromCharCode(10));
   }
 
   function isWa(u){
@@ -4257,6 +4257,8 @@ document.addEventListener('touchend',function(e){
 
   function fixUrl(u){
     if (!isWa(u)) return u;
+    var items = readItems();
+    if (!items.length) return u;
     var enc = encodeURIComponent(buildMsg());
     if (/([?&])text=/.test(u)) return u.replace(/([?&])text=[^&]*/, "$1text=" + enc);
     return u + (u.indexOf("?") === -1 ? "?" : "&") + "text=" + enc;
