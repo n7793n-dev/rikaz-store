@@ -1033,6 +1033,104 @@ button[class*="cart"], a[class*="cart"], .add-to-cart {
     border: 1px solid #d4af37 !important;
   }
 </style>
+<!-- //RK_THEME_PACK_V4_STYLE// -->
+<style id="rk-theme-pack-v4">
+  #rkQuickPaletteBox button { all: revert; }
+
+  /* 1) ذهبي ركاز (الافتراضي) */
+  html:not([data-rk-theme]),
+  html[data-rk-theme="rikaz-gold"] {
+    --rk-btn-bg: #13294b;
+    --rk-btn-fg: #f8fafc;
+    --rk-btn-border: rgba(212, 175, 55, 0.72);
+    --rk-btn-primary-bg: #d4af37;
+    --rk-btn-primary-fg: #0b192c;
+  }
+
+  /* 2) ليلي ركاز */
+  html[data-rk-theme="night-navy"] {
+    --rk-btn-bg: #151f33;
+    --rk-btn-fg: #e5e7eb;
+    --rk-btn-border: rgba(212, 175, 55, 0.52);
+    --rk-btn-primary-bg: #c9a227;
+    --rk-btn-primary-fg: #090d16;
+  }
+
+  /* 3) أبيض ناعم (من لقطة 229589) */
+  html[data-rk-theme="soft-white"],
+  html[data-rk-theme="soft-white"] body {
+    background: #f3f5f8 !important;
+    color: #1f2937 !important;
+    --rk-btn-bg: #2c3846;
+    --rk-btn-fg: #f8fafc;
+    --rk-btn-border: #cbd5e1;
+    --rk-btn-primary-bg: #9aa3ad;
+    --rk-btn-primary-fg: #ffffff;
+  }
+  html[data-rk-theme="soft-white"] .card,
+  html[data-rk-theme="soft-white"] .panel,
+  html[data-rk-theme="soft-white"] .box,
+  html[data-rk-theme="soft-white"] .hero,
+  html[data-rk-theme="soft-white"] .hero-card,
+  html[data-rk-theme="soft-white"] .trust-card,
+  html[data-rk-theme="soft-white"] .product-card,
+  html[data-rk-theme="soft-white"] header,
+  html[data-rk-theme="soft-white"] nav,
+  html[data-rk-theme="soft-white"] section,
+  html[data-rk-theme="soft-white"] footer,
+  html[data-rk-theme="soft-white"] .modal-content {
+    background: #ffffff !important;
+    color: #1f2937 !important;
+    border-color: #e2e8f0 !important;
+  }
+  html[data-rk-theme="soft-white"] input,
+  html[data-rk-theme="soft-white"] select,
+  html[data-rk-theme="soft-white"] textarea {
+    background: #ffffff !important;
+    color: #1f2937 !important;
+    border-color: #d1d5db !important;
+  }
+  html[data-rk-theme="soft-white"] .btn-outline,
+  html[data-rk-theme="soft-white"] .tab-btn {
+    background: #e5e7eb !important;
+    color: #1f2937 !important;
+    border-color: #cbd5e1 !important;
+  }
+
+  /* 4) داكن ملكي */
+  html[data-rk-theme="dark"] {
+    --rk-btn-bg: #1f2937;
+    --rk-btn-fg: #f9fafb;
+    --rk-btn-border: #4b5563;
+    --rk-btn-primary-bg: #e5e7eb;
+    --rk-btn-primary-fg: #111827;
+  }
+
+  /* مزامنة الأزرار مع الثيم النشط */
+  html[data-rk-theme] .btn,
+  html[data-rk-theme] button:not(#rkQuickPaletteBox *),
+  html[data-rk-theme] .btn-outline,
+  html[data-rk-theme] .tab-btn,
+  html[data-rk-theme] .hero-btns a {
+    background: var(--rk-btn-bg) !important;
+    color: var(--rk-btn-fg) !important;
+    border-color: var(--rk-btn-border) !important;
+    transition: background-color 0.2s ease, color 0.2s ease, border-color 0.2s ease;
+  }
+
+  html[data-rk-theme] .btn-primary,
+  html[data-rk-theme] .hero-btns .btn-primary,
+  html[data-rk-theme] .tab-btn.active {
+    background: var(--rk-btn-primary-bg) !important;
+    color: var(--rk-btn-primary-fg) !important;
+    border-color: var(--rk-btn-primary-bg) !important;
+  }
+
+  html[data-rk-theme] [data-rk-action="toggle-palette"],
+  html[data-rk-theme] .rk-next-guarantee {
+    border: 1px solid #d4af37 !important;
+  }
+</style>
 </head>
 <body>
 <h1 class="rk-seo-h1">متجر ركاز</h1><!-- RIKAZ_H1_SEO -->
@@ -4008,13 +4106,12 @@ document.addEventListener('touchend',function(e){
     } catch(e){}
   });
 })();</script>
-<!-- //RK_THEME_PACK_V3// -->
+<!-- //RK_THEME_PACK_V4// -->
 <script>(function(){
   var THEMES = [
     { name: 'ذهبي ركاز', theme: 'rikaz-gold', bg: '#0b192c', accent: '#d4af37', text: '#d4af37' },
     { name: 'ليلي ركاز', theme: 'night-navy', bg: '#090d16', accent: '#d4af37', text: '#e5e7eb' },
-    { name: 'أبيض ناعم', theme: 'soft-white', bg: '#f3f5f8', accent: '#334155', text: '#1f2937' },
-    { name: 'أبيض', theme: 'white', bg: '#ffffff', accent: '#0f172a', text: '#0f172a' },
+    { name: 'أبيض ناعم', theme: 'soft-white', bg: '#f3f5f8', accent: '#2c3846', text: '#1f2937' },
     { name: 'داكن ملكي', theme: 'dark', bg: '#111827', accent: '#e5e7eb', text: '#ffffff' }
   ];
   function applyRkTheme(t){
@@ -4026,10 +4123,6 @@ document.addEventListener('touchend',function(e){
       html.style.setProperty('--bg', '#f3f5f8');
       html.style.setProperty('--surface', '#ffffff');
       html.style.setProperty('--text', '#1f2937');
-    } else if (t.theme === 'white') {
-      html.style.setProperty('--bg', '#f8fafc');
-      html.style.setProperty('--surface', '#ffffff');
-      html.style.setProperty('--text', '#0f172a');
     } else if (t.theme === 'night-navy') {
       html.style.setProperty('--bg', '#090d16');
       html.style.setProperty('--surface', '#101726');
