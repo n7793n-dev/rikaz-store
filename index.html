@@ -4290,3 +4290,64 @@ document.addEventListener('touchend',function(e){
     showUsageGuides();
   });
 })();</script>
+<!-- //RK_BTN_SYNC_V2// -->
+<style id="rk-btn-sync-v2">
+  #rkQuickPaletteBox, #rkQuickPaletteBox * { all: revert; }
+
+  html:not([data-rk-theme]), html[data-rk-theme="rikaz-gold"] {
+    --rk-b-bg: #12284a; --rk-b-fg: #f8fafc; --rk-b-bd: rgba(212,175,55,.72);
+    --rk-p-bg: #d4af37; --rk-p-fg: #071326;
+  }
+  html[data-rk-theme="night-navy"] {
+    --rk-b-bg: #162136; --rk-b-fg: #e5e7eb; --rk-b-bd: rgba(201,162,39,.55);
+    --rk-p-bg: #c9a227; --rk-p-fg: #090d16;
+  }
+  html[data-rk-theme="soft-white"] {
+    --rk-b-bg: #e8edf3; --rk-b-fg: #0f172a; --rk-b-bd: rgba(51,65,85,.35);
+    --rk-p-bg: #1e293b; --rk-p-fg: #f8fafc;
+  }
+  html[data-rk-theme="dark"] {
+    --rk-b-bg: #1f2937; --rk-b-fg: #f1f5f9; --rk-b-bd: rgba(148,163,184,.45);
+    --rk-p-bg: #334155; --rk-p-fg: #f8fafc;
+  }
+</style>
+<script>(function(){
+  var MAP = {
+    'rikaz-gold': ['#12284a','#f8fafc','rgba(212,175,55,.72)','#d4af37','#071326'],
+    'night-navy': ['#162136','#e5e7eb','rgba(201,162,39,.55)','#c9a227','#090d16'],
+    'soft-white': ['#e8edf3','#0f172a','rgba(51,65,85,.35)','#1e293b','#f8fafc'],
+    'dark':       ['#1f2937','#f1f5f9','rgba(148,163,184,.45)','#334155','#f8fafc']
+  };
+  var SEL = 'button, a.btn, .btn, .btn-outline, .tab-btn, .hero-btns a, .product-card a, [role="button"]';
+  function applyBtnTheme(){
+    var th = document.documentElement.getAttribute('data-rk-theme') || 'rikaz-gold';
+    var v = MAP[th] || MAP['rikaz-gold'];
+    var els = document.querySelectorAll(SEL);
+    for (var i = 0; i < els.length; i++) {
+      var el = els[i];
+      if (el.closest('#rkQuickPaletteBox')) continue;
+      if (el.tagName === 'A' && !el.classList.contains('btn') && !el.closest('.hero-btns') && !el.closest('.product-card')) continue;
+      var isPrim = el.classList.contains('btn-primary') || el.classList.contains('active') || el.classList.contains('btn-gold');
+      el.style.setProperty('background', isPrim ? v[3] : v[0], 'important');
+      el.style.setProperty('color', isPrim ? v[4] : v[1], 'important');
+      el.style.setProperty('border-color', isPrim ? v[3] : v[2], 'important');
+    }
+  }
+  window.rkApplyBtnTheme = applyBtnTheme;
+  applyBtnTheme();
+  new MutationObserver(applyBtnTheme).observe(document.documentElement, { attributes: true, attributeFilter: ['data-rk-theme'] });
+  document.addEventListener('DOMContentLoaded', function(){
+    applyBtnTheme();
+    if (document.body) {
+      new MutationObserver(function(muts){
+        for (var i = 0; i < muts.length; i++) {
+          if (muts[i].addedNodes && muts[i].addedNodes.length) { applyBtnTheme(); break; }
+        }
+      }).observe(document.body, { childList: true, subtree: true });
+    }
+  });
+  window.addEventListener('load', function(){
+    applyBtnTheme();
+    [300, 900, 2000].forEach(function(ms){ setTimeout(applyBtnTheme, ms); });
+  });
+})();</script>
