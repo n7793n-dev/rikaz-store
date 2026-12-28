@@ -4148,6 +4148,9 @@ document.addEventListener('touchend',function(e){
 })();</script>
 <!-- //RK_FINAL_WA_FIX// -->
 <script>(function(){
+  if (window.__RK_WA_SAFE_INSTALLED__) return;
+  window.__RK_WA_SAFE_INSTALLED__ = true;
+
   const BAR = '\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501';
   const fmt = (n) => Number(n || 0).toLocaleString('en-US');
   const num = (v) => {
@@ -4248,19 +4251,19 @@ document.addEventListener('touchend',function(e){
     return Array.isArray(window.__RK_LAST_ITEMS) ? window.__RK_LAST_ITEMS : [];
   }
 
-  setInterval(() => { try { readLiveItems(); } catch (e) {} }, 1200);
-
   function getFormInfo(){
     let name = '', phone = '', address = '', payment = 'الدفع عند الاستلام';
-    document.querySelectorAll('input, textarea, select').forEach((el) => {
-      const v = (el.value || '').trim();
-      if (!v) return;
-      const meta = ((el.getAttribute('placeholder') || '') + ' ' + (el.getAttribute('aria-label') || '') + ' ' + (el.name || '') + ' ' + (el.id || '')).toLowerCase();
-      if (el.tagName === 'SELECT') payment = v;
-      else if (/اسم|name/.test(meta)) name = v;
-      else if (/جوال|هاتف|tel|phone|77|78|73|71/.test(meta) || el.type === 'tel') phone = v;
-      else if (/عنوان|حي|محافظة|address/.test(meta)) address = v;
-    });
+    try {
+      document.querySelectorAll('input, textarea, select').forEach((el) => {
+        const v = (el.value || '').trim();
+        if (!v) return;
+        const meta = ((el.getAttribute('placeholder') || '') + ' ' + (el.getAttribute('aria-label') || '') + ' ' + (el.name || '') + ' ' + (el.id || '')).toLowerCase();
+        if (el.tagName === 'SELECT') payment = v;
+        else if (/اسم|name/.test(meta)) name = v;
+        else if (/جوال|هاتف|tel|phone|77|78|73|71/.test(meta) || el.type === 'tel') phone = v;
+        else if (/عنوان|حي|محافظة|address/.test(meta)) address = v;
+      });
+    } catch (e) {}
     return { name, phone, address, payment };
   }
 
@@ -4299,30 +4302,31 @@ document.addEventListener('touchend',function(e){
   }
 
   function patchUrl(url){
-    if (!isWaUrl(url)) return url;
-    const enc = encodeURIComponent(buildFinalMessage());
-    if (/([?&])text=/.test(url)) return url.replace(/([?&])text=[^&]*/, '$1text=' + enc);
-    return url + (url.indexOf('?') === -1 ? '?' : '&') + 'text=' + enc;
+    try {
+      if (!isWaUrl(url)) return url;
+      const msg = buildFinalMessage();
+      if (!msg) return url;
+      const enc = encodeURIComponent(msg);
+      if (/([?&])text=/.test(url)) return url.replace(/([?&])text=[^&]*/, '$1text=' + enc);
+      return url + (url.indexOf('?') === -1 ? '?' : '&') + 'text=' + enc;
+    } catch (e) {
+      return url;
+    }
   }
 
-  const origOpen = window.open.bind(window);
-  window.open = function(url, target, features){
-    return origOpen(patchUrl(url), target, features);
-  };
-
-  if (window.location && typeof window.location.assign === 'function') {
-    const origAssign = window.location.assign.bind(window.location);
-    window.location.assign = function(url){ return origAssign(patchUrl(url)); };
-  }
-  if (window.location && typeof window.location.replace === 'function') {
-    const origReplace = window.location.replace.bind(window.location);
-    window.location.replace = function(url){ return origReplace(patchUrl(url)); };
+  const origOpen = window.open;
+  if (typeof origOpen === 'function') {
+    window.open = function(url, target, features){
+      return origOpen.call(window, patchUrl(url), target, features);
+    };
   }
 
   document.addEventListener('click', function(e){
-    const a = e.target && e.target.closest ? e.target.closest('a[href]') : null;
-    if (a && isWaUrl(a.href)) {
-      a.href = patchUrl(a.href);
-    }
+    try {
+      const a = e.target && e.target.closest ? e.target.closest('a[href]') : null;
+      if (a && isWaUrl(a.href)) {
+        a.href = patchUrl(a.href);
+      }
+    } catch (err) {}
   }, true);
 })();</script>
