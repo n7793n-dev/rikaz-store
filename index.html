@@ -3327,89 +3327,80 @@ nav a[href*="whatsapp.com"] {
   }
 
   function buildMessage(modal, snap){
-  var BAR = "━━━━━━━━━━━━━━━━━━━━━━";
-  function toNum(v){
-    if (typeof v === "number") return Number.isFinite(v) ? v : 0;
-    var raw = String(v == null ? "" : v).replace(/[٠-٩]/g, function(d){ return String(d.charCodeAt(0) - 1632); });
-    var m = raw.replace(/,/g, "").match(/(\d+(?:\.\d+)?)/);
-    return m ? Number(m[1]) : 0;
+  var root = modal || document;
+  function valByKeys(keys){
+    var els = root.querySelectorAll("input, textarea, select");
+    for (var i = 0; i < els.length; i++){
+      var el = els[i];
+      var meta = ((el.name || "") + " " + (el.id || "") + " " + (el.placeholder || "") + " " + (el.getAttribute("aria-label") || "")).toLowerCase();
+      for (var k = 0; k < keys.length; k++){
+        if (meta.indexOf(keys[k]) !== -1){
+          var v = (el.value || "").trim();
+          if (v) return v;
+        }
+      }
+    }
+    return "";
   }
-  function fmt(n){ return Number(n || 0).toLocaleString("en-US"); }
-
+  function fmtNum(n){
+    var num = Number(n || 0);
+    if (!Number.isFinite(num)) num = 0;
+    if (typeof fmt === "function"){
+      try { return fmt(num); } catch (e) {}
+    }
+    return num.toLocaleString("en-US");
+  }
   var items = [];
   try {
-    if (typeof readStoreCart === "function") {
-      var d = readStoreCart();
-      if (d && Array.isArray(d.items) && d.items.length) items = d.items;
+    if (snap && Array.isArray(snap.items) && snap.items.length) items = snap.items;
+    else if (typeof readStoreCart === "function"){
+      var c = readStoreCart();
+      if (Array.isArray(c)) items = c;
+      else if (c && Array.isArray(c.items)) items = c.items;
     }
   } catch (e) {}
-
-  if (!items.length && snap && Array.isArray(snap.items)) items = snap.items;
-
-  if (!items.length) {
+  if (!items.length){
     try {
       var raw = localStorage.getItem("rikaz_store_v6");
-      if (raw) {
-        var st = JSON.parse(raw);
-        var arr = Array.isArray(st) ? st : ((st && (st.cart || st.cartItems || st.items || (st.state && st.state.cart))) || []);
-        items = arr;
-      }
+      var parsed = raw ? JSON.parse(raw) : null;
+      if (Array.isArray(parsed)) items = parsed;
+      else if (parsed && Array.isArray(parsed.items)) items = parsed.items;
     } catch (e) {}
   }
-
-  var seen = {};
-  var cleanItems = [];
-  for (var i = 0; i < items.length; i++) {
-    var it = items[i] || {};
-    var pr = it.product || it.entry || it.entryItem || it;
-    var title = String(it.title || it.name || pr.title || pr.name || "").trim();
-    var qty = Math.max(1, toNum(it.qty || it.quantity || it.count || pr.qty || 1));
-    var price = toNum(it.price || pr.price || 0);
-    if (!title || price <= 0) continue;
-    var key = title + "|" + price;
-    if (seen[key]) continue;
-    seen[key] = true;
-    cleanItems.push({ title: title, qty: qty, price: price, total: price * qty });
-  }
-
-  var name = "", phone = "", address = "", payment = "الدفع عند الاستلام";
-  try {
-    var root = modal || document;
-    root.querySelectorAll("input, textarea, select").forEach(function(el){
-      var v = String(el.value || "").trim();
-      if (!v) return;
-      var k = ((el.getAttribute("placeholder") || "") + " " + (el.getAttribute("aria-label") || "") + " " + (el.name || "") + " " + (el.id || "")).toLowerCase();
-      if (el.tagName === "SELECT") payment = v;
-      else if (k.indexOf("الاسم") !== -1 || k.indexOf("name") !== -1) name = v;
-      else if (el.type === "tel" || k.indexOf("phone") !== -1 || k.indexOf("الجوال") !== -1) phone = v;
-      else if (k.indexOf("العنوان") !== -1 || k.indexOf("address") !== -1) address = v;
-    });
-  } catch (e) {}
-
-  var lines = ["🛍️ طلب جديد من متجر ركاز", BAR, "📦 المنتجات:"];
-  var sum = 0;
-  if (cleanItems.length) {
-    for (var j = 0; j < cleanItems.length; j++) {
-      var x = cleanItems[j];
-      sum += x.total;
-      lines.push((j + 1) + ". " + x.title);
-      lines.push("• السعر: " + fmt(x.price) + " ر.ي");
-      lines.push("• الكمية: " + x.qty);
-      lines.push("• السعر مع الكمية: " + fmt(x.total) + " ر.ي");
+  var line = "━━━━━━━━━━━━━━━━━━━━";
+  var lines = ["🛍️ طلب جديد من متجر ركاز", line, "📦 المنتجات:"];
+  var total = 0;
+  if (items.length){
+    for (var j = 0; j < items.length; j++){
+      var it = items[j] || {};
+      var title = it.title || it.name || ("منتج " + (j + 1));
+      var qty = Number(it.qty || it.quantity || 1);
+      if (!Number.isFinite(qty) || qty < 1) qty = 1;
+      var price = Number(it.price || 0);
+      if (!Number.isFinite(price) || price < 0) price = 0;
+      var lineTotal = price * qty;
+      total += lineTotal;
+      lines.push((j + 1) + ". " + title);
+      lines.push("• السعر: " + fmtNum(price) + " ر.ي");
+      lines.push("• الكمية: " + qty);
+      lines.push("• السعر مع الكمية: " + fmtNum(lineTotal) + " ر.ي");
     }
   } else {
-    lines.push("• راجع سلة المشتريات");
+    lines.push("• لا توجد منتجات في السلة");
   }
-
+  var name = valByKeys(["name", "full", "الاسم", "اسم"]) || ((snap && snap.name) || "");
+  var phone = valByKeys(["phone", "tel", "mobile", "الجوال", "جوال", "هاتف"]) || ((snap && snap.phone) || "");
+  var address = valByKeys(["address", "addr", "العنوان", "عنوان"]) || ((snap && snap.address) || "");
+  var payment = valByKeys(["pay", "payment", "الدفع", "دفع"]) || ((snap && snap.payment) || "الدفع عند الاستلام");
   var loc = "";
   try { loc = localStorage.getItem("rk_cart_location") || ""; } catch (e) {}
-
-  lines.push(BAR);
-  lines.push("• الإجمالي المطلوب: " + fmt(sum) + " ر.ي");
-  lines.push("• الاسم: " + (name || "غير محدد"));
+  if (!loc) loc = valByKeys(["location", "map", "الموقع", "موقع"]);
+  lines.push(line);
+  lines.push("• الإجمالي المطلوب: " + fmtNum(total) + " ر.ي");
+  if (name) lines.push("• الاسم: " + name);
   if (phone) lines.push("• الجوال: " + phone);
   if (address) lines.push("• العنوان: " + address);
-  lines.push("• طريقة الدفع: " + payment);
+  if (payment) lines.push("• طريقة الدفع: " + payment);
   if (loc) lines.push("• الموقع: " + loc);
   lines.push("• ملاحظة: سعر التوصيل يحدد حسب المحافظة (منفصل عن سعر المنتجات).");
   return lines.join("\n");
