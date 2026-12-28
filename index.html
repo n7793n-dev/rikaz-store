@@ -901,24 +901,6 @@ button[class*="cart"], a[class*="cart"], .add-to-cart {
   color: #0b1120 !important;
 }
 </style>
-<style id="rk-final-theme-css">
-.customer-palette-btn,
-.rikaz-guide-btn,
-.btn-wa,
-.btn-ig,
-.btn-ig-card,
-.btn-accent,
-a[href*="wa.me"],
-a[href*="whatsapp.com"],
-a[href*="instagram.com"] {
-  background: var(--rikaz-theme-color, var(--accent)) !important;
-  background-color: var(--rikaz-theme-color, var(--accent)) !important;
-  border-color: var(--rikaz-theme-color, var(--accent)) !important;
-  color: #ffffff !important;
-  opacity: 1 !important;
-  filter: none !important;
-}
-</style>
 </head>
 <body>
 <h1 class="rk-seo-h1">متجر ركاز</h1><!-- RIKAZ_H1_SEO -->
@@ -3623,34 +3605,15 @@ nav a[href*="whatsapp.com"] {
 </script>
 
 
-<style id="rk-show-palette">
+<style id="rk-unified-theme">
 .customer-palette-btn,
-[data-rk-action="toggle-palette"],
-#customerPaletteModal,
-.rikaz-palette-backdrop.open {
+[data-rk-action="toggle-palette"] {
   display: inline-flex !important;
+  align-items: center;
+  justify-content: center;
   visibility: visible !important;
   opacity: 1 !important;
 }
-.customer-palette-btn,
-.rikaz-guide-btn,
-.rk-btn-wa-inq,
-.rk-btn-ig-inq,
-.btn-wa,
-.btn-ig,
-.btn-ig-card,
-a[href*="wa.me"],
-a[href*="whatsapp.com"],
-a[href*="instagram.com"] {
-  background: var(--rikaz-theme-color, var(--accent)) !important;
-  background-color: var(--rikaz-theme-color, var(--accent)) !important;
-  border-color: var(--rikaz-theme-color, var(--accent)) !important;
-  color: #ffffff !important;
-  opacity: 1 !important;
-  filter: saturate(1.25) brightness(1.06) !important;
-}
-</style>
-<style id="rk-palette-close-fix">
 #customerPaletteModal:not(.open),
 .rikaz-palette-backdrop:not(.open) {
   display: none !important;
@@ -3661,42 +3624,21 @@ a[href*="instagram.com"] {
   display: flex !important;
   pointer-events: auto !important;
 }
-</style>
-<script id="rk-palette-close-js">
-(function () {
-  function forceClose(e) {
-    const m = document.getElementById('customerPaletteModal');
-    if (!m) return;
-    const hitClose = e && e.target && e.target.closest('.rikaz-palette-close, [data-rk-action="close-palette"]');
-    const hitBackdrop = e && e.target === m;
-    if (hitClose || hitBackdrop || (e && e.key === 'Escape')) {
-      if (e.preventDefault) e.preventDefault();
-      if (e.stopImmediatePropagation) e.stopImmediatePropagation();
-      m.classList.remove('open');
-      m.style.setProperty('display', 'none', 'important');
-      setTimeout(() => {
-        m.classList.remove('open');
-        m.style.setProperty('display', 'none', 'important');
-      }, 60);
-    }
-  }
-  ['pointerdown', 'click'].forEach(ev => document.addEventListener(ev, forceClose, true));
-  document.addEventListener('keydown', forceClose, true);
-})();
-</script>
-<style id="rk-palette-btn-restore">
 .customer-palette-btn,
-[data-rk-action="toggle-palette"] {
-  display: inline-flex !important;
-  align-items: center !important;
-  justify-content: center !important;
-  visibility: visible !important;
-  opacity: 1 !important;
-  background: var(--rikaz-theme-color, #d97706) !important;
-  border-color: var(--rikaz-theme-color, #d97706) !important;
+.rikaz-guide-btn,
+.rk-btn-wa-inq,
+.rk-btn-ig-inq,
+.btn-wa,
+.btn-ig,
+.btn-ig-card,
+.btn-accent,
+a[href*="wa.me"],
+a[href*="whatsapp.com"],
+a[href*="instagram.com"] {
+  background: var(--rikaz-theme-color, var(--accent)) !important;
+  border-color: var(--rikaz-theme-color, var(--accent)) !important;
   color: #ffffff !important;
-  position: relative !important;
-  z-index: 20 !important;
+  opacity: 1 !important;
 }
 </style>
 </body>
