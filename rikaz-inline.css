@@ -476,3 +476,65 @@ button[class*="cart"], a[class*="cart"], .add-to-cart {
   background: #d4af37 !important;
   color: #0b1120 !important;
 }
+
+/* RK_INLINE_THEME_SYNC_START */
+:root[data-rk-theme="rikaz-gold"], :root[data-theme="rikaz-gold"] {
+  --bg: #0b192c; --surface: #102440; --card: #102440;
+  --text: #f8fafc; --muted: #cbd5e1; --border: #d4af37;
+  --accent: #d4af37; --accent-2: #f3d26b; --accent-dark: #9e7b1b;
+  --rikaz-theme-color: #d4af37; --rikaz-theme-soft: #102440;
+  --rikaz-tint-bg: #102440; --rikaz-tint-border: #d4af37;
+}
+:root[data-rk-theme="night-navy"], :root[data-theme="night-navy"] {
+  --bg: #070b14; --surface: #0e1626; --card: #0e1626;
+  --text: #e5e7eb; --muted: #94a3b8; --border: #c9a227;
+  --accent: #c9a227; --accent-2: #e2c25a; --accent-dark: #7c6112;
+  --rikaz-theme-color: #c9a227; --rikaz-theme-soft: #0e1626;
+  --rikaz-tint-bg: #0e1626; --rikaz-tint-border: #c9a227;
+}
+:root[data-rk-theme="soft-white"], :root[data-theme="soft-white"] {
+  --bg: #f3f5f8; --surface: #ffffff; --card: #ffffff;
+  --text: #0f172a; --muted: #475569; --border: #94a3b8;
+  --accent: #1e293b; --accent-2: #334155; --accent-dark: #0f172a;
+  --rikaz-theme-color: #1e293b; --rikaz-theme-soft: #ffffff;
+  --rikaz-tint-bg: #ffffff; --rikaz-tint-border: #94a3b8;
+}
+:root[data-rk-theme="dark"], :root[data-theme="dark"] {
+  --bg: #121316; --surface: #1b1d22; --card: #1b1d22;
+  --text: #f4f4f5; --muted: #a1a1aa; --border: #71717a;
+  --accent: #e4e4e7; --accent-2: #ffffff; --accent-dark: #52525b;
+  --rikaz-theme-color: #e4e4e7; --rikaz-theme-soft: #1b1d22;
+  --rikaz-tint-bg: #1b1d22; --rikaz-tint-border: #71717a;
+}
+
+:is(html, body)[data-rk-theme], :is(html, body)[data-theme] {
+  background: var(--bg) !important;
+  background-image: none !important;
+  color: var(--text) !important;
+}
+:is([data-rk-theme], [data-theme]) :is(header, nav, main, section, footer, .card, .panel, .box, .hero, .product-card, .modal-content) {
+  background: var(--card) !important;
+  background-image: none !important;
+  color: var(--text) !important;
+  border-color: var(--border) !important;
+}
+:is([data-rk-theme], [data-theme]) .btn-accent:not(#rkQuickPaletteBox *) {
+  background: var(--accent) !important;
+  background-image: none !important;
+  color: var(--bg) !important;
+  border-color: var(--border) !important;
+}
+:is([data-rk-theme], [data-theme]) :is(.btn-dark, .btn-ig-card):not(#rkQuickPaletteBox *) {
+  background: var(--surface) !important;
+  background-image: none !important;
+  color: var(--text) !important;
+  border-color: var(--border) !important;
+}
+:is([data-rk-theme], [data-theme]) .btn-outline:not(#rkQuickPaletteBox *) {
+  background: var(--bg) !important;
+  background-image: none !important;
+  color: var(--accent-2) !important;
+  border-color: var(--border) !important;
+}
+/* RK_INLINE_THEME_SYNC_END */
+
