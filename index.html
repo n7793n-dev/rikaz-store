@@ -4044,6 +4044,39 @@ document.addEventListener('touchend',function(e){
 })();</script>
 <!-- //RK_BIND_SAMPLE_GUIDE_JS// -->
 <script>(function(){
+  function buildSmartGuide(btn, scope){
+    var titleEl = scope ? scope.querySelector('h1, h2, h3, .card-title, .product-title') : null;
+    var name = (btn.getAttribute('data-name') || (titleEl && titleEl.textContent) || 'المنتج').trim();
+    var catText = ((scope && scope.textContent) || '').toLowerCase();
+    var usage = (btn.getAttribute('data-usage') || '').trim();
+    var safety = (btn.getAttribute('data-safety') || '').trim();
+    var afterP = (btn.getAttribute('data-after') || '').trim();
+
+    if (!usage) {
+      if (/فستان|ملابس|تل|مقاس|shein/.test(catText + ' ' + name.toLowerCase())) {
+        usage = 'يُرتدى وفق المقاس المحدد (S / M / L) ويُفضّل كيّه بالبخار من مسافة آمنة لتفادي تلف التل.';
+      } else if (/كتاب|رواية|مجلد/.test(catText + ' ' + name.toLowerCase())) {
+        usage = 'مناسب للقراءة اليومية أو الإهداء؛ يُحفظ بعيداً عن الرطوبة وأشعة الشمس المباشرة.';
+      } else {
+        usage = 'راجع المواصفات المرفقة مع ' + name + ' واتبع التعليمات الأساسية قبل التشغيل أو الاستخدام.';
+      }
+    }
+    if (!safety) {
+      safety = /فستان|ملابس|تل/.test(catText + ' ' + name.toLowerCase())
+        ? 'تجنّب الغسيل الآلي العنيف أو المبيضات، ويُفضّل الغسيل اليدوي البارد أو التنظيف الجاف.'
+        : 'تأكد من سلامة التغليف والملحقات قبل أول استخدام وتجنّب أي مصدر حرارة أو رطوبة.';
+    }
+    if (!afterP) {
+      afterP = 'بعد الطلب والتأكيد: طابق المواصفات والمقاس عند الاستلام، واحتفظ برقم الطلب للتواصل السريع في حال وجود أي ملاحظة.';
+    }
+
+    return '<div style="display:grid;gap:6px;text-align:right">'
+      + '<div><strong>طريقة الاستخدام:</strong> ' + usage + '</div>'
+      + '<div><strong>تنبيهات مهمة:</strong> ' + safety + '</div>'
+      + '<div><strong>ما بعد الشراء:</strong> ' + afterP + '</div>'
+      + '</div>';
+  }
+
   document.addEventListener('click', function(e){
     var btn = e.target.closest('[data-guide-toggle], .rikaz-guide-btn');
     if (!btn) return;
@@ -4054,9 +4087,10 @@ document.addEventListener('touchend',function(e){
       box = document.createElement('div');
       if (id) box.id = id;
       box.className = 'rikaz-guide-box';
-      box.textContent = btn.getAttribute('data-guide-text') || 'راجع تعليمات الاستخدام والجرعة أو العناية المدونة على العبوة قبل التطبيق.';
       btn.insertAdjacentElement('afterend', box);
     }
+    var customTxt = (btn.getAttribute('data-guide-text') || '').trim();
+    box.innerHTML = customTxt ? ('<div>' + customTxt + '</div>') : buildSmartGuide(btn, scope);
     var isOpen = box.classList.contains('is-open') || box.classList.contains('open') || getComputedStyle(box).display === 'block';
     box.classList.toggle('is-open', !isOpen);
     box.classList.toggle('open', !isOpen);
