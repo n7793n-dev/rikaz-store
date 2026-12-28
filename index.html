@@ -4207,142 +4207,129 @@ document.addEventListener('touchend',function(e){
     n = Number(n || 0);
     return isNaN(n) ? '0' : n.toLocaleString('en-US');
   }
-
   function parsePrice(txt){
     var m = (txt || '').replace(/,/g, '').match(/(\d+(?:\.\d+)?)/);
     return m ? Number(m[1]) : 0;
   }
 
-  function openLocGuide(onDone){
+  function ensureLocModal(){
     var wrap = document.getElementById('rkLocModal');
-    if (!wrap) {
-      wrap = document.createElement('div');
-      wrap.id = 'rkLocModal';
-      wrap.style.cssText = 'display:none;position:fixed;inset:0;z-index:99999;background:rgba(2,6,18,.82);align-items:center;justify-content:center;padding:16px;';
-      wrap.innerHTML =
-        '<div style="width:100%;max-width:440px;background:#09132b;border:1.5px solid #d4af37;border-radius:18px;padding:20px;color:#f8fafc;text-align:right;box-shadow:0 20px 50px rgba(0,0,0,.65);">'
-        + '<div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:12px;">'
-        +   '<div style="font-weight:700;font-size:17px;color:#f3d266;">📍 إرفاق موقعك – متجر ركاز</div>'
-        +   '<button type="button" id="rkLocClose" style="background:none;border:none;color:#e2e8f0;font-size:22px;cursor:pointer;line-height:1;">✕</button>'
-        + '</div>'
-        + '<div style="font-size:14px;line-height:1.7;color:#e2e8f0;margin-bottom:10px;">يحتاج متجر ركاز إلى السماح بتشغيل الموقع من جهازك لتحديد نقطة التسليم بدقة وإرفاقها في رسالة الطلب.</div>'
-        + '<div style="font-size:13px;color:#cbd5e1;margin-bottom:14px;">اضغط «سماح» لإرفاق موقعك الحالي تلقائياً في الطلب.</div>'
-        + '<div style="border:1px solid rgba(212,175,55,.45);border-radius:12px;padding:14px;background:rgba(15,26,54,.65);margin-bottom:18px;font-size:13px;line-height:1.8;">'
-        +   '<div style="font-weight:700;color:#f3d266;margin-bottom:6px;">كيف تشغّل موقعك بدقيقتين؟</div>'
-        +   '<div>١. اسحب شريط الإشعارات من الأعلى للأسفل.</div>'
-        +   '<div>٢. شغّل أيقونة الموقع ( 📍 GPS).</div>'
-        +   '<div>٣. ارجع هنا واضغط إعادة المحاولة، أو اضغط لاحقاً لإرسال الطلب بالعنوان المكتوب.</div>'
-        +   '<div id="rkLocStatus" style="margin-top:8px;color:#f3d266;font-size:12px;"></div>'
-        + '</div>'
-        + '<div style="display:flex;gap:10px;align-items:center;">'
-        +   '<button type="button" id="rkLocLater" style="padding:12px 18px;border-radius:12px;border:1px solid rgba(212,175,55,.55);background:transparent;color:#f8fafc;font-weight:700;cursor:pointer;">لاحقاً</button>'
-        +   '<button type="button" id="rkLocAllow" style="flex:1;padding:12px 18px;border-radius:12px;border:none;background:#e5b93c;color:#09132b;font-weight:800;font-size:15px;cursor:pointer;">سماح</button>'
-        + '</div>'
-        + '</div>';
-      document.body.appendChild(wrap);
-    }
+    if (wrap) return wrap;
+    wrap = document.createElement('div');
+    wrap.id = 'rkLocModal';
+    wrap.style.cssText = 'display:none;position:fixed;inset:0;width:100%;height:100%;z-index:2147483647;background:rgba(4,9,23,0.92);align-items:center;justify-content:center;padding:16px;overflow-y:auto;';
+    wrap.innerHTML =
+      '<div style="width:100%;max-width:440px;background:#09132b;border:1.5px solid #d4af37;border-radius:18px;padding:20px;color:#f8fafc;text-align:right;box-shadow:0 24px 60px rgba(0,0,0,.85);">'
+      + '<div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:12px;">'
+      +   '<div style="font-weight:700;font-size:17px;color:#f3d266;">📍 إرفاق موقعك – متجر ركاز</div>'
+      +   '<button type="button" id="rkLocClose" style="background:none;border:none;color:#e2e8f0;font-size:22px;cursor:pointer;line-height:1;">✕</button>'
+      + '</div>'
+      + '<div style="font-size:14px;line-height:1.7;color:#e2e8f0;margin-bottom:10px;">يحتاج متجر ركاز إلى السماح بتشغيل الموقع من جهازك لتحديد نقطة التسليم بدقة وإرفاقها في رسالة الطلب.</div>'
+      + '<div style="font-size:13px;color:#cbd5e1;margin-bottom:14px;">اضغط «سماح» لإرفاق موقعك الحالي تلقائياً في الطلب.</div>'
+      + '<div style="border:1px solid rgba(212,175,55,.45);border-radius:12px;padding:14px;background:#0d1a38;margin-bottom:18px;font-size:13px;line-height:1.8;">'
+      +   '<div style="font-weight:700;color:#f3d266;margin-bottom:6px;">كيف تشغّل موقعك بدقيقتين؟</div>'
+      +   '<div>١. اسحب شريط الإشعارات من الأعلى للأسفل.</div>'
+      +   '<div>٢. شغّل أيقونة الموقع ( 📍 GPS).</div>'
+      +   '<div>٣. ارجع هنا واضغط إعادة المحاولة، أو اضغط لاحقاً لإرسال الطلب بالعنوان المكتوب.</div>'
+      +   '<div id="rkLocStatus" style="margin-top:8px;color:#f3d266;font-size:12px;"></div>'
+      + '</div>'
+      + '<div style="display:flex;gap:10px;align-items:center;">'
+      +   '<button type="button" id="rkLocLater" style="padding:12px 18px;border-radius:12px;border:1px solid rgba(212,175,55,.55);background:#09132b;color:#f8fafc;font-weight:700;cursor:pointer;">لاحقاً</button>'
+      +   '<button type="button" id="rkLocAllow" style="flex:1;padding:12px 18px;border-radius:12px;border:none;background:#e5b93c;color:#09132b;font-weight:800;font-size:15px;cursor:pointer;">سماح</button>'
+      + '</div>'
+      + '</div>';
+    document.body.appendChild(wrap);
 
-    var st = wrap.querySelector('#rkLocStatus');
-    if (st) st.textContent = '';
-    wrap.style.display = 'flex';
-
-    function close(url){
-      wrap.style.display = 'none';
-      if (typeof onDone === 'function') onDone(url || '');
-    }
-
-    wrap.querySelector('#rkLocClose').onclick = function(){ close(localStorage.getItem('rk_cart_location') || ''); };
-    wrap.querySelector('#rkLocLater').onclick = function(){ close(localStorage.getItem('rk_cart_location') || ''); };
-    wrap.onclick = function(e){ if (e.target === wrap) close(localStorage.getItem('rk_cart_location') || ''); };
-
+    function closeModal(){ wrap.style.display = 'none'; }
+    wrap.querySelector('#rkLocClose').onclick = closeModal;
+    wrap.querySelector('#rkLocLater').onclick = closeModal;
+    wrap.onclick = function(e){ if (e.target === wrap) closeModal(); };
     wrap.querySelector('#rkLocAllow').onclick = function(){
+      var st = wrap.querySelector('#rkLocStatus');
       if (!navigator.geolocation) {
         if (st) st.textContent = 'المتصفح لا يدعم GPS؛ يمكنك إرسال الطلب بالعنوان المكتوب.';
         return;
       }
       if (st) st.textContent = 'جاري تحديد الموقع...';
       navigator.geolocation.getCurrentPosition(function(pos){
-        var lat = pos.coords.latitude.toFixed(6);
-        var lng = pos.coords.longitude.toFixed(6);
-        var url = 'https://maps.google.com/?q=' + lat + ',' + lng;
+        var url = 'https://maps.google.com/?q=' + pos.coords.latitude.toFixed(6) + ',' + pos.coords.longitude.toFixed(6);
         localStorage.setItem('rk_cart_location', url);
         if (st) st.textContent = 'تم إرفاق الموقع بنجاح.';
-        setTimeout(function(){ close(url); }, 600);
+        setTimeout(closeModal, 500);
       }, function(){
         if (st) st.textContent = 'تعذر الوصول للموقع؛ فعّل GPS ثم أعد المحاولة أو اضغط لاحقاً.';
       }, {enableHighAccuracy:true, timeout:10000});
     };
+    return wrap;
   }
 
-  function collectCartData(){
-    var items = [];
-    var subtotal = 0;
-    var cartScope = document.querySelector('#cartModal, #cartDrawer, .cart-modal, .cart-drawer, [data-cart], .cart-panel') || document;
-    var rows = cartScope.querySelectorAll('.cart-item, [data-cart-item], tr');
-    rows.forEach(function(row){
-      var titleEl = row.querySelector('.cart-item-title, .item-title, .title, h3, h4, strong');
-      var name = titleEl ? titleEl.textContent.trim() : '';
-      if (!name || /المجموع|التوصيل|الإجمالي|سلة المشتريات/i.test(name)) return;
-      var qtyEl = row.querySelector('input[type="number"], .qty, .quantity');
-      var qty = qtyEl ? (parseInt(qtyEl.value || qtyEl.textContent, 10) || 1) : 1;
-      var priceEl = row.querySelector('.price, .item-price, [data-price]');
-      var unitPrice = priceEl ? parsePrice(priceEl.textContent) : 0;
-      if (unitPrice > 0) {
-        var lineTotal = unitPrice * qty;
-        subtotal += lineTotal;
-        items.push({name:name, qty:qty, unitPrice:unitPrice, lineTotal:lineTotal});
-      }
+  function openLocGuide(){
+    var wrap = ensureLocModal();
+    var st = wrap.querySelector('#rkLocStatus');
+    if (st) st.textContent = '';
+    wrap.style.display = 'flex';
+  }
+
+  function findModalScope(el){
+    var cur = el;
+    while (cur && cur !== document.body) {
+      var t = cur.textContent || '';
+      if (t.indexOf('تأكيد الطلب') !== -1 && t.indexOf('واتساب') !== -1) return cur;
+      cur = cur.parentElement;
+    }
+    return document;
+  }
+
+  function collectOrderMessage(scope){
+    var customerName = '', phone = '', address = '', payment = 'الدفع عند الاستلام';
+    scope.querySelectorAll('input, textarea, select').forEach(function(inp){
+      var ph = inp.getAttribute('placeholder') || '';
+      var val = (inp.value || '').trim();
+      if (!val) return;
+      if (inp.tagName === 'SELECT') payment = val;
+      else if (ph.indexOf('الاسم') !== -1) customerName = val;
+      else if (ph.indexOf('الجوال') !== -1 || ph.indexOf('77') !== -1 || inp.type === 'tel') phone = val;
+      else if (ph.indexOf('العنوان') !== -1 || ph.indexOf('الحي') !== -1) address = val;
     });
 
-    if (!items.length && Array.isArray(window.cart) && window.cart.length) {
+    var items = [], subtotal = 0;
+    if (Array.isArray(window.cart) && window.cart.length) {
       window.cart.forEach(function(it){
         var qty = Number(it.qty || it.quantity || 1);
-        var unitPrice = Number(it.price || 0);
-        var lineTotal = unitPrice * qty;
-        subtotal += lineTotal;
-        items.push({name:it.name || 'منتج', qty:qty, unitPrice:unitPrice, lineTotal:lineTotal});
+        var price = Number(it.price || 0);
+        var total = price * qty;
+        subtotal += total;
+        items.push({name: it.name || 'منتج', qty: qty, price: price, total: total});
       });
     }
 
+    var m = (scope.textContent || '').match(/الإجمالي المطلوب[^\d]*([\d,]+)/);
+    var grandTotal = m ? parsePrice(m[1]) : 0;
     var delivery = 1000;
-    var totalEl = cartScope.querySelector('#cartTotal, .cart-total, [data-total]');
-    var domTotal = totalEl ? parsePrice(totalEl.textContent) : 0;
-    if (domTotal > subtotal && subtotal > 0) delivery = domTotal - subtotal;
+    if (grandTotal > 0 && subtotal > 0 && grandTotal >= subtotal) delivery = grandTotal - subtotal;
+    else if (grandTotal > 0 && subtotal === 0) subtotal = Math.max(0, grandTotal - delivery);
+    else grandTotal = subtotal + delivery;
 
-    function fieldVal(selectors){
-      for (var i = 0; i < selectors.length; i++){
-        var el = document.querySelector(selectors[i]);
-        if (el && (el.value || '').trim()) return el.value.trim();
-      }
-      return '';
-    }
-
-    var customerName = fieldVal(['#orderName', '#customerName', 'input[name*="name" i]', 'input[placeholder*="الاسم"]']) || 'حسان';
-    var phone = fieldVal(['#orderPhone', '#customerPhone', 'input[type="tel"]', 'input[name*="phone" i]', 'input[placeholder*="الجوال"]']) || '';
-    var address = fieldVal(['#orderAddress', '#customerAddress', 'textarea[name*="address" i]', 'input[name*="address" i]', 'input[placeholder*="العنوان"]']) || '';
-    var payment = fieldVal(['#orderPayment', 'select[name*="payment" i]']) || 'الدفع عند الاستلام';
     var locUrl = localStorage.getItem('rk_cart_location') || '';
-
-    var lines = [
-      '🛍️ طلب جديد من متجر ركاز',
-      '────────────────────',
-      '📦 المنتجات:'
-    ];
-    items.forEach(function(it, idx){
-      lines.push((idx + 1) + '. ' + it.name);
-      lines.push('   • السعر: ' + fmtNum(it.unitPrice) + ' ر.ي');
-      lines.push('   • الكمية: ' + it.qty);
-      lines.push('   • السعر مع الكمية: ' + fmtNum(it.lineTotal) + ' ر.ي');
-    });
+    var lines = ['🛍️ طلب جديد من متجر ركاز', '────────────────────', '📦 المنتجات:'];
+    if (items.length) {
+      items.forEach(function(it, i){
+        lines.push((i + 1) + '. ' + it.name);
+        lines.push('   • السعر: ' + fmtNum(it.price) + ' ر.ي');
+        lines.push('   • الكمية: ' + it.qty);
+        lines.push('   • السعر مع الكمية: ' + fmtNum(it.total) + ' ر.ي');
+      });
+    } else {
+      lines.push('   • راجع سلة المشتريات');
+    }
     lines.push('────────────────────');
     lines.push('• التوصيل: ' + fmtNum(delivery) + ' ر.ي');
-    lines.push('• الإجمالي المطلوب: ' + fmtNum(subtotal + delivery) + ' ر.ي');
-    lines.push('• الاسم: ' + customerName);
+    lines.push('• الإجمالي المطلوب: ' + fmtNum(grandTotal) + ' ر.ي');
+    lines.push('• الاسم: ' + (customerName || 'غير محدد'));
     if (phone) lines.push('• الجوال: ' + phone);
     if (address) lines.push('• العنوان: ' + address);
     lines.push('• طريقة الدفع: ' + payment);
     if (locUrl) lines.push('• الموقع: ' + locUrl);
-
     return lines.join('\n');
   }
 
@@ -4350,16 +4337,15 @@ document.addEventListener('touchend',function(e){
     var el = e.target.closest('button, a, [role="button"]');
     if (!el) return;
     var txt = (el.textContent || '').trim();
-
-    if (/إرفاق\s*الموقع|تحديد\s*موقعي/.test(txt)) {
+    if (txt.indexOf('إرفاق موقع') !== -1 || txt.indexOf('تحديد موقع') !== -1) {
       e.preventDefault();
       e.stopImmediatePropagation();
       openLocGuide();
       return;
     }
-
-    if (/إتمام\s*الطلب|إرسال\s*الطلب|اطلب\s*الآن/.test(txt) && el.closest('#cartModal, #cartDrawer, .cart-modal, .cart-drawer, [data-cart], .cart-panel, form')) {
-      var msg = collectCartData();
+    if (txt.indexOf('إرسال الطلب عبر واتساب') !== -1) {
+      var scope = findModalScope(el);
+      var msg = collectOrderMessage(scope);
       var waPhone = (window.RK_WHATSAPP || window.WHATSAPP_NUMBER || '').replace(/\D/g, '');
       var url = waPhone
         ? ('https://wa.me/' + waPhone + '?text=' + encodeURIComponent(msg))
