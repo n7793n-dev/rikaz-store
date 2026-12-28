@@ -3350,9 +3350,17 @@ nav a[href*="whatsapp.com"] {
     }
     return num.toLocaleString("en-US");
   }
+  function pickPrice(obj){
+    var raw = (obj && (obj.price !== undefined ? obj.price : (obj.unitPrice !== undefined ? obj.unitPrice : (obj.product && obj.product.price))));
+    if (typeof raw === "number") return raw;
+    var cleaned = String(raw || "0").replace(/[^0-9.]/g, "");
+    var num = Number(cleaned);
+    return Number.isFinite(num) ? num : 0;
+  }
   var items = [];
   try {
     if (snap && Array.isArray(snap.items) && snap.items.length) items = snap.items;
+    else if (typeof state !== "undefined" && state && Array.isArray(state.cart) && state.cart.length) items = state.cart;
     else if (typeof readStoreCart === "function"){
       var c = readStoreCart();
       if (Array.isArray(c)) items = c;
@@ -3364,6 +3372,7 @@ nav a[href*="whatsapp.com"] {
       var raw = localStorage.getItem("rikaz_store_v6");
       var parsed = raw ? JSON.parse(raw) : null;
       if (Array.isArray(parsed)) items = parsed;
+      else if (parsed && Array.isArray(parsed.cart)) items = parsed.cart;
       else if (parsed && Array.isArray(parsed.items)) items = parsed.items;
     } catch (e) {}
   }
@@ -3373,11 +3382,11 @@ nav a[href*="whatsapp.com"] {
   if (items.length){
     for (var j = 0; j < items.length; j++){
       var it = items[j] || {};
-      var title = it.title || it.name || ("منتج " + (j + 1));
-      var qty = Number(it.qty || it.quantity || 1);
+      var pr = it.product || it.item || it;
+      var title = it.title || it.name || (pr && (pr.title || pr.name)) || ("منتج " + (j + 1));
+      var qty = Number(it.qty || it.quantity || it.count || 1);
       if (!Number.isFinite(qty) || qty < 1) qty = 1;
-      var price = Number(it.price || 0);
-      if (!Number.isFinite(price) || price < 0) price = 0;
+      var price = pickPrice(it);
       var lineTotal = price * qty;
       total += lineTotal;
       lines.push((j + 1) + ". " + title);
@@ -3388,10 +3397,11 @@ nav a[href*="whatsapp.com"] {
   } else {
     lines.push("• لا توجد منتجات في السلة");
   }
-  var name = valByKeys(["name", "full", "الاسم", "اسم"]) || ((snap && snap.name) || "");
-  var phone = valByKeys(["phone", "tel", "mobile", "الجوال", "جوال", "هاتف"]) || ((snap && snap.phone) || "");
-  var address = valByKeys(["address", "addr", "العنوان", "عنوان"]) || ((snap && snap.address) || "");
-  var payment = valByKeys(["pay", "payment", "الدفع", "دفع"]) || ((snap && snap.payment) || "الدفع عند الاستلام");
+  var draft = (typeof state !== "undefined" && state && state.draftCustomer) ? state.draftCustomer : {};
+  var name = valByKeys(["name", "full", "الاسم", "اسم"]) || (snap && snap.name) || draft.name || "";
+  var phone = valByKeys(["phone", "tel", "mobile", "الجوال", "جوال", "هاتف"]) || (snap && snap.phone) || draft.phone || "";
+  var address = valByKeys(["address", "addr", "العنوان", "عنوان"]) || (snap && snap.address) || draft.address || "";
+  var payment = valByKeys(["pay", "payment", "الدفع", "دفع"]) || (snap && snap.payment) || draft.payment || "الدفع عند الاستلام";
   var loc = "";
   try { loc = localStorage.getItem("rk_cart_location") || ""; } catch (e) {}
   if (!loc) loc = valByKeys(["location", "map", "الموقع", "موقع"]);
