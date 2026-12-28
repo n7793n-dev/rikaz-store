@@ -3902,6 +3902,76 @@ a[href*="instagram.com"] {
 })();
 </script>
 
+
+<script id="rk-close-after-order-v3">
+(function(){
+  function hideModals(){
+    ["checkoutModal", "cartModal", "quickWaModal", "orderModal"].forEach(function(id){
+      var el = document.getElementById(id);
+      if (!el) return;
+      el.classList.add("hidden");
+      el.style.display = "none";
+      el.setAttribute("aria-hidden", "true");
+    });
+    try {
+      if (typeof window.rkCloseOrderModals === "function") window.rkCloseOrderModals();
+    } catch (e) {}
+  }
+
+  function fullReset(){
+    try {
+      if (typeof window.rkClearOrderState === "function") window.rkClearOrderState();
+    } catch (e) {}
+    try {
+      if (typeof state !== "undefined" && state) {
+        state.cart = [];
+        state.draftCustomer = { name: "", phone: "", address: "", payment: "\u0627\u0644\u062f\u0641\u0639 \u0639\u0646\u062f \u0627\u0644\u0627\u0633\u062a\u0644\u0627\u0645" };
+      }
+    } catch (e) {}
+    try { localStorage.removeItem("rk_cart_location"); } catch (e) {}
+    try {
+      var raw = localStorage.getItem("rikaz_store_v6");
+      if (raw) {
+        var parsed = JSON.parse(raw);
+        if (parsed && typeof parsed === "object" && !Array.isArray(parsed)) {
+          parsed.cart = [];
+          parsed.draftCustomer = { name: "", phone: "", address: "", payment: "\u0627\u0644\u062f\u0641\u0639 \u0639\u0646\u062f \u0627\u0644\u0627\u0633\u062a\u0644\u0627\u0645" };
+          localStorage.setItem("rikaz_store_v6", JSON.stringify(parsed));
+        }
+      }
+    } catch (e) {}
+    try { if (typeof renderCart === "function") renderCart(); } catch (e) {}
+    hideModals();
+  }
+
+  window.addEventListener("rk:orderCompleted", function(){
+    sessionStorage.setItem("rk_order_just_sent", "1");
+    fullReset();
+    setTimeout(fullReset, 400);
+  });
+
+  document.addEventListener("click", function(e){
+    var t = e.target && e.target.closest ? e.target.closest("#waSubmit, #waSendLink, #doneOrderBtn, [data-clear-order='1']") : null;
+    if (!t) return;
+    sessionStorage.setItem("rk_order_just_sent", "1");
+    setTimeout(fullReset, 350);
+    setTimeout(fullReset, 1200);
+  }, true);
+
+  document.addEventListener("DOMContentLoaded", function(){
+    if (sessionStorage.getItem("rk_order_just_sent") === "1") {
+      fullReset();
+    }
+  });
+
+  window.addEventListener("pageshow", function(){
+    if (sessionStorage.getItem("rk_order_just_sent") === "1") {
+      fullReset();
+    }
+  });
+})();
+</script>
+
 </body>
 </html>
 <script>
