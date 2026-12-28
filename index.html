@@ -3623,15 +3623,22 @@ nav a[href*="whatsapp.com"] {
 </script>
 
 
-</body>
-<style id="rk-after-inq-css">
+<style id="rk-show-palette">
+.customer-palette-btn,
+[data-rk-action="toggle-palette"],
+#customerPaletteModal,
+.rikaz-palette-backdrop.open {
+  display: inline-flex !important;
+  visibility: visible !important;
+  opacity: 1 !important;
+}
+.customer-palette-btn,
+.rikaz-guide-btn,
 .rk-btn-wa-inq,
 .rk-btn-ig-inq,
 .btn-wa,
 .btn-ig,
 .btn-ig-card,
-.rikaz-guide-btn,
-.customer-palette-btn,
 a[href*="wa.me"],
 a[href*="whatsapp.com"],
 a[href*="instagram.com"] {
@@ -3643,6 +3650,7 @@ a[href*="instagram.com"] {
   filter: saturate(1.25) brightness(1.06) !important;
 }
 </style>
+</body>
 </html>
 <script>
 (function(){
