@@ -589,4 +589,11 @@ button[class*="cart"], a[class*="cart"], .add-to-cart {
   color: var(--text) !important;
 }
 /* RK_REAL_CLASSES_V16_END */
-
+/* RK_RESTORE_USAGE_START */
+.card-cat :is(button, a, [role="button"], [class*="usage"], [class*="benefit"], [class*="guide"], [data-action*="usage"], [data-action*="benefit"]) {
+  display: inline-flex !important;
+  visibility: visible !important;
+  opacity: 1 !important;
+  pointer-events: auto !important;
+}
+/* RK_RESTORE_USAGE_END */

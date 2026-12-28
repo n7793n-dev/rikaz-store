@@ -3363,7 +3363,7 @@ nav a[href*="whatsapp.com"] {
 
   document.addEventListener('click', function(e){
     const btn = e.target && e.target.closest ? e.target.closest('button, a') : null;
-    if (!btn) return;
+    if (!btn || btn.closest('.card-cat')) return;
     const t = clean(btn.textContent);
 
     if (t === 'إتمام الطلب وإدخال البيانات') {
@@ -3861,7 +3861,7 @@ document.addEventListener('touchend',function(e){
 
   document.addEventListener('click', function(e){
     var btn = e.target && e.target.closest('[data-rk-action="toggle-palette"],.customer-palette-btn,.rk-next-guarantee');
-    if (!btn) return;
+    if (!btn || btn.closest('.card-cat')) return;
     e.preventDefault();
     e.stopPropagation();
     if (typeof e.stopImmediatePropagation === 'function') e.stopImmediatePropagation();
@@ -3977,7 +3977,7 @@ document.addEventListener('touchend',function(e){
 
   document.addEventListener('click', function(e){
     var btn = e.target && e.target.closest('[data-rk-action="toggle-palette"],.customer-palette-btn,.rk-next-guarantee');
-    if (!btn) return;
+    if (!btn || btn.closest('.card-cat')) return;
     e.preventDefault(); e.stopPropagation();
     if (typeof e.stopImmediatePropagation === 'function') e.stopImmediatePropagation();
     openBox();
