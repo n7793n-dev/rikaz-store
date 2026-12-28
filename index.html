@@ -3669,8 +3669,10 @@ a[href*="instagram.com"] {
 }
 </style>
 
+
 <script id="rk-exact-wa-template">
 (function(){
+  var LAST_CART_SNAP = [];
   function rkNum(v){
     var n = Number(String(v == null ? 0 : v).replace(/[^0-9.]/g, ""));
     return Number.isFinite(n) ? n : 0;
@@ -3699,12 +3701,7 @@ a[href*="instagram.com"] {
     }
     return "";
   }
-  function rkGetItems(input){
-    if (Array.isArray(input) && input.length) return input;
-    if (input && Array.isArray(input.items) && input.items.length) return input.items;
-    try {
-      if (typeof state !== "undefined" && state && Array.isArray(state.cart) && state.cart.length) return state.cart;
-    } catch (e) {}
+  function rkReadStorageCart(){
     try {
       var raw = localStorage.getItem("rikaz_store_v6");
       var parsed = raw ? JSON.parse(raw) : null;
@@ -3713,6 +3710,31 @@ a[href*="instagram.com"] {
     } catch (e) {}
     return [];
   }
+  function rkSyncSnap(){
+    try {
+      if (typeof state !== "undefined" && state && Array.isArray(state.cart) && state.cart.length){
+        LAST_CART_SNAP = state.cart.map(function(x){ return Object.assign({}, x); });
+        return;
+      }
+    } catch (e) {}
+    var st = rkReadStorageCart();
+    if (st.length) LAST_CART_SNAP = st;
+  }
+  setInterval(rkSyncSnap, 400);
+  document.addEventListener("DOMContentLoaded", rkSyncSnap);
+
+  function rkGetItems(input){
+    if (Array.isArray(input) && input.length) return input;
+    if (input && Array.isArray(input.items) && input.items.length) return input.items;
+    try {
+      if (typeof state !== "undefined" && state && Array.isArray(state.cart) && state.cart.length) return state.cart;
+    } catch (e) {}
+    var st = rkReadStorageCart();
+    if (st.length) return st;
+    if (LAST_CART_SNAP.length) return LAST_CART_SNAP;
+    return [];
+  }
+
   function rkBuildExactOrderMsg(opts){
     opts = opts || {};
     var items = rkGetItems(opts);
@@ -3756,6 +3778,20 @@ a[href*="instagram.com"] {
     lines.push("\u2022 ملاحظة: سعر التوصيل يحدد حسب المحافظة (منفصل عن سعر المنتجات).");
     return lines.join("\n");
   }
+
+  function rkRewriteWaUrl(url){
+    if (!url || typeof url !== "string") return url;
+    if (url.indexOf("wa.me/") === -1 && url.indexOf("api.whatsapp.com") === -1) return url;
+    if (url.indexOf("text=") === -1) return url;
+    var parts = url.split("?");
+    var base = parts[0];
+    var q = new URLSearchParams(parts.slice(1).join("?"));
+    var curText = q.get("text") || "";
+    if (curText.indexOf("🛍️ طلب جديد من متجر ركاز") !== -1 && curText.indexOf("📦 المنتجات:") !== -1) return url;
+    q.set("text", rkBuildExactOrderMsg({}));
+    return base + "?" + q.toString();
+  }
+
   window.rikazBuildCartMsg = function(modal, snap){
     return rkBuildExactOrderMsg(snap || {});
   };
@@ -3764,6 +3800,21 @@ a[href*="instagram.com"] {
     var msg = rkBuildExactOrderMsg(opts || {});
     return "https://wa.me/" + num + "?text=" + encodeURIComponent(msg);
   };
+
+  var origOpen = window.open;
+  window.open = function(url, target, features){
+    return origOpen.call(window, rkRewriteWaUrl(url), target, features);
+  };
+
+  document.addEventListener("click", function(e){
+    rkSyncSnap();
+    var a = e.target && e.target.closest ? e.target.closest("a[href]") : null;
+    if (!a) return;
+    var href = a.getAttribute("href") || "";
+    if (href.indexOf("wa.me/") !== -1 || href.indexOf("api.whatsapp.com") !== -1){
+      a.setAttribute("href", rkRewriteWaUrl(href));
+    }
+  }, true);
 })();
 </script>
 
