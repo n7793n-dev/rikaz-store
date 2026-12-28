@@ -1193,12 +1193,7 @@ button[class*="cart"], a[class*="cart"], .add-to-cart {
         <div class="summary-row"><span>المجموع الفرعي</span><span id="cartSubtotal">0 ر.ي</span></div>
         <div class="summary-row">
           <span>التوصيل</span>
-          <select id="shippingSelect" class="input rk-chip-sm">
-            <option value="1000">صنعاء</option></option></option>
-            <option value="2000">عدن / تعز / إب</option></option></option>
-            <option value="2500">محافظات أخرى</option></option></option>
-            <option value="0">تسليم إلكتروني PDF / استلام شخصي (مجاناً)</option></option>
-          </select>
+          <select id="shippingSelect" class="input rk-chip-sm"><option value="0" selected>التوصيل حسب موقع العميل</option></select>
         </div>
         <div class="summary-row"><span>رسوم التوصيل</span><span id="cartShipping">0 ر.ي</span></div>
         <div class="summary-row summary-total"><span>الإجمالي</span><span id="cartTotal">0 ر.ي</span></div>
@@ -4182,44 +4177,28 @@ a[href*="instagram.com"] {
 
 
 
+
 <script id="rk-delivery-labels-clean">
 (function(){
-  var LABELS = {
-    "1000": "\u062a\u0648\u0635\u064a\u0644 \u062f\u0627\u062e\u0644 \u0635\u0646\u0639\u0627\u0621",
-    "2500": "\u0634\u062d\u0646 \u0627\u0644\u0645\u062d\u0627\u0641\u0638\u0627\u062a \u0627\u0644\u0631\u0626\u064a\u0633\u064a\u0629 (\u0639\u062f\u0646 \u060c \u062a\u0639\u0632 \u060c \u0625\u0628)",
-    "4000": "\u0634\u062d\u0646 \u0628\u0642\u064a\u0629 \u0627\u0644\u0645\u062d\u0627\u0641\u0638\u0627\u062a",
-    "0": "\u062a\u0633\u0644\u064a\u0645 PDF / \u0627\u0633\u062a\u0644\u0627\u0645 \u0645\u0628\u0627\u0634\u0631"
-  };
-
-  function formatDeliveryOptions(){
+  var LABEL = "\u0627\u0644\u062a\u0648\u0635\u064a\u0644 \u062d\u0633\u0628 \u0645\u0648\u0642\u0639 \u0627\u0644\u0639\u0645\u064a\u0644";
+  function enforceSingleDeliveryOption(){
     var sel = document.getElementById("shippingSelect");
-    if (!sel || !sel.options) return;
-    for (var i = 0; i < sel.options.length; i++) {
-      var opt = sel.options[i];
-      var v = String(opt.value || "").trim();
-      if (LABELS[v]) {
-        opt.textContent = LABELS[v];
-      } else {
-        opt.textContent = String(opt.textContent || "")
-          .replace(/\s*[\(\-–—]?\s*[0-9,]+\s*(?:\u0631\.\u064a|\u0631\u064a\u0627\u0644|\u0645\u062c\u0627\u0646\u0627\u064b)?\s*\)?/g, "")
-          .replace(/\s+/g, " ")
-          .trim();
-      }
-    }
+    if (!sel) return;
+    sel.innerHTML = '<option value="0" selected>' + LABEL + '</option>';
+    sel.value = "0";
     var shipEl = document.getElementById("shippingFee");
     if (shipEl && shipEl.parentElement) {
       shipEl.parentElement.style.display = "none";
     }
   }
-
-  document.addEventListener("DOMContentLoaded", formatDeliveryOptions);
+  document.addEventListener("DOMContentLoaded", enforceSingleDeliveryOption);
   document.addEventListener("click", function(){
-    formatDeliveryOptions();
-    setTimeout(formatDeliveryOptions, 100);
-    setTimeout(formatDeliveryOptions, 350);
+    enforceSingleDeliveryOption();
+    setTimeout(enforceSingleDeliveryOption, 100);
+    setTimeout(enforceSingleDeliveryOption, 350);
   }, true);
   document.addEventListener("change", function(e){
-    if (e.target && e.target.id === "shippingSelect") setTimeout(formatDeliveryOptions, 50);
+    if (e.target && e.target.id === "shippingSelect") setTimeout(enforceSingleDeliveryOption, 30);
   }, true);
 })();
 </script>
