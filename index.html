@@ -3741,123 +3741,92 @@ document.addEventListener('touchend',function(e){
   if(t){e.preventDefault();handlePalette(e);}
 },{passive:false,capture:true});
 })();</script>
-<!-- //RK_FULL_FACE_V9// -->
-<style id="rk-full-face-v9">
-  #rkQuickPaletteBox, #rkQuickPaletteBox * { all: revert; }
-  [class*="usage"], [class*="guide"], [class*="manual"], [class*="howto"],
-  [id*="usage"], [id*="guide"], [id*="manual"],
-  .product-usage, .usage-guide, .usage-box, .product-guide {
-    display: block !important;
-    visibility: visible !important;
-    opacity: 1 !important;
-  }
-</style>
+<!-- //RK_FACE_V10// -->
 <script>(function(){
   var PALETTES = {
     'rikaz-gold': {
       name: 'ذهبي ركاز',
-      bg: '#071326', surface: '#0e2140', text: '#f8fafc', border: 'rgba(212,175,55,.55)',
-      btnBg: '#13294b', btnFg: '#f8fafc', btnBd: 'rgba(212,175,55,.72)',
-      priBg: '#d4af37', priFg: '#071326', swatchBg: '#0e2140', swatchBd: '#d4af37'
+      bg: '#071326', surface: '#0e2140', text: '#f8fafc', muted: '#cbd5e1',
+      border: 'rgba(212,175,55,.55)', btnBg: '#13294b', btnFg: '#f8fafc',
+      btnBd: 'rgba(212,175,55,.75)', priBg: '#d4af37', priFg: '#071326',
+      swatchBg: '#0e2140', swatchBd: '#d4af37'
     },
     'night-navy': {
       name: 'ليلي ركاز',
-      bg: '#090d16', surface: '#111929', text: '#e5e7eb', border: 'rgba(201,162,39,.42)',
-      btnBg: '#172238', btnFg: '#e5e7eb', btnBd: 'rgba(201,162,39,.60)',
-      priBg: '#c9a227', priFg: '#090d16', swatchBg: '#111929', swatchBd: '#c9a227'
+      bg: '#090d16', surface: '#111929', text: '#e5e7eb', muted: '#94a3b8',
+      border: 'rgba(201,162,39,.45)', btnBg: '#172238', btnFg: '#e5e7eb',
+      btnBd: 'rgba(201,162,39,.65)', priBg: '#c9a227', priFg: '#090d16',
+      swatchBg: '#111929', swatchBd: '#c9a227'
     },
     'soft-white': {
       name: 'أبيض ناعم',
-      bg: '#f3f5f8', surface: '#ffffff', text: '#0f172a', border: '#cbd5e1',
-      btnBg: '#1e293b', btnFg: '#f8fafc', btnBd: '#1e293b',
-      priBg: '#334155', priFg: '#ffffff', swatchBg: '#f3f5f8', swatchBd: '#1e293b'
+      bg: '#f3f5f8', surface: '#ffffff', text: '#0f172a', muted: '#475569',
+      border: '#cbd5e1', btnBg: '#e2e8f0', btnFg: '#0f172a',
+      btnBd: '#94a3b8', priBg: '#1e293b', priFg: '#f8fafc',
+      swatchBg: '#f3f5f8', swatchBd: '#1e293b'
     },
     'dark': {
       name: 'داكن ملكي',
-      bg: '#0f141c', surface: '#18202c', text: '#f1f5f9', border: 'rgba(148,163,184,.40)',
-      btnBg: '#1f2937', btnFg: '#f1f5f9', btnBd: 'rgba(148,163,184,.55)',
-      priBg: '#e2e8f0', priFg: '#0f172a', swatchBg: '#18202c', swatchBd: '#94a3b8'
+      bg: '#0f141c', surface: '#18202c', text: '#f1f5f9', muted: '#94a3b8',
+      border: 'rgba(148,163,184,.40)', btnBg: '#1f2937', btnFg: '#f1f5f9',
+      btnBd: 'rgba(148,163,184,.58)', priBg: '#e2e8f0', priFg: '#0f172a',
+      swatchBg: '#18202c', swatchBd: '#94a3b8'
     }
   };
 
   var busy = false;
-  var rafId = 0;
+  var timer = 0;
 
-  function setP(el, k, v){
-    if (!el || !el.style) return;
-    if (el.style.getPropertyValue(k) !== v) {
-      el.style.setProperty(k, v, 'important');
+  function ensureStyleTag(key){
+    var pal = PALETTES[key] || PALETTES['rikaz-gold'];
+    var tag = document.getElementById('rk-live-face-css');
+    if (!tag) {
+      tag = document.createElement('style');
+      tag.id = 'rk-live-face-css';
+      document.head.appendChild(tag);
     }
+    tag.textContent = [
+      'html, body { background:' + pal.bg + ' !important; color:' + pal.text + ' !important; }',
+      'body :not(#rkQuickPaletteBox):not(#rkQuickPaletteBox *) { border-color:' + pal.border + ' !important; }',
+      'header, nav, main, section, footer, aside, .card, .panel, .box, .hero, .hero-card, .trust-card, .product-card, .modal-content, .drawer, .sheet { background:' + pal.surface + ' !important; color:' + pal.text + ' !important; }',
+      'input, select, textarea, .search-box, .search-input { background:' + pal.surface + ' !important; color:' + pal.text + ' !important; }',
+      '.trust-badges span, .badge, .pill, .chip, .trust-grid > div, .trust-grid > a, [class*="usage"], [class*="guide"] { background:' + pal.bg + ' !important; color:' + pal.text + ' !important; display:block !important; visibility:visible !important; opacity:1 !important; }',
+      'button:not(#rkQuickPaletteBox *), .btn:not(#rkQuickPaletteBox *), .btn-outline:not(#rkQuickPaletteBox *), .tab-btn:not(#rkQuickPaletteBox *), .hero-btns a:not(#rkQuickPaletteBox *), [role="button"]:not(#rkQuickPaletteBox *) { background:' + pal.btnBg + ' !important; color:' + pal.btnFg + ' !important; border:1px solid ' + pal.btnBd + ' !important; outline:none !important; box-shadow:none !important; }',
+      '.btn-primary:not(#rkQuickPaletteBox *), .tab-btn.active:not(#rkQuickPaletteBox *), [data-rk-action="toggle-palette"] { background:' + pal.priBg + ' !important; color:' + pal.priFg + ' !important; border:1px solid ' + pal.priBg + ' !important; }'
+    ].join('\n');
   }
 
-  function applyFullFace(key){
-    var pal = PALETTES[key] || PALETTES['rikaz-gold'];
-    var html = document.documentElement;
-    var body = document.body;
-
+  function applyFace(key){
+    var valid = PALETTES[key] ? key : 'rikaz-gold';
+    var pal = PALETTES[valid];
     busy = true;
     try {
-      if (html.getAttribute('data-rk-theme') !== key) {
-        html.setAttribute('data-rk-theme', key);
-      }
-      setP(html, 'background', pal.bg);
-      setP(html, 'color', pal.text);
-      if (body) {
-        setP(body, 'background', pal.bg);
-        setP(body, 'color', pal.text);
-      }
+      document.documentElement.setAttribute('data-rk-theme', valid);
+      ensureStyleTag(valid);
 
-      var blocks = document.querySelectorAll('header, nav, section, footer, main, aside, .card, .panel, .box, .hero, .hero-card, .trust-card, .product-card, .modal-content, .drawer, .sheet');
-      for (var i = 0; i < blocks.length; i++) {
-        var el = blocks[i];
+      var targets = document.querySelectorAll('html, body, header, nav, main, section, footer, aside, .card, .panel, .box, .hero, .hero-card, .trust-card, .product-card, .modal-content, input, select, textarea, button, .btn, .tab-btn, .hero-btns a');
+      for (var i = 0; i < targets.length; i++) {
+        var el = targets[i];
         if (el.closest('#rkQuickPaletteBox')) continue;
-        setP(el, 'background', pal.surface);
-        setP(el, 'color', pal.text);
-        setP(el, 'border-color', pal.border);
+        var isBtn = el.matches('button, .btn, .btn-outline, .tab-btn, .hero-btns a, [role="button"]');
+        if (isBtn) {
+          var isPri = el.classList.contains('btn-primary') || el.classList.contains('active') || el.hasAttribute('data-rk-action');
+          el.style.setProperty('background', isPri ? pal.priBg : pal.btnBg, 'important');
+          el.style.setProperty('color', isPri ? pal.priFg : pal.btnFg, 'important');
+          el.style.setProperty('border-color', isPri ? pal.priBg : pal.btnBd, 'important');
+        } else if (el === document.documentElement || el === document.body) {
+          el.style.setProperty('background', pal.bg, 'important');
+          el.style.setProperty('color', pal.text, 'important');
+        } else {
+          el.style.setProperty('background', pal.surface, 'important');
+          el.style.setProperty('color', pal.text, 'important');
+          el.style.setProperty('border-color', pal.border, 'important');
+        }
       }
-
-      var badges = document.querySelectorAll('.trust-badges span, .badge, .pill, .chip, .trust-grid > div, .trust-grid > a, [class*="usage"], [class*="guide"]');
-      for (var j = 0; j < badges.length; j++) {
-        var b = badges[j];
-        if (b.closest('#rkQuickPaletteBox')) continue;
-        setP(b, 'background', pal.bg);
-        setP(b, 'color', pal.text);
-        setP(b, 'border-color', pal.border);
-      }
-
-      var inputs = document.querySelectorAll('input, select, textarea');
-      for (var m = 0; m < inputs.length; m++) {
-        var inp = inputs[m];
-        if (inp.closest('#rkQuickPaletteBox')) continue;
-        setP(inp, 'background', pal.surface);
-        setP(inp, 'color', pal.text);
-        setP(inp, 'border-color', pal.border);
-      }
-
-      var btns = document.querySelectorAll('button, .btn, .btn-outline, .tab-btn, .hero-btns a, [role="button"]');
-      for (var k = 0; k < btns.length; k++) {
-        var btn = btns[k];
-        if (btn.closest('#rkQuickPaletteBox')) continue;
-        var isPri = btn.classList.contains('btn-primary') || btn.classList.contains('active') || btn.hasAttribute('data-rk-action');
-        setP(btn, 'background', isPri ? pal.priBg : pal.btnBg);
-        setP(btn, 'color', isPri ? pal.priFg : pal.btnFg);
-        setP(btn, 'border-color', isPri ? pal.priBg : pal.btnBd);
-        setP(btn, 'outline', 'none');
-        setP(btn, 'box-shadow', 'none');
-      }
+      try { localStorage.setItem('rk_palette_choice', valid); } catch(e){}
     } finally {
       busy = false;
     }
-  }
-
-  function scheduleApply(){
-    if (busy || rafId) return;
-    rafId = requestAnimationFrame(function(){
-      rafId = 0;
-      var saved = 'rikaz-gold';
-      try { saved = localStorage.getItem('rk_palette_choice') || 'rikaz-gold'; } catch(e){}
-      applyFullFace(saved);
-    });
   }
 
   function openBox(){
@@ -3879,8 +3848,7 @@ document.addEventListener('touchend',function(e){
       b.addEventListener('click', function(ev){
         ev.preventDefault();
         ev.stopPropagation();
-        try { localStorage.setItem('rk_palette_choice', key); } catch(e){}
-        applyFullFace(key);
+        applyFace(key);
         box.remove();
       });
       card.appendChild(b);
@@ -3906,30 +3874,29 @@ document.addEventListener('touchend',function(e){
     openBox();
   }, true);
 
-  function startObserver(){
-    if (!document.body) return;
-    new MutationObserver(function(muts){
-      if (busy) return;
-      for (var i = 0; i < muts.length; i++) {
-        var t = muts[i].target;
-        if (t && t.closest && t.closest('#rkQuickPaletteBox')) continue;
-        scheduleApply();
-        break;
-      }
-    }).observe(document.body, { childList: true, subtree: true });
-  }
-
   function boot(){
     var saved = 'rikaz-gold';
     try { saved = localStorage.getItem('rk_palette_choice') || 'rikaz-gold'; } catch(e){}
-    applyFullFace(saved);
-    startObserver();
+    applyFace(saved);
+    if (document.body && !window.__rkFaceObs) {
+      window.__rkFaceObs = new MutationObserver(function(muts){
+        if (busy) return;
+        for (var i = 0; i < muts.length; i++) {
+          var t = muts[i].target;
+          if (t && t.closest && t.closest('#rkQuickPaletteBox')) continue;
+          clearTimeout(timer);
+          timer = setTimeout(function(){
+            var cur = 'rikaz-gold';
+            try { cur = localStorage.getItem('rk_palette_choice') || 'rikaz-gold'; } catch(e){}
+            applyFace(cur);
+          }, 120);
+          break;
+        }
+      });
+      window.__rkFaceObs.observe(document.body, { childList: true, subtree: true });
+    }
   }
 
   window.addEventListener('DOMContentLoaded', boot);
-  window.addEventListener('load', function(){
-    boot();
-    setTimeout(boot, 500);
-    setTimeout(boot, 1500);
-  });
+  window.addEventListener('load', function(){ boot(); setTimeout(boot, 600); });
 })();</script>
