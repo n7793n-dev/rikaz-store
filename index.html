@@ -4248,6 +4248,110 @@ a[href*="instagram.com"] {
 })();
 </script>
 
+
+<script id="rk-force-wipe-v7">
+(function(){
+  var DEF_PAY = "\u0627\u0644\u062f\u0641\u0639 \u0639\u0646\u062f \u0627\u0644\u0627\u0633\u062a\u0644\u0627\u0645";
+
+  function isDone(){
+    try { return localStorage.getItem("rk_order_done_flag") === "1"; } catch (e) { return false; }
+  }
+
+  function wipeNow(){
+    try {
+      if (typeof state !== "undefined" && state) {
+        state.cart = [];
+        state.draftCustomer = { name: "", phone: "", address: "", payment: DEF_PAY };
+      }
+    } catch (e) {}
+
+    try {
+      var raw = localStorage.getItem("rikaz_store_v6");
+      if (raw) {
+        var obj = JSON.parse(raw);
+        if (Array.isArray(obj)) {
+          localStorage.setItem("rikaz_store_v6", "[]");
+        } else if (obj && typeof obj === "object") {
+          obj.cart = [];
+          obj.draftCustomer = { name: "", phone: "", address: "", payment: DEF_PAY };
+          localStorage.setItem("rikaz_store_v6", JSON.stringify(obj));
+        }
+      }
+    } catch (e) {}
+
+    ["rk_cart_location", "rk_draft_customer", "rk_order_draft"].forEach(function(k){
+      try { localStorage.removeItem(k); } catch (e) {}
+    });
+
+    ["custName", "custPhone", "custAddress", "qwaName", "qwaPhone", "qwaAddress", "qwaNotes"].forEach(function(id){
+      var el = document.getElementById(id);
+      if (el) el.value = "";
+    });
+
+    ["checkoutModal", "cartModal", "quickWaModal", "orderModal", "paymentsModal"].forEach(function(id){
+      var el = document.getElementById(id);
+      if (!el) return;
+      el.classList.add("hidden");
+      el.style.display = "none";
+      el.setAttribute("aria-hidden", "true");
+    });
+
+    try { if (typeof renderCart === "function") renderCart(); } catch (e) {}
+  }
+
+  var modal = document.getElementById("checkoutModal");
+  if (modal && typeof MutationObserver !== "undefined") {
+    new MutationObserver(function(){
+      if (!isDone()) return;
+      if (!modal.classList.contains("hidden") || modal.style.display === "flex" || modal.style.display === "block") {
+        wipeNow();
+      }
+    }).observe(modal, { attributes: true, attributeFilter: ["class", "style"] });
+  }
+
+  function armFlag(){
+    try { localStorage.setItem("rk_order_done_flag", "1"); } catch (e) {}
+    wipeNow();
+    setTimeout(wipeNow, 400);
+    setTimeout(wipeNow, 1500);
+  }
+
+  document.addEventListener("click", function(e){
+    var t = e.target && e.target.closest ? e.target.closest("a, button") : null;
+    if (!t) return;
+    var href = t.getAttribute("href") || "";
+    if (href.indexOf("wa.me") !== -1 || href.indexOf("api.whatsapp.com") !== -1) {
+      armFlag();
+      return;
+    }
+    var box = t.closest ? t.closest("#checkoutModal, #quickWaModal") : null;
+    if (box && t.id !== "closeCheckoutBtn" && t.id !== "checkoutLocateBtn") {
+      armFlag();
+    }
+  }, true);
+
+  function settleReturn(){
+    if (!isDone()) return;
+    var runs = 0;
+    var iv = setInterval(function(){
+      wipeNow();
+      runs++;
+      if (runs >= 6) {
+        clearInterval(iv);
+        try { localStorage.removeItem("rk_order_done_flag"); } catch (e) {}
+      }
+    }, 250);
+  }
+
+  document.addEventListener("DOMContentLoaded", settleReturn);
+  window.addEventListener("pageshow", settleReturn);
+  window.addEventListener("focus", settleReturn);
+  document.addEventListener("visibilitychange", function(){
+    if (document.visibilityState === "visible") settleReturn();
+  });
+})();
+</script>
+
 </body>
 </html>
 <script>
