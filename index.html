@@ -1215,7 +1215,7 @@ button[class*="cart"], a[class*="cart"], .add-to-cart {
       },
       privacy: {
         title: 'الخصوصية وشروط الاستخدام',
-        body: '<p>نحترم خصوصيتك؛ بياناتك المدخلة عند الطلب (الاسم، رقم الجوال، والعنوان) تُستخدم فقط لتجهيز وتوصيل طلبك والتواصل معك، ولا تتم مشاركتها مع أي أطراف خارجية.</p><p class="rk-mt-8">عند اختيارك إرفاق الموقع الجغرافي (📍 GPS)، يتم استخدام الإحداثيات لمرة واحدة فقط لإرفاق رابط الخريطة في رسالة طلبك لتسهيل التوصيل، ولا يتم تخزينها في أي قاعدة بيانات لدينا.</p>'
+        body: '<p>نحترم خصوصيتك؛ بياناتك المدخلة عند الطلب (الاسم، رقم الجوال، والعنوان) تُستخدم فقط لتجهيز وتوصيل طلبك والتواصل معك، ولا تتم مشاركتها مع أي أطراف خارجية.</p><p class="rk-mt-8">عند اختيارك إرفاق الموقع الجغرافي (<span style="display:inline-flex;align-items:center;justify-content:center;width:22px;height:22px;border-radius:50%;background:#2b2f3a;border:1px solid rgba(212,175,55,.45);vertical-align:-5px;margin:0 2px;"><svg viewBox="0 0 24 24" width="13" height="13"><path fill="#cbd5e1" fill-rule="evenodd" d="M12 2a7 7 0 0 0-7 7c0 5.25 7 13 7 13s7-7.75 7-13a7 7 0 0 0-7-7zm0 9.5A2.5 2.5 0 1 1 12 6.5a2.5 2.5 0 0 1 0 5z"/></svg></span> GPS)، يتم استخدام الإحداثيات لمرة واحدة فقط لإرفاق رابط الخريطة في رسالة طلبك لتسهيل التوصيل، ولا يتم تخزينها في أي قاعدة بيانات لدينا.</p>'
       }
     };
 
@@ -2061,7 +2061,7 @@ function renderProducts() {
         },
         () => {
           if (statusEl) {
-            statusEl.textContent = "لم يظهر الموقع بعد؛ افتح المتجر من متصفح جهازك وتأكد من تشغيل الموقع (📍 GPS) ثم أعد المحاولة.";
+            statusEl.textContent = "لم يظهر الموقع بعد؛ افتح المتجر من متصفح جهازك وتأكد من تشغيل الموقع (<span style="display:inline-flex;align-items:center;justify-content:center;width:22px;height:22px;border-radius:50%;background:#2b2f3a;border:1px solid rgba(212,175,55,.45);vertical-align:-5px;margin:0 2px;"><svg viewBox="0 0 24 24" width="13" height="13"><path fill="#cbd5e1" fill-rule="evenodd" d="M12 2a7 7 0 0 0-7 7c0 5.25 7 13 7 13s7-7.75 7-13a7 7 0 0 0-7-7zm0 9.5A2.5 2.5 0 1 1 12 6.5a2.5 2.5 0 0 1 0 5z"/></svg></span> GPS) ثم أعد المحاولة.";
             statusEl.style.color = '#f59e0b';
           }
           if (onError) onError();
@@ -4142,7 +4142,7 @@ document.addEventListener('touchend',function(e){
     wrap.innerHTML =
       '<div style="width:100%;max-width:440px;background:#09132b;border:1.5px solid #d4af37;border-radius:18px;padding:20px;color:#f8fafc;text-align:right;box-shadow:0 24px 60px rgba(0,0,0,.85);">'
       + '<div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:12px;">'
-      +   '<div style="font-weight:700;font-size:17px;color:#f3d266;">📍 إرفاق موقعك – متجر ركاز</div>'
+      +   '<div style="font-weight:700;font-size:17px;color:#f3d266;"><svg viewBox="0 0 24 24" width="18" height="18" style="vertical-align:-3px;margin-left:6px;"><path fill="#f3d266" fill-rule="evenodd" d="M12 2a7 7 0 0 0-7 7c0 5.25 7 13 7 13s7-7.75 7-13a7 7 0 0 0-7-7zm0 9.5A2.5 2.5 0 1 1 12 6.5a2.5 2.5 0 0 1 0 5z"/></svg>إرفاق موقعك – متجر ركاز</div>'
       +   '<button type="button" id="rkLocClose" style="background:none;border:none;color:#e2e8f0;font-size:22px;cursor:pointer;line-height:1;">✕</button>'
       + '</div>'
       + '<div style="font-size:14px;line-height:1.7;color:#e2e8f0;margin-bottom:10px;">يحتاج متجر ركاز إلى السماح بتشغيل الموقع من جهازك لتحديد نقطة التسليم بدقة وإرفاقها في رسالة الطلب.</div>'
@@ -4150,7 +4150,7 @@ document.addEventListener('touchend',function(e){
       + '<div style="border:1px solid rgba(212,175,55,.45);border-radius:12px;padding:14px;background:#0d1a38;margin-bottom:18px;font-size:13px;line-height:1.8;">'
       +   '<div style="font-weight:700;color:#f3d266;margin-bottom:6px;">كيف تشغّل موقعك بدقيقتين؟</div>'
       +   '<div>١. اسحب شريط الإشعارات من الأعلى للأسفل.</div>'
-      +   '<div>٢. شغّل أيقونة الموقع ( 📍 GPS).</div>'
+      +   '<div>٢. شغّل أيقونة الموقع (<span style="display:inline-flex;align-items:center;justify-content:center;width:22px;height:22px;border-radius:50%;background:#2b2f3a;border:1px solid rgba(212,175,55,.45);vertical-align:-5px;margin:0 2px;"><svg viewBox="0 0 24 24" width="13" height="13"><path fill="#cbd5e1" fill-rule="evenodd" d="M12 2a7 7 0 0 0-7 7c0 5.25 7 13 7 13s7-7.75 7-13a7 7 0 0 0-7-7zm0 9.5A2.5 2.5 0 1 1 12 6.5a2.5 2.5 0 0 1 0 5z"/></svg></span> GPS).</div>'
       +   '<div>٣. ارجع هنا واضغط إعادة المحاولة، أو اضغط لاحقاً لإرسال الطلب بالعنوان المكتوب.</div>'
       +   '<div id="rkLocStatus" style="margin-top:8px;color:#f3d266;font-size:12px;"></div>'
       + '</div>'
