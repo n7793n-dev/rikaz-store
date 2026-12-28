@@ -3339,75 +3339,37 @@ nav a[href*="whatsapp.com"] {
     if (typeof readStoreCart === 'function') storeData = readStoreCart();
   } catch (e) {}
 
+  let rawV6 = null;
+  try {
+    rawV6 = JSON.parse(localStorage.getItem('rikaz_store_v6') || 'null');
+  } catch (e) {}
+
   let rawItems = [];
-  const candidates = [
+  const sources = [
     storeData && storeData.items,
-    storeData && storeData.cart,
-    Array.isArray(storeData) ? storeData : null,
+    rawV6 && rawV6.cart,
+    rawV6 && rawV6.cartItems,
+    rawV6 && rawV6.items,
+    rawV6 && rawV6.state && rawV6.state.cart,
     snap && snap.items,
-    snap && snap.cart,
-    window.__RIKAZ_CART_STORE_SNAP && window.__RIKAZ_CART_STORE_SNAP.items,
-    window.RIKAZ_CART_STORE_SNAP && window.RIKAZ_CART_STORE_SNAP.items,
     window.cart,
     window.RK_CART
   ];
-  for (let i = 0; i < candidates.length; i++) {
-    if (Array.isArray(candidates[i]) && candidates[i].length) {
-      rawItems = candidates[i];
+  for (let i = 0; i < sources.length; i++) {
+    if (Array.isArray(sources[i]) && sources[i].length) {
+      rawItems = sources[i];
       break;
     }
   }
 
-  if (!rawItems.length) {
-    for (let i = 0; i < localStorage.length; i++) {
-      const k = localStorage.key(i) || '';
-      try {
-        const v = JSON.parse(localStorage.getItem(k) || 'null');
-        if (Array.isArray(v) && v.length && v[0] && (v[0].name || v[0].title || v[0].price)) {
-          rawItems = v;
-          break;
-        }
-        if (v && Array.isArray(v.items) && v.items.length) {
-          rawItems = v.items;
-          break;
-        }
-      } catch (e) {}
-    }
-  }
-
-  let items = rawItems.map((it) => {
-    const qty = Number(it.qty || it.quantity || it.count || 1) || 1;
-    const price = Number(it.price || it.unitPrice || it.amount || parseNum(it.priceText)) || 0;
-    const total = Number(it.total || (price * qty)) || (price * qty);
-    return { name: String(it.name || it.title || '\u0645\u0646\u062a\u062c').trim(), qty, price, total };
+  const items = rawItems.map((it) => {
+    const pr = (it && (it.entry || it.product || it.entryItem)) || it || {};
+    const name = String(it.title || it.name || pr.title || pr.name || '\u0645\u0646\u062a\u062c').trim();
+    const qty = Number(it.qty || it.quantity || it.count || pr.qty || 1) || 1;
+    const price = Number(it.price || pr.price || it.entryPrice || parseNum(it.priceText)) || 0;
+    const total = price * qty;
+    return { name, qty, price, total };
   });
-
-  if (!items.length) {
-    const roots = [modal, document.querySelector('#rkCartModal, #cartModal, .cart-modal, [id*="cart"], [class*="cart"]')].filter(Boolean);
-    const seen = new Set();
-    const domItems = [];
-    roots.forEach((root) => {
-      root.querySelectorAll('[data-cart-item], .cart-item, .rk-cart-item, .item, li, tr, div').forEach((row) => {
-        if (row.children && row.children.length > 6) return;
-        const txt = (row.innerText || '').trim();
-        if (!txt || txt.length < 4 || txt.length > 260) return;
-        if (/\u0627\u0644\u0625\u062c\u0645\u0627\u0644\u064a|\u0627\u0644\u062a\u0648\u0635\u064a\u0644|\u0648\u0627\u062a\u0633\u0627\u0628|\u0625\u0631\u0641\u0627\u0642|\u062a\u0623\u0643\u064a\u062f \u0627\u0644\u0637\u0644\u0628|\u0627\u0644\u0627\u0633\u0645|\u0627\u0644\u062c\u0648\u0627\u0644|\u0627\u0644\u0639\u0646\u0648\u0627\u0646/.test(txt)) return;
-        const priceMatch = txt.match(/([\d,]+)\s*(?:\u0631\.\u064a|\u0631\u064a\u0627\u0644)/);
-        if (!priceMatch) return;
-        const lines = txt.split('\n').map((x) => x.trim()).filter(Boolean);
-        const name = (lines[0] || '').replace(/[-+\u00d7x\u2715]/g, '').trim();
-        const price = parseNum(priceMatch[1]);
-        if (!name || price <= 0) return;
-        const key = name + '|' + price;
-        if (seen.has(key)) return;
-        seen.add(key);
-        const qtyMatch = txt.match(/(?:\u00d7|x|\u0627\u0644\u0643\u0645\u064a\u0629[:\s]*)(\d+)/i);
-        const qty = qtyMatch ? Number(qtyMatch[1]) : 1;
-        domItems.push({ name, qty, price, total: price * qty });
-      });
-    });
-    items = domItems;
-  }
 
   const lines = ['\u{1F6CD}\uFE0F \u0637\u0644\u0628 \u062c\u062f\u064a\u062f \u0645\u0646 \u0645\u062a\u062c\u0631 \u0631\u0643\u0627\u0632', bar, '\u{1F4E6} \u0627\u0644\u0645\u0646\u062a\u062c\u0627\u062a:'];
   let subtotal = 0;
@@ -3420,13 +3382,12 @@ nav a[href*="whatsapp.com"] {
       lines.push(`\u2022 \u0627\u0644\u0633\u0639\u0631 \u0645\u0639 \u0627\u0644\u0643\u0645\u064a\u0629: ${fmt(it.total)} \u0631.\u064a`);
     });
   } else {
-    const lsKeys = Object.keys(localStorage).join(',');
-    lines.push(`\u2022 \u0631\u0627\u062c\u0639 \u0633\u0644\u0629 \u0627\u0644\u0645\u0634\u062a\u0631\u064a\u0627\u062a [${lsKeys}]`);
+    lines.push('\u2022 \u0631\u0627\u062c\u0639 \u0633\u0644\u0629 \u0627\u0644\u0645\u0634\u062a\u0631\u064a\u0627\u062a');
   }
 
   const bodyText = (modal && modal.innerText) || document.body.innerText || '';
   const mTotal = bodyText.match(/\u0627\u0644\u0625\u062c\u0645\u0627\u0644\u064a \u0627\u0644\u0645\u0637\u0644\u0648\u0628[^\d]*([\d,]+)/);
-  const totalVal = subtotal > 0 ? subtotal : (mTotal ? parseNum(mTotal[1]) : Number((snap && snap.total) || (storeData && storeData.total) || 0));
+  const totalVal = subtotal > 0 ? subtotal : (mTotal ? parseNum(mTotal[1]) : Number((storeData && storeData.total) || (snap && snap.total) || 0));
 
   const nameVal = (modal && (modal.querySelector('[name*="name"],[placeholder*="\u0627\u0644\u0627\u0633\u0645"]')?.value || '') || (snap && snap.name) || '').trim();
   const phoneVal = (modal && (modal.querySelector('[type="tel"],[name*="phone"],[placeholder*="\u0627\u0644\u062c\u0648\u0627\u0644"],[placeholder*="77"]')?.value || '') || (snap && snap.phone) || '').trim();
