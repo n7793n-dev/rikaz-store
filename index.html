@@ -4899,6 +4899,40 @@ try{
   color: #0b1120 !important;
 }
 </style>
+<script id="rk-social-btn-fix">
+(function () {
+  function paintSocialButtons() {
+    const els = document.querySelectorAll('a, button, [role="button"], .btn-dark');
+    els.forEach((el) => {
+      const txt = (el.innerText || el.textContent || '').trim();
+      const href = (el.getAttribute('href') || '').toLowerCase();
+      const cls = (el.className || '').toString().toLowerCase();
+
+      const isWA = href.includes('wa.me') || href.includes('whatsapp') || cls.includes('whatsapp') || txt.includes('واتساب');
+      const isIG = href.includes('instagram') || cls.includes('instagram') || txt.includes('إنستغرام') || txt.includes('انستغرام') || txt.includes('انستا');
+
+      if (isWA) {
+        el.style.setProperty('background', '#16a34a', 'important');
+        el.style.setProperty('background-color', '#16a34a', 'important');
+        el.style.setProperty('color', '#ffffff', 'important');
+        el.style.setProperty('border-color', '#86efac', 'important');
+        el.style.setProperty('opacity', '1', 'important');
+        el.style.setProperty('filter', 'none', 'important');
+      } else if (isIG) {
+        el.style.setProperty('background', '#e11d48', 'important');
+        el.style.setProperty('background-color', '#e11d48', 'important');
+        el.style.setProperty('color', '#ffffff', 'important');
+        el.style.setProperty('border-color', '#fda4af', 'important');
+        el.style.setProperty('opacity', '1', 'important');
+        el.style.setProperty('filter', 'none', 'important');
+      }
+    });
+  }
+  paintSocialButtons();
+  new MutationObserver(paintSocialButtons).observe(document.documentElement, { childList: true, subtree: true });
+  window.addEventListener('load', paintSocialButtons);
+})();
+</script>
 </body>
 </html>
 <script id="rk-geo-diag-hook">
