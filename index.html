@@ -4042,3 +4042,22 @@ document.addEventListener('touchend',function(e){
     }).observe(document.body, {childList:true, subtree:true});
   }
 })();</script>
+<!-- //RK_BIND_SAMPLE_GUIDE_JS// -->
+<script>(function(){
+  document.addEventListener('click', function(e){
+    var guideBtn = e.target.closest('[data-guide-toggle], .rikaz-guide-btn');
+    if (guideBtn) {
+      var boxId = guideBtn.getAttribute('data-guide-toggle');
+      var box = boxId ? document.getElementById(boxId) : guideBtn.nextElementSibling;
+      if (box && box.classList && box.classList.contains('rikaz-guide-box')) {
+        var open = box.style.display === 'block';
+        box.style.display = open ? 'none' : 'block';
+      }
+    }
+    var sampleBtn = e.target.closest('.btn-sample, #detailSampleBtn, [data-sample]');
+    if (sampleBtn && typeof window.openSampleModal === 'function') {
+      var id = sampleBtn.getAttribute('data-sample') || sampleBtn.getAttribute('data-id') || '';
+      if (id) window.openSampleModal(id);
+    }
+  }, true);
+})();</script>
