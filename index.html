@@ -4042,27 +4042,128 @@ document.addEventListener('touchend',function(e){
     }).observe(document.body, {childList:true, subtree:true});
   }
 })();</script>
+<!-- //RK_CART_LOCATION_JS// -->
+<script>(function(){
+  function ensureModal(){
+    if (document.getElementById('rkLocModal')) return;
+    var wrap = document.createElement('div');
+    wrap.id = 'rkLocModal';
+    wrap.style.cssText = 'display:none;position:fixed;inset:0;z-index:99999;background:rgba(2,6,18,.78);align-items:center;justify-content:center;padding:16px;';
+    wrap.innerHTML =
+      '<div style="width:100%;max-width:440px;background:#09132b;border:1.5px solid #d4af37;border-radius:18px;padding:20px;color:#f8fafc;text-align:right;box-shadow:0 20px 50px rgba(0,0,0,.6);">'
+      + '<div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:12px;">'
+      +   '<div style="font-weight:700;font-size:17px;color:#f3d266;">📍 إرفاق موقعك – متجر ركاز</div>'
+      +   '<button type="button" id="rkLocClose" style="background:none;border:none;color:#e2e8f0;font-size:22px;cursor:pointer;line-height:1;">✕</button>'
+      + '</div>'
+      + '<div style="font-size:14px;line-height:1.7;color:#e2e8f0;margin-bottom:10px;">يحتاج متجر ركاز إلى السماح بتشغيل الموقع من جهازك لتحديد نقطة التسليم بدقة وإرفاقها في رسالة الطلب.</div>'
+      + '<div style="font-size:13px;color:#cbd5e1;margin-bottom:14px;">اضغط «سماح» لإرفاق موقعك الحالي تلقائياً في الطلب.</div>'
+      + '<div style="border:1px solid rgba(212,175,55,.45);border-radius:12px;padding:14px;background:rgba(15,26,54,.65);margin-bottom:18px;font-size:13px;line-height:1.8;">'
+      +   '<div style="font-weight:700;color:#f3d266;margin-bottom:6px;">كيف تشغّل موقعك بدقيقتين؟</div>'
+      +   '<div>١. اسحب شريط الإشعارات من الأعلى للأسفل.</div>'
+      +   '<div>٢. شغّل أيقونة الموقع ( 📍 GPS).</div>'
+      +   '<div>٣. ارجع هنا واضغط إعادة المحاولة، أو اضغط لاحقاً لإرسال الطلب بالعنوان المكتوب.</div>'
+      +   '<div id="rkLocStatus" style="margin-top:8px;color:#f3d266;font-size:12px;"></div>'
+      + '</div>'
+      + '<div style="display:flex;gap:10px;align-items:center;">'
+      +   '<button type="button" id="rkLocLater" style="padding:12px 18px;border-radius:12px;border:1px solid rgba(212,175,55,.55);background:transparent;color:#f8fafc;font-weight:700;cursor:pointer;">لاحقاً</button>'
+      +   '<button type="button" id="rkLocAllow" style="flex:1;padding:12px 18px;border-radius:12px;border:none;background:#e5b93c;color:#09132b;font-weight:800;font-size:15px;cursor:pointer;">سماح</button>'
+      + '</div>'
+      + '</div>';
+    document.body.appendChild(wrap);
+
+    function closeModal(){ wrap.style.display = 'none'; }
+    wrap.querySelector('#rkLocClose').addEventListener('click', closeModal);
+    wrap.querySelector('#rkLocLater').addEventListener('click', closeModal);
+    wrap.addEventListener('click', function(e){ if (e.target === wrap) closeModal(); });
+
+    wrap.querySelector('#rkLocAllow').addEventListener('click', function(){
+      var st = wrap.querySelector('#rkLocStatus');
+      if (!navigator.geolocation) {
+        st.textContent = 'المتصفح لا يدعم GPS؛ يمكنك إرسال الطلب بالعنوان المكتوب.';
+        return;
+      }
+      st.textContent = 'جاري تحديد الموقع...';
+      navigator.geolocation.getCurrentPosition(function(pos){
+        var lat = pos.coords.latitude.toFixed(6);
+        var lng = pos.coords.longitude.toFixed(6);
+        var url = 'https://maps.google.com/?q=' + lat + ',' + lng;
+        localStorage.setItem('rk_cart_location', url);
+        st.textContent = 'تم إرفاق الموقع بنجاح.';
+        setTimeout(closeModal, 700);
+      }, function(){
+        st.textContent = 'تعذر الوصول للموقع؛ فعّل GPS ثم أعد المحاولة أو اضغط لاحقاً.';
+      }, {enableHighAccuracy:true, timeout:10000});
+    });
+  }
+
+  function openModal(){
+    ensureModal();
+    var wrap = document.getElementById('rkLocModal');
+    var st = wrap.querySelector('#rkLocStatus');
+    if (st) st.textContent = '';
+    wrap.style.display = 'flex';
+  }
+
+  document.addEventListener('click', function(e){
+    var el = e.target.closest('button, a, [role="button"]');
+    if (!el) return;
+    var t = (el.textContent || '').trim();
+    if (el.id === 'rkGetGpsBtn' || /إرفاق\s*الموقع|تحديد\s*موقعي/.test(t)) {
+      e.preventDefault();
+      e.stopImmediatePropagation();
+      openModal();
+    }
+  }, true);
+
+  document.addEventListener('DOMContentLoaded', function(){
+    var oldBox = document.getElementById('rkCartLocationBox');
+    if (oldBox) oldBox.remove();
+    ensureModal();
+  });
+})();</script>
 <!-- //RK_BIND_SAMPLE_GUIDE_JS// -->
 <script>(function(){
+  function extractSizes(text){
+    var clean = (text || '').replace(/\s+/g, ' ');
+    var m = clean.match(/المقاسات\s*[:：]\s*([^.\n]+)/i);
+    if (m && m[1]) return m[1].trim();
+    var matches = clean.match(/\b(?:XXS|XS|S|M|L|XL|2XL|3XL|4XL|5XL|1XL)\b/gi);
+    if (matches && matches.length) {
+      var uniq = [];
+      matches.forEach(function(x){
+        var u = x.toUpperCase();
+        if (uniq.indexOf(u) === -1) uniq.push(u);
+      });
+      return uniq.join('، ');
+    }
+    return '';
+  }
+
   function buildSmartGuide(btn, scope){
     var titleEl = scope ? scope.querySelector('h1, h2, h3, .card-title, .product-title') : null;
     var name = (btn.getAttribute('data-name') || (titleEl && titleEl.textContent) || 'المنتج').trim();
-    var catText = ((scope && scope.textContent) || '').toLowerCase();
+    var fullText = (scope && scope.textContent) || '';
+    var low = (fullText + ' ' + name).toLowerCase();
+    var sizes = (btn.getAttribute('data-sizes') || '').trim() || extractSizes(fullText);
+
     var usage = (btn.getAttribute('data-usage') || '').trim();
     var safety = (btn.getAttribute('data-safety') || '').trim();
     var afterP = (btn.getAttribute('data-after') || '').trim();
 
     if (!usage) {
-      if (/فستان|ملابس|تل|مقاس|shein/.test(catText + ' ' + name.toLowerCase())) {
-        usage = 'يُرتدى وفق المقاس المحدد (S / M / L) ويُفضّل كيّه بالبخار من مسافة آمنة لتفادي تلف التل.';
-      } else if (/كتاب|رواية|مجلد/.test(catText + ' ' + name.toLowerCase())) {
+      if (/فستان|ملابس|طقم|بلوزة|بنطلون|تل|مقاس|shein/.test(low)) {
+        var sizeLine = sizes
+          ? ('يناسب المقاسات المتوفرة لهذا المنتج (' + sizes + ')؛ اختر المقاس المطابق لأبعادك')
+          : 'يُرتدى وفق المقاس المحدد في وصف المنتج';
+        usage = sizeLine + '، ويُفضّل كيّه بالبخار من مسافة آمنة لتفادي تلف القماش.';
+      } else if (/كتاب|رواية|مجلد/.test(low)) {
         usage = 'مناسب للقراءة اليومية أو الإهداء؛ يُحفظ بعيداً عن الرطوبة وأشعة الشمس المباشرة.';
       } else {
         usage = 'راجع المواصفات المرفقة مع ' + name + ' واتبع التعليمات الأساسية قبل التشغيل أو الاستخدام.';
       }
     }
     if (!safety) {
-      safety = /فستان|ملابس|تل/.test(catText + ' ' + name.toLowerCase())
+      safety = /فستان|ملابس|طقم|بلوزة|بنطلون|تل/.test(low)
         ? 'تجنّب الغسيل الآلي العنيف أو المبيضات، ويُفضّل الغسيل اليدوي البارد أو التنظيف الجاف.'
         : 'تأكد من سلامة التغليف والملحقات قبل أول استخدام وتجنّب أي مصدر حرارة أو رطوبة.';
     }
@@ -4099,58 +4200,4 @@ document.addEventListener('touchend',function(e){
     e.preventDefault();
     e.stopImmediatePropagation();
   }, true);
-})();</script>
-<!-- //RK_CART_LOCATION_JS// -->
-<script>(function(){
-  var GUIDE_TXT = 'أرفق موقعك بدقة: اضغط «تحديد موقعي (GPS)» أو اكتب المحافظة والمديرية والحي وأقرب معلم (مثال: صنعاء - السبعين - قرب...).';
-
-  function ensureLocationUI(){
-    var cart = document.querySelector('#cartModal, #cartDrawer, .cart-modal, .cart-drawer, [data-cart], .cart-panel');
-    if (!cart) return;
-    if (cart.querySelector('#rkCartLocationBox')) return;
-
-    var host = cart.querySelector('.cart-items, .cart-body, .cart-footer, form') || cart;
-    var box = document.createElement('div');
-    box.id = 'rkCartLocationBox';
-    box.style.cssText = 'margin:10px 0;padding:10px;border:1px solid rgba(212,175,55,.45);border-radius:10px;background:rgba(10,18,38,.75);color:#f8fafc;text-align:right;display:grid;gap:8px;';
-    box.innerHTML =
-      '<div style="font-weight:700;color:#f3d266;">إرفاق موقع التوصيل</div>'
-      + '<div id="rkCartLocHint" style="font-size:12px;line-height:1.6;color:#e2e8f0;">' + GUIDE_TXT + '</div>'
-      + '<div style="display:flex;gap:8px;flex-wrap:wrap;">'
-      +   '<button type="button" id="rkGetGpsBtn" class="btn" style="padding:7px 12px;font-size:12px;">تحديد موقعي (GPS)</button>'
-      +   '<input type="text" id="rkCartLocInput" placeholder="المحافظة، الحي، أقرب معلم أو رابط الخريطة..." style="flex:1;min-width:180px;padding:7px 10px;border-radius:8px;border:1px solid rgba(212,175,55,.35);background:#070d19;color:#fff;">'
-      + '</div>';
-    host.appendChild(box);
-
-    var saved = localStorage.getItem('rk_cart_location') || '';
-    var inp = box.querySelector('#rkCartLocInput');
-    if (inp && saved) inp.value = saved;
-
-    inp.addEventListener('input', function(){
-      localStorage.setItem('rk_cart_location', inp.value.trim());
-    });
-
-    box.querySelector('#rkGetGpsBtn').addEventListener('click', function(){
-      var hint = box.querySelector('#rkCartLocHint');
-      if (!navigator.geolocation) {
-        hint.textContent = 'المتصفح لا يدعم GPS؛ اكتب العنوان والحي وأقرب معلم يدوياً.';
-        return;
-      }
-      hint.textContent = 'جاري جلب الإحداثيات...';
-      navigator.geolocation.getCurrentPosition(function(pos){
-        var lat = pos.coords.latitude.toFixed(6);
-        var lng = pos.coords.longitude.toFixed(6);
-        var val = 'https://maps.google.com/?q=' + lat + ',' + lng;
-        inp.value = val;
-        localStorage.setItem('rk_cart_location', val);
-        hint.textContent = 'تم إرفاق الموقع بنجاح: ' + lat + ', ' + lng;
-      }, function(){
-        hint.textContent = 'تعذر الوصول لـ GPS (تأكد من السماح بالصلاحية). اكتب المحافظة والحي وأقرب معلم يدوياً.';
-      }, {enableHighAccuracy:true, timeout:10000});
-    });
-  }
-
-  document.addEventListener('click', function(){ setTimeout(ensureLocationUI, 120); }, true);
-  document.addEventListener('DOMContentLoaded', ensureLocationUI);
-  window.addEventListener('load', function(){ setTimeout(ensureLocationUI, 400); });
 })();</script>
