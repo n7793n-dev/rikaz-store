@@ -1194,9 +1194,9 @@ button[class*="cart"], a[class*="cart"], .add-to-cart {
         <div class="summary-row">
           <span>التوصيل</span>
           <select id="shippingSelect" class="input rk-chip-sm">
-            <option value="1000">صنعاء (1,000 ر.ي)</option>
-            <option value="2000">عدن / تعز / إب (2,000 ر.ي)</option>
-            <option value="2500">محافظات أخرى (2,500 ر.ي)</option>
+            <option value="1000">صنعاء</option></option>
+            <option value="2000">عدن / تعز / إب</option></option>
+            <option value="2500">محافظات أخرى</option></option>
             <option value="0">تسليم إلكتروني PDF / استلام شخصي (مجاناً)</option>
           </select>
         </div>
@@ -4176,6 +4176,28 @@ a[href*="instagram.com"] {
       { enableHighAccuracy: true, timeout: 12000, maximumAge: 0 }
     );
   });
+})();
+</script>
+
+
+<script id="rk-delivery-labels-clean">
+(function(){
+  function cleanDeliveryOptions(){
+    var sel = document.getElementById("govSelect") || document.querySelector("select[id*='gov'], select[id*='ship'], select[id*='delivery']");
+    if (sel && sel.options) {
+      for (var i = 0; i < sel.options.length; i++) {
+        var opt = sel.options[i];
+        var txt = (opt.textContent || "").replace(/\s*\([^)]*(?:ر\.ي|ريال|[0-9,]+)[^)]*\)/g, "").trim();
+        if (txt) opt.textContent = txt;
+      }
+    }
+    var shipEl = document.getElementById("shippingFee");
+    if (shipEl && shipEl.parentElement) {
+      shipEl.parentElement.style.display = "none";
+    }
+  }
+  document.addEventListener("DOMContentLoaded", cleanDeliveryOptions);
+  document.addEventListener("click", function(){ setTimeout(cleanDeliveryOptions, 120); }, true);
 })();
 </script>
 
