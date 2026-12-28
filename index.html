@@ -3979,6 +3979,97 @@ a[href*="instagram.com"] {
 })();
 </script>
 
+
+<div id="rkLocGuideModal" style="display:none;position:fixed;inset:0;z-index:99999;background:rgba(2,6,23,.78);align-items:center;justify-content:center;padding:16px;" aria-hidden="true">
+  <div style="width:100%;max-width:460px;background:#0b1736;color:#f8fafc;border:2px solid #d4af37;border-radius:18px;padding:22px;box-shadow:0 20px 50px rgba(0,0,0,.6);font-family:inherit;direction:rtl;text-align:right;">
+    <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:12px;">
+      <h3 style="margin:0;font-size:18px;color:#f5d77f;">&#128204; &#1573;&#1585;&#1601;&#1575;&#1602; &#1605;&#1608;&#1602;&#1593;&#1603; &mdash; &#1605;&#1578;&#1580;&#1585; &#1585;&#1603;&#1575;&#1586;</h3>
+      <button type="button" id="rkLocCloseBtn" style="background:none;border:none;color:#cbd5e1;font-size:24px;line-height:1;cursor:pointer;">&times;</button>
+    </div>
+    <p style="margin:0 0 10px;font-size:14px;line-height:1.7;color:#e2e8f0;">
+      &#1610;&#1581;&#1578;&#1575;&#1580; &#1605;&#1578;&#1580;&#1585; &#1585;&#1603;&#1575;&#1586; &#1573;&#1604;&#1609; &#1575;&#1604;&#1587;&#1605;&#1575;&#1581; &#1576;&#1578;&#1588;&#1594;&#1610;&#1604; &#1575;&#1604;&#1605;&#1608;&#1602;&#1593; &#1605;&#1606; &#1580;&#1607;&#1575;&#1586;&#1603; &#1604;&#1578;&#1581;&#1583;&#1610;&#1583; &#1606;&#1602;&#1591;&#1577; &#1575;&#1604;&#1578;&#1587;&#1604;&#1610;&#1605; &#1576;&#1583;&#1602;&#1577; &#1608;&#1573;&#1585;&#1601;&#1575;&#1602;&#1607;&#1575; &#1601;&#1610; &#1585;&#1587;&#1575;&#1604;&#1577; &#1575;&#1604;&#1591;&#1604;&#1576;.
+    </p>
+    <p style="margin:0 0 14px;font-size:14px;color:#f5d77f;">
+      &#1575;&#1590;&#1594;&#1591; &laquo;&#1587;&#1605;&#1575;&#1581;&raquo; &#1604;&#1573;&#1585;&#1601;&#1575;&#1602; &#1605;&#1608;&#1602;&#1593;&#1603; &#1575;&#1604;&#1581;&#1575;&#1604;&#1610; &#1578;&#1604;&#1602;&#1575;&#1574;&#1610;&#1575;&#1611; &#1601;&#1610; &#1575;&#1604;&#1591;&#1604;&#1576;.
+    </p>
+    <div style="border:1px solid rgba(212,175,55,.55);border-radius:14px;padding:14px;margin-bottom:16px;background:rgba(15,23,42,.55);font-size:13.5px;line-height:1.8;">
+      <div style="font-weight:700;color:#f8fafc;margin-bottom:4px;">&#1603;&#1610;&#1601; &#1578;&#1588;&#1594;&#1617;&#1604; &#1605;&#1608;&#1602;&#1593;&#1603; &#1576;&#1582;&#1591;&#1608;&#1578;&#1610;&#1606;&#1567;</div>
+      <div>1. &#1575;&#1587;&#1581;&#1576; &#1588;&#1585;&#1610;&#1591; &#1575;&#1604;&#1573;&#1588;&#1593;&#1575;&#1585;&#1575;&#1578; &#1605;&#1606; &#1575;&#1604;&#1571;&#1593;&#1604;&#1609; &#1604;&#1604;&#1571;&#1587;&#1601;&#1604;.</div>
+      <div>2. &#1588;&#1594;&#1617;&#1604; &#1571;&#1610;&#1602;&#1608;&#1606;&#1577; &#1575;&#1604;&#1605;&#1608;&#1602;&#1599; (&#128205; GPS).</div>
+      <div>3. &#1575;&#1585;&#1580;&#1599; &#1607;&#1606;&#1575; &#1608;&#1575;&#1590;&#1594;&#1591; &#1587;&#1605;&#1575;&#1581; &#1571;&#1608; &#1575;&#1590;&#1594;&#1591; &#1604;&#1575;&#1581;&#1602;&#1575;&#1611; &#1604;&#1573;&#1585;&#1587;&#1575;&#1604; &#1575;&#1604;&#1591;&#1604;&#1576; &#1576;&#1575;&#1604;&#1593;&#1606;&#1608;&#1575;&#1606; &#1575;&#1604;&#1605;&#1603;&#1578;&#1608;&#1576;.</div>
+    </div>
+    <div style="display:flex;gap:10px;align-items:center;">
+      <button type="button" id="rkLocLaterBtn" style="flex:0 0 110px;padding:12px;border-radius:12px;border:1px solid #d4af37;background:transparent;color:#f5d77f;font-weight:700;cursor:pointer;">&#1604;&#1575;&#1581;&#1602;&#1575;&#1611;</button>
+      <button type="button" id="rkLocAllowBtn" style="flex:1;padding:12px;border-radius:12px;border:none;background:#e0b841;color:#0b1736;font-weight:800;cursor:pointer;">&#1587;&#1605;&#1575;&#1581;</button>
+    </div>
+  </div>
+</div>
+
+
+<script id="rk-loc-guide-js">
+(function(){
+  function getModal(){ return document.getElementById("rkLocGuideModal"); }
+  function openGuide(){
+    var m = getModal();
+    if (!m) return;
+    m.style.display = "flex";
+    m.setAttribute("aria-hidden", "false");
+  }
+  function closeGuide(){
+    var m = getModal();
+    if (!m) return;
+    m.style.display = "none";
+    m.setAttribute("aria-hidden", "true");
+  }
+  function setStatus(txt){
+    var st = document.getElementById("checkoutLocStatus");
+    if (st) st.textContent = txt;
+  }
+
+  document.addEventListener("click", function(e){
+    var btn = e.target && e.target.closest ? e.target.closest("#checkoutLocateBtn") : null;
+    if (!btn) return;
+    e.preventDefault();
+    e.stopImmediatePropagation();
+    openGuide();
+  }, true);
+
+  document.addEventListener("click", function(e){
+    if (e.target && (e.target.id === "rkLocCloseBtn" || e.target.id === "rkLocLaterBtn")) {
+      closeGuide();
+      setStatus("\u062a\u0645 \u0627\u062e\u062a\u064a\u0627\u0631 \u0627\u0644\u0625\u0631\u0641\u0627\u0642 \u0644\u0627\u062d\u0642\u0627\u064b\u061b \u064a\u0645\u0643\u0646\u0643 \u0625;&#1578;&#1605;&#1575;&#1605; \u0627;&#1604;&#1591;&#1604;&#1576; \u0628;&#1575;&#1604;&#1593;&#1606;&#1608;&#1575;&#1606; \u0627;&#1604;&#1605;&#1603;&#1578;&#1608;&#1576;.");
+    }
+  });
+
+  document.addEventListener("click", function(e){
+    if (!e.target || e.target.id !== "rkLocAllowBtn") return;
+    closeGuide();
+    if (!navigator.geolocation) {
+      setStatus("\u062a;&#1593;&#1584;&#1617;&#1585; &#1575;&#1604;&#1578;&#1602;&#1575;&#1591; &#1575;&#1604;&#1605;&#1608;&#1602;&#1599;. &#1588;&#1594;&#1617;&#1604; GPS &#1605;&#1606; &#1571;&#1593;&#1604;&#1609; &#1575;&#1604;&#1607;&#1575;&#1578;&#1601; &#1579;&#1605; &#1575;&#1590;&#1594;&#1591; \u00ab;&#1573;&#1585;&#1601;&#1575;&#1602; &#1605;&#1608;&#1602;&#1593;&#1610; &#1575;&#1604;&#1581;&#1575;&#1604;&#1610;\u00bb &#1605;&#1585;&#1577; &#1571;&#1582;&#1585;&#1609;\u060c &#1571;&#1608; &#1571;&#1603;&#1605;&#1604; &#1575;&#1604;&#1591;&#1604;&#1576; &#1576;&#1575;&#1604;&#1593;&#1606;&#1608;&#1575;&#1606; &#1575;&#1604;&#1605;&#1603;&#1578;&#1608;&#1576;.");
+      return;
+    }
+    setStatus("\u062c;&#1575;&#1585;&#1610; &#1578;&#1581;&#1583;&#1610;&#1583; &#1575;&#1604;&#1605;&#1608;&#1602;&#1599;...");
+    navigator.geolocation.getCurrentPosition(
+      function(pos){
+        var lat = pos.coords.latitude.toFixed(6);
+        var lng = pos.coords.longitude.toFixed(6);
+        var url = "https://maps.google.com/?q=" + lat + "," + lng;
+        window.checkoutGeoUrl = url;
+        if (typeof window.getGeoUrl === "function") {
+          var prevGetGeo = window.getGeoUrl;
+          window.getGeoUrl = function(){ return url || prevGetGeo(); };
+        }
+        setStatus("\u062a;&#1605; &#1573;&#1585;&#1601;&#1575;&#1602; &#1575;&#1604;&#1605;&#1608;&#1602;&#1599; &#1576;&#1606;&#1580;&#1575;&#1581;.");
+      },
+      function(){
+        setStatus("\u062a;&#1593;&#1584;&#1617;&#1585; &#1575;&#1604;&#1578;&#1602;&#1575;&#1591; &#1575;&#1604;&#1605;&#1608;&#1602;&#1599;. &#1588;&#1594;&#1617;&#1604; GPS &#1605;&#1606; &#1571;&#1593;&#1604;&#1609; &#1575;&#1604;&#1607;&#1575;&#1578;&#1601; &#1579;&#1605; &#1575;&#1590;&#1594;&#1591; \u00ab;&#1573;&#1585;&#1601;&#1575;&#1602; &#1605;&#1608;&#1602;&#1593;&#1610; &#1575;&#1604;&#1581;&#1575;&#1604;&#1610;\u00bb &#1605;&#1585;&#1577; &#1571;&#1582;&#1585;&#1609;\u060c &#1571;&#1608; &#1571;&#1603;&#1605;&#1604; &#1575;&#1604;&#1591;&#1604;&#1576; &#1576;&#1575;&#1604;&#1593;&#1606;&#1608;&#1575;&#1606; &#1575;&#1604;&#1605;&#1603;&#1578;&#1608;&#1576;.");
+      },
+      { enableHighAccuracy: true, timeout: 12000, maximumAge: 0 }
+    );
+  });
+})();
+</script>
+
 </body>
 </html>
 <script>
