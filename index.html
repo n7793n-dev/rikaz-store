@@ -3052,7 +3052,7 @@ document.getElementById('waSendLink').href = window.buildRkWhatsAppUrl(typeof WH
         if (e.stopImmediatePropagation) e.stopImmediatePropagation();
         const q = document.getElementById('quickWaModal');
         if (q) { q.classList.add('hidden'); q.style.display = 'none'; }
-        window.open(rkWaUrl(WA_NUM, msg), '_blank', 'noopener');
+        window.open('https://wa.me/' + WA_NUM + '?text=' + encodeURIComponent(msg), '_blank', 'noopener');
         return;
       }
 
@@ -3338,7 +3338,7 @@ function rkWaUrl(num, rawText){
     }
   } catch (e) {}
   msg = msg.replace(/\r\n/g, "\n").replace(/\\n/g, "\n");
-  return rkWaUrl(clean, msg);
+  return "https://wa.me/" + clean + "?text=" + encodeURIComponent(msg);
 }
 
 function buildMessage(modal, snap){
