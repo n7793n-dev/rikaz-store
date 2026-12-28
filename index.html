@@ -3326,7 +3326,7 @@ nav a[href*="whatsapp.com"] {
     return r.width > 120 && r.height > 120 && st.display !== 'none' && st.visibility !== 'hidden' && st.opacity !== '0';
   }
 
-  function buildMessage(modal, snap){
+  function rikazBuildCartMsg(modal, snap){
   var root = modal || document;
   function valByKeys(keys){
     var els = root.querySelectorAll("input, textarea, select");
@@ -3346,7 +3346,7 @@ nav a[href*="whatsapp.com"] {
     var num = Number(n || 0);
     if (!Number.isFinite(num)) num = 0;
     if (typeof fmt === "function"){
-      try { return fmt(num); } catch (e) {}
+      try { return String(fmt(num)).replace(/\s*ر\.ي/g, ""); } catch (e) {}
     }
     return num.toLocaleString("en-US");
   }
@@ -3382,11 +3382,14 @@ nav a[href*="whatsapp.com"] {
   if (items.length){
     for (var j = 0; j < items.length; j++){
       var it = items[j] || {};
-      var pr = it.product || it.item || it;
+      var pr = (typeof state !== "undefined" && state && Array.isArray(state.products))
+        ? state.products.find(function(x){ return String(x.id) === String(it.id); })
+        : null;
       var title = it.title || it.name || (pr && (pr.title || pr.name)) || ("منتج " + (j + 1));
       var qty = Number(it.qty || it.quantity || it.count || 1);
       if (!Number.isFinite(qty) || qty < 1) qty = 1;
       var price = pickPrice(it);
+      if (!price && pr) price = pickPrice(pr);
       var lineTotal = price * qty;
       total += lineTotal;
       lines.push((j + 1) + ". " + title);
@@ -3404,6 +3407,7 @@ nav a[href*="whatsapp.com"] {
   var payment = valByKeys(["pay", "payment", "الدفع", "دفع"]) || (snap && snap.payment) || draft.payment || "الدفع عند الاستلام";
   var loc = "";
   try { loc = localStorage.getItem("rk_cart_location") || ""; } catch (e) {}
+  if (!loc && snap && snap.geo) loc = snap.geo;
   if (!loc) loc = valByKeys(["location", "map", "الموقع", "موقع"]);
   lines.push(line);
   lines.push("• الإجمالي المطلوب: " + fmtNum(total) + " ر.ي");
@@ -3414,7 +3418,9 @@ nav a[href*="whatsapp.com"] {
   if (loc) lines.push("• الموقع: " + loc);
   lines.push("• ملاحظة: سعر التوصيل يحدد حسب المحافظة (منفصل عن سعر المنتجات).");
   return lines.join("\n");
-})();
+}
+window.rikazBuildCartMsg = rikazBuildCartMsg;
+function buildMessage(modal, snap){ return rikazBuildCartMsg(modal, snap); })();
 </script>
 <!-- /RIKAZ_CART_STORE_V6 -->
 <!-- RIKAZ_INQUIRY_BOX -->
