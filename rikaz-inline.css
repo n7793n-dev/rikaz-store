@@ -538,3 +538,30 @@ button[class*="cart"], a[class*="cart"], .add-to-cart {
 }
 /* RK_INLINE_THEME_SYNC_END */
 
+/* RK_TARGETS_V15_START */
+:is([data-rk-theme], [data-theme]) :is(
+  .category-btn, .cat-btn, .filter-btn, .tab, .tabs button, .chip, .pill,
+  [class*="cat"] button, [class*="filter"] button, [class*="tab"]
+):not(#rkQuickPaletteBox *) {
+  background: var(--surface) !important;
+  background-image: none !important;
+  color: var(--text) !important;
+  border-color: var(--border) !important;
+}
+
+:is([data-rk-theme], [data-theme]) :is(
+  .product-card, .card, [class*="product-card"], [class*="card"]
+):not(#rkQuickPaletteBox *) {
+  border-color: var(--border) !important;
+  box-shadow: 0 0 0 1px var(--border) inset !important;
+}
+
+:is([data-rk-theme], [data-theme]) :is(
+  .product-card h1, .product-card h2, .product-card h3, .product-card h4,
+  .product-card p, .product-card span, .product-card div,
+  .product-title, .product-desc, [class*="product"] p, [class*="product"] h3
+):not(#rkQuickPaletteBox *):not(button):not(a) {
+  color: var(--text) !important;
+}
+/* RK_TARGETS_V15_END */
+
