@@ -3634,8 +3634,8 @@ nav a[href*="whatsapp.com"] {
 a[href*="wa.me"],
 a[href*="whatsapp.com"],
 a[href*="instagram.com"] {
-  background: var(--rikaz-theme-color, var(--accent)) !important;
-  border-color: var(--rikaz-theme-color, var(--accent)) !important;
+  background: #d4af37 !important;
+  border-color: #d4af37 !important;
   color: #ffffff !important;
   opacity: 1 !important;
 }
@@ -3658,5 +3658,5 @@ a[href*="instagram.com"] {
   },true);
 })();
 </script>
-<script>window.addEventListener('load',function(){var b=document.querySelector('[data-rk-action="toggle-palette"],.customer-palette-btn');if(b){b.classList.remove('hidden');b.removeAttribute('hidden');b.style.setProperty('display','inline-flex','important');}});</script>
-<script>(function(){window.addEventListener('load',function(){if(document.getElementById('rk-floating-palette-btn'))return;var btn=document.createElement('button');btn.id='rk-floating-palette-btn';btn.type='button';btn.textContent='ألوان الواجهة';btn.style.cssText='position:fixed;bottom:18px;right:18px;z-index:9998;background:#0b192c;color:#d4af37;border:1px solid #d4af37;border-radius:999px;padding:10px 16px;font-weight:700;cursor:pointer;box-shadow:0 6px 18px rgba(0,0,0,.35)';btn.addEventListener('click',function(){if(typeof toggleCustomerPalette==='function'){toggleCustomerPalette();return;}var m=document.getElementById('customerPaletteModal')||document.querySelector('.rikaz-palette-backdrop');if(m){m.classList.add('open');m.classList.remove('hidden');m.style.display='flex';}});document.body.appendChild(btn);});})();</script>
+
+<script>(function(){function initRkPalette(){var hero=document.querySelector('.hero-btns');var btn=document.querySelector('[data-rk-action="toggle-palette"],.customer-palette-btn');if(hero&&btn&&btn.parentElement!==hero){hero.appendChild(btn);}if(btn){btn.classList.remove('hidden');btn.removeAttribute('hidden');btn.style.setProperty('display','inline-flex','important');btn.style.setProperty('visibility','visible','important');btn.style.setProperty('opacity','1','important');}var modal=document.getElementById('customerPaletteModal')||document.querySelector('.rikaz-palette-modal,.customer-palette-modal,[class*="palette"]');var box=modal&&(modal.querySelector('.palette-options,.rk-palette-list,.palette-grid')||modal);if(box&&!box.querySelector('[data-rk-palette="simsim-white"],[data-palette="white"]')){var w=document.createElement('button');w.type='button';w.className='btn btn-outline';w.setAttribute('data-rk-palette','simsim-white');w.textContent='أبيض (سمسم)';w.style.cssText='background:#ffffff;color:#111827;border:1px solid #cbd5e1;';w.addEventListener('click',function(){document.documentElement.setAttribute('data-rk-theme','simsim-white');document.documentElement.style.setProperty('--rikaz-theme-color','#ffffff');document.documentElement.style.setProperty('--accent','#111827');localStorage.setItem('rk_palette_choice','simsim-white');});box.appendChild(w);}var saved=localStorage.getItem('rk_palette_choice');if(saved==='simsim-white'){document.documentElement.setAttribute('data-rk-theme','simsim-white');document.documentElement.style.setProperty('--rikaz-theme-color','#ffffff');document.documentElement.style.setProperty('--accent','#111827');}}window.addEventListener('load',initRkPalette);})();</script>
