@@ -3585,16 +3585,8 @@ function buildMessage(modal, snap){ return rikazBuildCartMsg(modal, snap); })();
   }, true);
 
   window.rikazBuildCartMsg = function(cart){
-    const list = Array.isArray(cart) ? cart : (window.state && Array.isArray(window.state.cart) ? window.state.cart : []);
-    if (!list.length) return 'مرحباً متجر ركاز، أريد الاستفسار عن المنتجات.';
-    const lines = list.map((it, i) => {
-      const name = it.name || it.title || it.productName || ('منتج #' + (i+1));
-      const qty = it.qty || it.quantity || it.c || 1;
-      const price = it.price ? ' - ' + it.price : '';
-      return (i+1) + '. ' + name + ' × ' + qty + price;
-    });
-    return 'طلب جديد من متجر ركاز:\n' + lines.join('\n');
-  };
+  return rikazBuildCartMsg(document, cart && Array.isArray(cart) ? { items: cart } : cart);
+};
 
   window.rikazBuildInquiryUrl = function(waNum, productName){
     const cleanNum = String(waNum || '').replace(/\D/g, '');
