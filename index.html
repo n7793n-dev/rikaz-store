@@ -1193,7 +1193,7 @@ button[class*="cart"], a[class*="cart"], .add-to-cart {
         <div class="summary-row"><span>المجموع الفرعي</span><span id="cartSubtotal">0 ر.ي</span></div>
         <div class="summary-row">
           <span>التوصيل</span>
-          <select id="shippingSelect" class="input rk-chip-sm"><option value="0" selected>التوصيل حسب موقع العميل</option></select>
+          <select id="shippingSelect" class="input rk-chip-sm"><option value="0" selected>رسوم التوصيل حسب موقعك</option></select>
         </div>
         <div class="summary-row"><span>رسوم التوصيل</span><span id="cartShipping">0 ر.ي</span></div>
         <div class="summary-row summary-total"><span>الإجمالي</span><span id="cartTotal">0 ر.ي</span></div>
@@ -4178,10 +4178,11 @@ a[href*="instagram.com"] {
 
 
 
+
 <script id="rk-delivery-labels-clean">
 (function(){
-  var LABEL = "\u0627\u0644\u062a\u0648\u0635\u064a\u0644 \u062d\u0633\u0628 \u0645\u0648\u0642\u0639 \u0627\u0644\u0639\u0645\u064a\u0644";
-  function enforceSingleDeliveryOption(){
+  var LABEL = "\u0631\u0633\u0648\u0645 \u0627\u0644\u062a\u0648\u0635\u064a\u0644 \u062d\u0633\u0628 \u0645\u0648\u0642\u0639\u0643";
+  function enforceDeliveryLabel(){
     var sel = document.getElementById("shippingSelect");
     if (!sel) return;
     sel.innerHTML = '<option value="0" selected>' + LABEL + '</option>';
@@ -4191,14 +4192,14 @@ a[href*="instagram.com"] {
       shipEl.parentElement.style.display = "none";
     }
   }
-  document.addEventListener("DOMContentLoaded", enforceSingleDeliveryOption);
+  document.addEventListener("DOMContentLoaded", enforceDeliveryLabel);
   document.addEventListener("click", function(){
-    enforceSingleDeliveryOption();
-    setTimeout(enforceSingleDeliveryOption, 100);
-    setTimeout(enforceSingleDeliveryOption, 350);
+    enforceDeliveryLabel();
+    setTimeout(enforceDeliveryLabel, 100);
+    setTimeout(enforceDeliveryLabel, 350);
   }, true);
   document.addEventListener("change", function(e){
-    if (e.target && e.target.id === "shippingSelect") setTimeout(enforceSingleDeliveryOption, 30);
+    if (e.target && e.target.id === "shippingSelect") setTimeout(enforceDeliveryLabel, 30);
   }, true);
 })();
 </script>
