@@ -3821,443 +3821,35 @@ a[href*="instagram.com"] {
 
 
 
-<script id="rk-clear-after-order">
+
+<script id="rk-order-reset-clean">
 (function(){
   var DEF_PAY = "\u0627\u0644\u062f\u0641\u0639 \u0639\u0646\u062f \u0627\u0644\u0627\u0633\u062a\u0644\u0627\u0645";
-  var ORDER_DONE = false;
-
-  function wipeAll(){
-    try {
-      if (typeof state !== "undefined" && state) {
-        state.cart = [];
-        state.draftCustomer = { name: "", phone: "", address: "", payment: DEF_PAY };
-      }
-    } catch (e) {}
-
-    try {
-      var raw = localStorage.getItem("rikaz_store_v6");
-      if (raw) {
-        var parsed = JSON.parse(raw);
-        if (Array.isArray(parsed)) {
-          localStorage.setItem("rikaz_store_v6", "[]");
-        } else if (parsed && typeof parsed === "object") {
-          parsed.cart = [];
-          parsed.draftCustomer = { name: "", phone: "", address: "", payment: DEF_PAY };
-          localStorage.setItem("rikaz_store_v6", JSON.stringify(parsed));
-        }
-      }
-    } catch (e) {}
-
-    try {
-      for (var i = localStorage.length - 1; i >= 0; i--) {
-        var k = localStorage.key(i);
-        if (!k) continue;
-        if (k === "rk_cart_location" || k.indexOf("draft") !== -1 || k.indexOf("checkout") !== -1 || k.indexOf("order") !== -1) {
-          localStorage.removeItem(k);
-        }
-      }
-    } catch (e) {}
-
-    ["checkoutForm", "quickWaForm", "qwaForm"].forEach(function(id){
-      var f = document.getElementById(id);
-      if (f && typeof f.reset === "function") {
-        try { f.reset(); } catch (e) {}
-      }
-    });
-
-    document.querySelectorAll("#checkoutForm input, #checkoutForm textarea, #quickWaForm input, #quickWaForm textarea, #qwaName, #qwaPhone, #qwaAddress, #qwaNotes").forEach(function(el){
-      if (el.type === "radio" || el.type === "checkbox") return;
-      el.value = "";
-    });
-
-    try { if (typeof save === "function") save(); } catch (e) {}
-    try { if (typeof renderCart === "function") renderCart(); } catch (e) {}
-    window.dispatchEvent(new CustomEvent("rk:orderCompleted"));
-  }
-
-  window.rkClearOrderState = wipeAll;
-
-  document.addEventListener("click", function(e){
-    var t = e.target && e.target.closest ? e.target.closest("#doneOrderBtn, #waSendLink, [data-clear-order='1']") : null;
-    if (!t) return;
-    ORDER_DONE = true;
-    wipeAll();
-    setTimeout(wipeAll, 250);
-    setTimeout(wipeAll, 900);
-  }, true);
-
-  document.addEventListener("submit", function(e){
-    var f = e.target;
-    if (!f || !f.id) return;
-    if (f.id === "checkoutForm" || f.id === "quickWaForm") {
-      ORDER_DONE = true;
-      setTimeout(wipeAll, 200);
-      setTimeout(wipeAll, 800);
-    }
-  }, true);
-
-  window.addEventListener("pageshow", function(){
-    if (ORDER_DONE) wipeAll();
-  });
-})();
-</script>
-
-
-<script id="rk-close-after-order-v3">
-(function(){
-  function hideModals(){
-    ["checkoutModal", "cartModal", "quickWaModal", "orderModal"].forEach(function(id){
-      var el = document.getElementById(id);
-      if (!el) return;
-      el.classList.add("hidden");
-      el.style.display = "none";
-      el.setAttribute("aria-hidden", "true");
-    });
-    try {
-      if (typeof window.rkCloseOrderModals === "function") window.rkCloseOrderModals();
-    } catch (e) {}
-  }
-
-  function fullReset(){
-    try {
-      if (typeof window.rkClearOrderState === "function") window.rkClearOrderState();
-    } catch (e) {}
-    try {
-      if (typeof state !== "undefined" && state) {
-        state.cart = [];
-        state.draftCustomer = { name: "", phone: "", address: "", payment: "\u0627\u0644\u062f\u0641\u0639 \u0639\u0646\u062f \u0627\u0644\u0627\u0633\u062a\u0644\u0627\u0645" };
-      }
-    } catch (e) {}
-    try { localStorage.removeItem("rk_cart_location"); } catch (e) {}
-    try {
-      var raw = localStorage.getItem("rikaz_store_v6");
-      if (raw) {
-        var parsed = JSON.parse(raw);
-        if (parsed && typeof parsed === "object" && !Array.isArray(parsed)) {
-          parsed.cart = [];
-          parsed.draftCustomer = { name: "", phone: "", address: "", payment: "\u0627\u0644\u062f\u0641\u0639 \u0639\u0646\u062f \u0627\u0644\u0627\u0633\u062a\u0644\u0627\u0645" };
-          localStorage.setItem("rikaz_store_v6", JSON.stringify(parsed));
-        }
-      }
-    } catch (e) {}
-    try { if (typeof renderCart === "function") renderCart(); } catch (e) {}
-    hideModals();
-  }
-
-  window.addEventListener("rk:orderCompleted", function(){
-    sessionStorage.setItem("rk_order_just_sent", "1");
-    fullReset();
-    setTimeout(fullReset, 400);
-  });
-
-  document.addEventListener("click", function(e){
-    var t = e.target && e.target.closest ? e.target.closest("#waSubmit, #waSendLink, #doneOrderBtn, [data-clear-order='1']") : null;
-    if (!t) return;
-    sessionStorage.setItem("rk_order_just_sent", "1");
-    setTimeout(fullReset, 350);
-    setTimeout(fullReset, 1200);
-  }, true);
-
-  document.addEventListener("DOMContentLoaded", function(){
-    if (sessionStorage.getItem("rk_order_just_sent") === "1") {
-      fullReset();
-    }
-  });
-
-  window.addEventListener("pageshow", function(){
-    if (sessionStorage.getItem("rk_order_just_sent") === "1") {
-      fullReset();
-    }
-  });
-})();
-</script>
-
-
-<script id="rk-force-wipe-v4">
-(function(){
-  var DEF_PAY = "\u0627\u0644\u062f\u0641\u0639 \u0639\u0646\u062f \u0627\u0644\u0627\u0633\u062a\u0644\u0627\u0645";
-
-  function hardClear(){
-    try {
-      if (typeof state !== "undefined" && state) {
-        state.cart = [];
-        state.draftCustomer = { name: "", phone: "", address: "", payment: DEF_PAY };
-      }
-    } catch (e) {}
-
-    try {
-      var raw = localStorage.getItem("rikaz_store_v6");
-      if (raw) {
-        var obj = JSON.parse(raw);
-        if (Array.isArray(obj)) {
-          localStorage.setItem("rikaz_store_v6", "[]");
-        } else if (obj && typeof obj === "object") {
-          obj.cart = [];
-          obj.draftCustomer = { name: "", phone: "", address: "", payment: DEF_PAY };
-          localStorage.setItem("rikaz_store_v6", JSON.stringify(obj));
-        }
-      }
-    } catch (e) {}
-
-    try {
-      ["rk_cart_location", "rk_draft_customer", "rk_order_draft"].forEach(function(k){
-        localStorage.removeItem(k);
-      });
-    } catch (e) {}
-
-    document.querySelectorAll("form").forEach(function(f){
-      if (f.id && (f.id.indexOf("checkout") !== -1 || f.id.indexOf("Order") !== -1 || f.id.indexOf("Wa") !== -1 || f.id.indexOf("wa") !== -1)) {
-        try { f.reset(); } catch (e) {}
-      }
-    });
-
-    document.querySelectorAll("input, textarea").forEach(function(el){
-      if (el.type === "hidden" || el.type === "radio" || el.type === "checkbox" || el.type === "submit" || el.type === "button") return;
-      var k = ((el.id||"")+" "+(el.name||"")+" "+(el.placeholder||"")).toLowerCase();
-      if (k.indexOf("name") !== -1 || k.indexOf("phone") !== -1 || k.indexOf("tel") !== -1 || k.indexOf("addr") !== -1 || k.indexOf("note") !== -1 || k.indexOf("qwa") !== -1 || k.indexOf("checkout") !== -1) {
-        el.value = "";
-      }
-    });
-
-    ["checkoutModal", "cartModal", "quickWaModal", "orderModal"].forEach(function(id){
-      var el = document.getElementById(id);
-      if (!el) return;
-      el.classList.add("hidden");
-      el.style.display = "none";
-      el.setAttribute("aria-hidden", "true");
-    });
-
-    try { if (typeof renderCart === "function") renderCart(); } catch (e) {}
-  }
-
-  window.rkHardClearOrder = hardClear;
-
-  document.addEventListener("click", function(e){
-    var t = e.target && e.target.closest ? e.target.closest("a[href*='wa.me'], a[href*='api.whatsapp.com'], #waSubmit, #waSendLink, #doneOrderBtn, button[type='submit']") : null;
-    if (!t) return;
-    if (t.closest && (t.closest("#checkoutModal") || t.closest("#quickWaModal") || t.closest("#cartModal") || t.id === "waSubmit" || t.id === "waSendLink" || t.id === "doneOrderBtn")) {
-      sessionStorage.setItem("rk_order_just_sent", "1");
-      setTimeout(hardClear, 600);
-      setTimeout(hardClear, 1800);
-    }
-  }, true);
-
-  function checkSent(){
-    if (sessionStorage.getItem("rk_order_just_sent") === "1") {
-      hardClear();
-      setTimeout(hardClear, 300);
-    }
-  }
-
-  document.addEventListener("DOMContentLoaded", checkSent);
-  window.addEventListener("pageshow", checkSent);
-  window.addEventListener("focus", checkSent);
-  document.addEventListener("visibilitychange", function(){
-    if (document.visibilityState === "visible") checkSent();
-  });
-
-  // إذا أضاف المستخدم منتجاً جديداً بعد الرجوع نسمح بفتح السلة طبيعياً
-  document.addEventListener("click", function(e){
-    var addBtn = e.target && e.target.closest ? e.target.closest("[data-add-cart], .add-to-cart, #openCartBtn") : null;
-    if (addBtn && addBtn.id !== "openCartBtn") {
-      sessionStorage.removeItem("rk_order_just_sent");
-    }
-  }, true);
-})();
-</script>
-
-
-<script id="rk-force-wipe-v5">
-(function(){
-  var DEF_PAY = "\u0627\u0644\u062f\u0641\u0639 \u0639\u0646\u062f \u0627\u0644\u0627\u0633\u062a\u0644\u0627\u0645";
-
-  function nukeOrderUI(){
-    try {
-      if (typeof state !== "undefined" && state) {
-        state.cart = [];
-        state.draftCustomer = { name: "", phone: "", address: "", payment: DEF_PAY };
-      }
-    } catch (e) {}
-
-    try {
-      var raw = localStorage.getItem("rikaz_store_v6");
-      if (raw) {
-        var obj = JSON.parse(raw);
-        if (Array.isArray(obj)) {
-          localStorage.setItem("rikaz_store_v6", "[]");
-        } else if (obj && typeof obj === "object") {
-          obj.cart = [];
-          obj.draftCustomer = { name: "", phone: "", address: "", payment: DEF_PAY };
-          localStorage.setItem("rikaz_store_v6", JSON.stringify(obj));
-        }
-      }
-    } catch (e) {}
-
-    try {
-      ["rk_cart_location", "rk_draft_customer", "rk_order_draft"].forEach(function(k){
-        localStorage.removeItem(k);
-      });
-    } catch (e) {}
-
-    ["custName", "custPhone", "custAddress", "qwaName", "qwaPhone", "qwaAddress", "qwaNotes"].forEach(function(id){
-      var el = document.getElementById(id);
-      if (el) el.value = "";
-    });
-
-    ["checkoutModal", "cartModal", "quickWaModal", "orderModal", "paymentsModal"].forEach(function(id){
-      var el = document.getElementById(id);
-      if (!el) return;
-      el.classList.add("hidden");
-      el.style.display = "none";
-      el.setAttribute("aria-hidden", "true");
-    });
-
-    try { if (typeof renderCart === "function") renderCart(); } catch (e) {}
-  }
-
-  document.addEventListener("click", function(e){
-    var t = e.target && e.target.closest ? e.target.closest("button, a") : null;
-    if (!t) return;
-    var txt = (t.textContent || "").replace(/\s+/g, " ").trim();
-    var inCheckout = !!(t.closest && (t.closest("#checkoutModal") || t.closest("#quickWaModal")));
-    if (inCheckout && (txt.indexOf("\u0625\u0631\u0633\u0627\u0644 \u0627\u0644\u0637\u0644\u0628") !== -1 || t.id === "waSendLink" || t.id === "doneOrderBtn")) {
-      localStorage.setItem("rk_order_done_flag", "1");
-      setTimeout(nukeOrderUI, 300);
-      setTimeout(nukeOrderUI, 1200);
-    }
-  }, true);
-
-  function checkFlag(){
-    if (localStorage.getItem("rk_order_done_flag") === "1") {
-      nukeOrderUI();
-      setTimeout(nukeOrderUI, 250);
-      setTimeout(nukeOrderUI, 900);
-    }
-  }
-
-  document.addEventListener("DOMContentLoaded", checkFlag);
-  window.addEventListener("pageshow", checkFlag);
-  window.addEventListener("focus", checkFlag);
-  document.addEventListener("visibilitychange", function(){
-    if (document.visibilityState === "visible") checkFlag();
-  });
-
-  document.addEventListener("click", function(e){
-    var add = e.target && e.target.closest ? e.target.closest("[data-add-cart], .add-to-cart, .btn-add, button") : null;
-    if (!add) return;
-    var txt = (add.textContent || "").replace(/\s+/g, " ").trim();
-    if (txt.indexOf("\u0623\u0636\u0641") !== -1 || add.hasAttribute("data-add-cart")) {
-      localStorage.removeItem("rk_order_done_flag");
-    }
-  }, true);
-})();
-</script>
-
-
-<script id="rk-force-wipe-v6">
-(function(){
-  var DEF_PAY = "\u0627\u0644\u062f\u0641\u0639 \u0639\u0646\u062f \u0627\u0644\u0627\u0633\u062a\u0644\u0627\u0645";
-
-  function wipeNow(){
-    try {
-      if (typeof state !== "undefined" && state) {
-        state.cart = [];
-        state.draftCustomer = { name: "", phone: "", address: "", payment: DEF_PAY };
-      }
-    } catch (e) {}
-
-    try {
-      var raw = localStorage.getItem("rikaz_store_v6");
-      if (raw) {
-        var obj = JSON.parse(raw);
-        if (Array.isArray(obj)) {
-          localStorage.setItem("rikaz_store_v6", "[]");
-        } else if (obj && typeof obj === "object") {
-          obj.cart = [];
-          obj.draftCustomer = { name: "", phone: "", address: "", payment: DEF_PAY };
-          localStorage.setItem("rikaz_store_v6", JSON.stringify(obj));
-        }
-      }
-    } catch (e) {}
-
-    ["rk_cart_location", "rk_draft_customer", "rk_order_draft"].forEach(function(k){
-      try { localStorage.removeItem(k); } catch (e) {}
-    });
-
-    ["custName", "custPhone", "custAddress", "qwaName", "qwaPhone", "qwaAddress", "qwaNotes"].forEach(function(id){
-      var el = document.getElementById(id);
-      if (el) el.value = "";
-    });
-
-    ["checkoutModal", "cartModal", "quickWaModal", "orderModal", "paymentsModal"].forEach(function(id){
-      var el = document.getElementById(id);
-      if (!el) return;
-      el.classList.add("hidden");
-      el.style.display = "none";
-      el.setAttribute("aria-hidden", "true");
-    });
-
-    try { if (typeof renderCart === "function") renderCart(); } catch (e) {}
-  }
-
-  function armFlag(){
-    try { localStorage.setItem("rk_order_done_flag", "1"); } catch (e) {}
-    setTimeout(wipeNow, 200);
-    setTimeout(wipeNow, 900);
-  }
-
-  document.addEventListener("click", function(e){
-    var t = e.target && e.target.closest ? e.target.closest("a, button") : null;
-    if (!t) return;
-    var href = (t.getAttribute("href") || "");
-    if (href.indexOf("wa.me") !== -1 || href.indexOf("api.whatsapp.com") !== -1) {
-      armFlag();
-      return;
-    }
-    var modal = t.closest ? t.closest("#checkoutModal, #quickWaModal") : null;
-    if (modal && t.id !== "closeCheckoutBtn" && t.id !== "checkoutLocateBtn") {
-      armFlag();
-    }
-  }, true);
-
-  function watchReturn(){
-    var flag = false;
-    try { flag = localStorage.getItem("rk_order_done_flag") === "1"; } catch (e) {}
-    if (!flag) return;
-    var runs = 0;
-    var iv = setInterval(function(){
-      wipeNow();
-      runs++;
-      if (runs >= 8) clearInterval(iv);
-    }, 250);
-  }
-
-  document.addEventListener("DOMContentLoaded", watchReturn);
-  window.addEventListener("pageshow", watchReturn);
-  window.addEventListener("focus", watchReturn);
-  document.addEventListener("visibilitychange", function(){
-    if (document.visibilityState === "visible") watchReturn();
-  });
-
-  document.addEventListener("click", function(e){
-    var add = e.target && e.target.closest ? e.target.closest("[data-add-cart], .add-to-cart, .btn-add") : null;
-    if (add) {
-      try { localStorage.removeItem("rk_order_done_flag"); } catch (e) {}
-    }
-  }, true);
-})();
-</script>
-
-
-<script id="rk-force-wipe-v7">
-(function(){
-  var DEF_PAY = "\u0627\u0644\u062f\u0641\u0639 \u0639\u0646\u062f \u0627\u0644\u0627\u0633\u062a\u0644\u0627\u0645";
+  var KEY_DONE = "rk_order_done_flag";
+  var observerActive = false;
 
   function isDone(){
-    try { return localStorage.getItem("rk_order_done_flag") === "1"; } catch (e) { return false; }
+    try { return localStorage.getItem(KEY_DONE) === "1"; } catch (e) { return false; }
   }
 
-  function wipeNow(){
+  function setDone(v){
+    try {
+      if (v) localStorage.setItem(KEY_DONE, "1");
+      else localStorage.removeItem(KEY_DONE);
+    } catch (e) {}
+  }
+
+  function closeAllModals(){
+    ["checkoutModal", "cartModal", "quickWaModal", "orderModal", "paymentsModal"].forEach(function(id){
+      var el = document.getElementById(id);
+      if (!el) return;
+      el.classList.add("hidden");
+      el.style.display = "none";
+      el.setAttribute("aria-hidden", "true");
+    });
+  }
+
+  function resetStoreAndFields(){
     try {
       if (typeof state !== "undefined" && state) {
         state.cart = [];
@@ -4288,67 +3880,55 @@ a[href*="instagram.com"] {
       if (el) el.value = "";
     });
 
-    ["checkoutModal", "cartModal", "quickWaModal", "orderModal", "paymentsModal"].forEach(function(id){
-      var el = document.getElementById(id);
-      if (!el) return;
-      el.classList.add("hidden");
-      el.style.display = "none";
-      el.setAttribute("aria-hidden", "true");
-    });
-
     try { if (typeof renderCart === "function") renderCart(); } catch (e) {}
-  }
-
-  var modal = document.getElementById("checkoutModal");
-  if (modal && typeof MutationObserver !== "undefined") {
-    new MutationObserver(function(){
-      if (!isDone()) return;
-      if (!modal.classList.contains("hidden") || modal.style.display === "flex" || modal.style.display === "block") {
-        wipeNow();
-      }
-    }).observe(modal, { attributes: true, attributeFilter: ["class", "style"] });
-  }
-
-  function armFlag(){
-    try { localStorage.setItem("rk_order_done_flag", "1"); } catch (e) {}
-    wipeNow();
-    setTimeout(wipeNow, 400);
-    setTimeout(wipeNow, 1500);
+    closeAllModals();
+    try { window.dispatchEvent(new CustomEvent("rk:orderCompleted")); } catch (e) {}
   }
 
   document.addEventListener("click", function(e){
     var t = e.target && e.target.closest ? e.target.closest("a, button") : null;
     if (!t) return;
     var href = t.getAttribute("href") || "";
-    if (href.indexOf("wa.me") !== -1 || href.indexOf("api.whatsapp.com") !== -1) {
-      armFlag();
-      return;
-    }
-    var box = t.closest ? t.closest("#checkoutModal, #quickWaModal") : null;
-    if (box && t.id !== "closeCheckoutBtn" && t.id !== "checkoutLocateBtn") {
-      armFlag();
+    var inBox = !!(t.closest && t.closest("#checkoutModal, #quickWaModal"));
+    var isWaLink = href.indexOf("wa.me") !== -1 || href.indexOf("api.whatsapp.com") !== -1;
+    var isActionBtn = inBox && t.id !== "closeCheckoutBtn" && t.id !== "checkoutLocateBtn";
+
+    if (isWaLink || isActionBtn || t.id === "doneOrderBtn") {
+      setDone(true);
+      setTimeout(resetStoreAndFields, 500);
     }
   }, true);
 
-  function settleReturn(){
-    if (!isDone()) return;
-    var runs = 0;
-    var iv = setInterval(function(){
-      wipeNow();
-      runs++;
-      if (runs >= 6) {
-        clearInterval(iv);
-        try { localStorage.removeItem("rk_order_done_flag"); } catch (e) {}
+  var modal = document.getElementById("checkoutModal");
+  if (modal && typeof MutationObserver !== "undefined" && !observerActive) {
+    observerActive = true;
+    new MutationObserver(function(){
+      if (!isDone()) return;
+      if (!modal.classList.contains("hidden") || modal.style.display === "flex" || modal.style.display === "block") {
+        resetStoreAndFields();
       }
-    }, 250);
+    }).observe(modal, { attributes: true, attributeFilter: ["class", "style"] });
   }
 
-  document.addEventListener("DOMContentLoaded", settleReturn);
-  window.addEventListener("pageshow", settleReturn);
-  window.addEventListener("focus", settleReturn);
+  function onReturn(){
+    if (!isDone()) return;
+    resetStoreAndFields();
+    setTimeout(function(){
+      resetStoreAndFields();
+      setDone(false);
+    }, 600);
+  }
+
+  document.addEventListener("DOMContentLoaded", onReturn);
+  window.addEventListener("pageshow", onReturn);
   document.addEventListener("visibilitychange", function(){
-    if (document.visibilityState === "visible") settleReturn();
+    if (document.visibilityState === "visible") onReturn();
   });
+
+  document.addEventListener("click", function(e){
+    var add = e.target && e.target.closest ? e.target.closest("[data-add-cart], .add-to-cart, .btn-add") : null;
+    if (add) setDone(false);
+  }, true);
 })();
 </script>
 
