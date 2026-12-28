@@ -4875,109 +4875,98 @@ try{
   obs.observe(document.documentElement,{childList:true,subtree:true});
 }catch(_){}
 })();</script>
-<style id="rk-btn-fix">
-/* RK_BTN_DARK_FIX */
-.btn-dark, button.btn-dark, a.btn-dark,
-[class*="btn"][class*="cart"], [class*="btn"][class*="order"],
-[class*="cart-btn"], [class*="order-btn"] {
+<style id="rk-unify-style">
+[data-rk-unify="1"] {
   opacity: 1 !important;
   filter: none !important;
   font-weight: 700 !important;
-  color: #f8fafc !important;
-  border-color: rgba(212, 175, 55, 0.7) !important;
-}
-.btn-dark[href*="wa.me"], .btn-dark[href*="whatsapp"], button[class*="whatsapp"] {
-  background: #15803d !important;
-  color: #ffffff !important;
-}
-.btn-dark[href*="instagram"], button[class*="instagram"] {
-  background: #be123c !important;
-  color: #ffffff !important;
-}
-.btn-dark[class*="cart"], button[class*="cart"], [data-add-cart] {
-  background: #d4af37 !important;
-  color: #0b1120 !important;
 }
 </style>
-<script id="rk-social-btn-fix">
+<script id="rk-unify-js">
 (function () {
-  function paintSocialButtons() {
-    const els = document.querySelectorAll('a, button, [role="button"], .btn-dark');
-    els.forEach((el) => {
-      const txt = (el.innerText || el.textContent || '').trim();
-      const href = (el.getAttribute('href') || '').toLowerCase();
-      const cls = (el.className || '').toString().toLowerCase();
-
-      const isWA = href.includes('wa.me') || href.includes('whatsapp') || cls.includes('whatsapp') || txt.includes('واتساب');
-      const isIG = href.includes('instagram') || cls.includes('instagram') || txt.includes('إنستغرام') || txt.includes('انستغرام') || txt.includes('انستا');
-
-      if (isWA) {
-        el.style.setProperty('background', '#16a34a', 'important');
-        el.style.setProperty('background-color', '#16a34a', 'important');
-        el.style.setProperty('color', '#ffffff', 'important');
-        el.style.setProperty('border-color', '#86efac', 'important');
-        el.style.setProperty('opacity', '1', 'important');
-        el.style.setProperty('filter', 'none', 'important');
-      } else if (isIG) {
-        el.style.setProperty('background', '#e11d48', 'important');
-        el.style.setProperty('background-color', '#e11d48', 'important');
-        el.style.setProperty('color', '#ffffff', 'important');
-        el.style.setProperty('border-color', '#fda4af', 'important');
-        el.style.setProperty('opacity', '1', 'important');
-        el.style.setProperty('filter', 'none', 'important');
-      }
-    });
+  function parseColor(v) {
+    if (!v) return null;
+    v = v.trim();
+    let m = v.match(/^#?([0-9a-f]{3}|[0-9a-f]{6})$/i);
+    if (m) {
+      let h = m[1];
+      if (h.length === 3) h = h.split('').map(c => c + c).join('');
+      const n = parseInt(h, 16);
+      return [(n >> 16) & 255, (n >> 8) & 255, n & 255];
+    }
+    m = v.match(/rgba?\((\d+)[,\s]+(\d+)[,\s]+(\d+)/i);
+    return m ? [+m[1], +m[2], +m[3]] : null;
   }
-  paintSocialButtons();
-  new MutationObserver(paintSocialButtons).observe(document.documentElement, { childList: true, subtree: true });
-  window.addEventListener('load', paintSocialButtons);
-})();
-</script>
-<script id="rk-final-order-sync">
-(function () {
-  function themeColor() {
+
+  function isTransparent(rgbStr) {
+    return !rgbStr || rgbStr === 'transparent' || rgbStr === 'rgba(0, 0, 0, 0)';
+  }
+
+  function bestTextColor(bgStr) {
+    const rgb = parseColor(bgStr);
+    if (!rgb) return '#ffffff';
+    const lum = (0.299 * rgb[0] + 0.587 * rgb[1] + 0.114 * rgb[2]) / 255;
+    return lum > 0.62 ? '#0b1120' : '#ffffff';
+  }
+
+  function getLiveThemeColor() {
     for (const el of [document.documentElement, document.body]) {
       if (!el) continue;
       const cs = getComputedStyle(el);
-      const c = cs.getPropertyValue('--rikaz-theme-color').trim()
-        || cs.getPropertyValue('--accent').trim()
-        || cs.getPropertyValue('--primary').trim();
-      if (c) return c;
+      for (const k of ['--rikaz-theme-color', '--accent', '--primary']) {
+        const val = cs.getPropertyValue(k).trim();
+        if (val && parseColor(val)) return val;
+      }
     }
-    return '';
+    const candidates = Array.from(document.querySelectorAll('a, button, div, span'));
+    for (const el of candidates) {
+      const t = (el.textContent || '').replace(/\s+/g, ' ').trim();
+      if (t.includes('دليل الاستفادة') || t.startsWith('السلة')) {
+        const bg = getComputedStyle(el).backgroundColor;
+        if (!isTransparent(bg)) return bg;
+      }
+    }
+    return '#15803d';
   }
 
-  function sync() {
-    const c = themeColor();
-    if (!c) return;
-    document.querySelectorAll('a, button, [role="button"]').forEach((el) => {
-      const h = (el.getAttribute('href') || '').toLowerCase();
-      const oc = (el.getAttribute('onclick') || '').toLowerCase();
-      const cls = (typeof el.className === 'string' ? el.className : '').toLowerCase();
-      const txt = (el.innerText || el.textContent || '');
-      const isOrderLink = h.includes('wa.me') || h.includes('whatsapp.com') || h.includes('instagram.com')
-        || oc.includes('wa.me') || oc.includes('instagram') || cls.includes('order');
-      if (!isOrderLink) return;
-      if (txt.includes('استفسار') || txt.includes('صفحتنا')) return;
+  function unify() {
+    const themeBg = getLiveThemeColor();
+    const fg = bestTextColor(themeBg);
 
-      el.style.setProperty('background', c, 'important');
-      el.style.setProperty('background-color', c, 'important');
-      el.style.setProperty('border-color', c, 'important');
-      el.style.setProperty('color', '#ffffff', 'important');
+    document.querySelectorAll('a, button, [role="button"]').forEach((el) => {
+      if (el.children.length > 4) return;
+      const t = (el.textContent || '').replace(/\s+/g, ' ').trim();
+      const h = (el.getAttribute('href') || '').toLowerCase();
+
+      const matched =
+        t.includes('صفحتنا') ||
+        t.includes('اطلب الآن') ||
+        t.includes('استفسار عن المنتج') ||
+        h.includes('wa.me') ||
+        h.includes('whatsapp.com') ||
+        h.includes('instagram.com');
+
+      if (!matched) return;
+
+      el.setAttribute('data-rk-unify', '1');
+      el.style.setProperty('background', themeBg, 'important');
+      el.style.setProperty('background-color', themeBg, 'important');
+      el.style.setProperty('border-color', themeBg, 'important');
+      el.style.setProperty('color', fg, 'important');
       el.style.setProperty('opacity', '1', 'important');
       el.style.setProperty('filter', 'none', 'important');
     });
   }
 
-  sync();
-  new MutationObserver(sync).observe(document.documentElement, {
-    subtree: true, childList: true, attributes: true
-  });
+  unify();
+  const obs = new MutationObserver(unify);
+  obs.observe(document.documentElement, { subtree: true, childList: true, attributes: true });
   document.addEventListener('click', () => {
-    setTimeout(sync, 60);
-    setTimeout(sync, 250);
+    setTimeout(unify, 80);
+    setTimeout(unify, 300);
   }, true);
-  window.addEventListener('load', () => setTimeout(sync, 300));
+  window.addEventListener('load', () => setTimeout(unify, 300));
+  setInterval(unify, 1500);
 })();
 </script>
 </body>
