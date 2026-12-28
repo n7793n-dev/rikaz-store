@@ -4100,3 +4100,57 @@ document.addEventListener('touchend',function(e){
     e.stopImmediatePropagation();
   }, true);
 })();</script>
+<!-- //RK_CART_LOCATION_JS// -->
+<script>(function(){
+  var GUIDE_TXT = 'أرفق موقعك بدقة: اضغط «تحديد موقعي (GPS)» أو اكتب المحافظة والمديرية والحي وأقرب معلم (مثال: صنعاء - السبعين - قرب...).';
+
+  function ensureLocationUI(){
+    var cart = document.querySelector('#cartModal, #cartDrawer, .cart-modal, .cart-drawer, [data-cart], .cart-panel');
+    if (!cart) return;
+    if (cart.querySelector('#rkCartLocationBox')) return;
+
+    var host = cart.querySelector('.cart-items, .cart-body, .cart-footer, form') || cart;
+    var box = document.createElement('div');
+    box.id = 'rkCartLocationBox';
+    box.style.cssText = 'margin:10px 0;padding:10px;border:1px solid rgba(212,175,55,.45);border-radius:10px;background:rgba(10,18,38,.75);color:#f8fafc;text-align:right;display:grid;gap:8px;';
+    box.innerHTML =
+      '<div style="font-weight:700;color:#f3d266;">إرفاق موقع التوصيل</div>'
+      + '<div id="rkCartLocHint" style="font-size:12px;line-height:1.6;color:#e2e8f0;">' + GUIDE_TXT + '</div>'
+      + '<div style="display:flex;gap:8px;flex-wrap:wrap;">'
+      +   '<button type="button" id="rkGetGpsBtn" class="btn" style="padding:7px 12px;font-size:12px;">تحديد موقعي (GPS)</button>'
+      +   '<input type="text" id="rkCartLocInput" placeholder="المحافظة، الحي، أقرب معلم أو رابط الخريطة..." style="flex:1;min-width:180px;padding:7px 10px;border-radius:8px;border:1px solid rgba(212,175,55,.35);background:#070d19;color:#fff;">'
+      + '</div>';
+    host.appendChild(box);
+
+    var saved = localStorage.getItem('rk_cart_location') || '';
+    var inp = box.querySelector('#rkCartLocInput');
+    if (inp && saved) inp.value = saved;
+
+    inp.addEventListener('input', function(){
+      localStorage.setItem('rk_cart_location', inp.value.trim());
+    });
+
+    box.querySelector('#rkGetGpsBtn').addEventListener('click', function(){
+      var hint = box.querySelector('#rkCartLocHint');
+      if (!navigator.geolocation) {
+        hint.textContent = 'المتصفح لا يدعم GPS؛ اكتب العنوان والحي وأقرب معلم يدوياً.';
+        return;
+      }
+      hint.textContent = 'جاري جلب الإحداثيات...';
+      navigator.geolocation.getCurrentPosition(function(pos){
+        var lat = pos.coords.latitude.toFixed(6);
+        var lng = pos.coords.longitude.toFixed(6);
+        var val = 'https://maps.google.com/?q=' + lat + ',' + lng;
+        inp.value = val;
+        localStorage.setItem('rk_cart_location', val);
+        hint.textContent = 'تم إرفاق الموقع بنجاح: ' + lat + ', ' + lng;
+      }, function(){
+        hint.textContent = 'تعذر الوصول لـ GPS (تأكد من السماح بالصلاحية). اكتب المحافظة والحي وأقرب معلم يدوياً.';
+      }, {enableHighAccuracy:true, timeout:10000});
+    });
+  }
+
+  document.addEventListener('click', function(){ setTimeout(ensureLocationUI, 120); }, true);
+  document.addEventListener('DOMContentLoaded', ensureLocationUI);
+  window.addEventListener('load', function(){ setTimeout(ensureLocationUI, 400); });
+})();</script>
