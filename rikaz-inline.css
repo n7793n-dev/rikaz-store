@@ -610,4 +610,14 @@ button[class*="cart"], a[class*="cart"], .add-to-cart {
   pointer-events: auto !important;
 }
 /* RK_FIX_GUIDE_OFFER_END */
-
+/* RK_FORCE_GUIDE_SAMPLE_START */
+.rikaz-guide-btn,
+.btn-sample,
+#detailSampleBtn,
+[data-guide-toggle] {
+  display: inline-flex !important;
+  visibility: visible !important;
+  opacity: 1 !important;
+  pointer-events: auto !important;
+}
+/* RK_FORCE_GUIDE_SAMPLE_END */

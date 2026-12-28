@@ -4022,3 +4022,17 @@ document.addEventListener('touchend',function(e){
   new MutationObserver(function(){ setTimeout(rkSyncRealClasses, 120); }).observe(document.documentElement, {attributes:true, attributeFilter:['data-rk-theme','data-theme']});
   if (document.body) new MutationObserver(function(){ setTimeout(rkSyncRealClasses, 180); }).observe(document.body, {childList:true, subtree:true});
 })();</script>
+<!-- //RK_FORCE_GUIDE_SAMPLE_JS// -->
+<script>(function(){
+  function showBtns(){
+    document.querySelectorAll('.rikaz-guide-btn,.btn-sample,#detailSampleBtn,[data-guide-toggle]').forEach(function(el){
+      el.classList.remove('hidden');
+      el.style.setProperty('display','inline-flex','important');
+      el.style.setProperty('visibility','visible','important');
+      el.style.setProperty('opacity','1','important');
+    });
+  }
+  document.addEventListener('DOMContentLoaded', showBtns);
+  window.addEventListener('load', function(){ showBtns(); setTimeout(showBtns, 600); });
+  if (document.body) new MutationObserver(showBtns).observe(document.body, {childList:true, subtree:true, attributes:true, attributeFilter:['class','style']});
+})();</script>
