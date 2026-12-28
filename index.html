@@ -1979,7 +1979,7 @@ function renderProducts() {
         const p = (state.products || []).find(x => String(x.id) === String(c.id)) || c;
         return s + (p ? p.price * c.qty : 0);
       }, 0);
-      const shipping = state.cart.length ? Number(state.shippingFee) : 0;
+      const shipping = 0;
       return { subtotal, shipping, total: subtotal + shipping };
     }
 
@@ -3946,6 +3946,36 @@ a[href*="instagram.com"] {
     var add = e.target && e.target.closest ? e.target.closest("[data-add-cart], .add-to-cart, .btn-add") : null;
     if (add) setDone(false);
   }, true);
+})();
+</script>
+
+
+<script id="rk-no-shipping">
+(function(){
+  var origGetTotals = (typeof window.getTotals === "function") ? window.getTotals : null;
+  if (origGetTotals && !window.__rkNoShipTotals) {
+    window.__rkNoShipTotals = true;
+    window.getTotals = function(){
+      var t = origGetTotals.apply(this, arguments) || {};
+      var sub = Number(t.subtotal || 0);
+      t.shipping = 0;
+      t.total = sub;
+      return t;
+    };
+  }
+
+  function zeroShippingUI(){
+    ["shippingFee", "checkoutShipping", "cartShipping", "deliveryFee", "shippingCost"].forEach(function(id){
+      var el = document.getElementById(id);
+      if (el) el.textContent = "0";
+    });
+    document.querySelectorAll("[data-shipping], .shipping-fee, .delivery-fee").forEach(function(el){
+      el.textContent = "0";
+    });
+  }
+
+  document.addEventListener("DOMContentLoaded", zeroShippingUI);
+  document.addEventListener("click", function(){ setTimeout(zeroShippingUI, 120); }, true);
 })();
 </script>
 
