@@ -3839,6 +3839,7 @@ a[href*="instagram.com"] {
 
 
 
+
 <script id="rk-order-reset-clean">
 (function(){
   var DEF_PAY = "\u0627\u0644\u062f\u0641\u0639 \u0639\u0646\u062f \u0627\u0644\u0627\u0633\u062a\u0644\u0627\u0645";
@@ -3893,11 +3894,26 @@ a[href*="instagram.com"] {
     closeModals();
   }
 
-  function armAndWipe(){
-    setDone(true);
-    setTimeout(wipeAll, 400);
-    setTimeout(wipeAll, 1200);
+  // اعتراض window.open لروابط واتساب لضمان رفع العلم وتفريغ السلة فوراً
+  if (typeof window.open === "function" && !window.__rkWaOpenHooked) {
+    var origOpen = window.open.bind(window);
+    window.__rkWaOpenHooked = true;
+    window.open = function(url, target, features){
+      var u = String(url || "");
+      if (u.indexOf("wa.me") !== -1 || u.indexOf("whatsapp.com") !== -1) {
+        setDone(true);
+        setTimeout(wipeAll, 150);
+      }
+      return origOpen(url, target, features);
+    };
   }
+
+  document.addEventListener("submit", function(e){
+    if (e.target && e.target.id === "checkoutForm") {
+      setDone(true);
+      setTimeout(wipeAll, 450);
+    }
+  }, true);
 
   document.addEventListener("click", function(e){
     var t = e.target && e.target.closest ? e.target.closest("a, button") : null;
@@ -3905,19 +3921,10 @@ a[href*="instagram.com"] {
     var href = t.getAttribute("href") || "";
     var isWa = href.indexOf("wa.me") !== -1 || href.indexOf("api.whatsapp.com") !== -1;
     if (t.id === "waSendLink" || t.id === "doneOrderBtn" || isWa) {
-      armAndWipe();
+      setDone(true);
+      setTimeout(wipeAll, 300);
     }
   }, true);
-
-  var modal = document.getElementById("checkoutModal");
-  if (modal && typeof MutationObserver !== "undefined") {
-    new MutationObserver(function(){
-      if (!isDone()) return;
-      if (!modal.classList.contains("hidden") || modal.style.display === "flex" || modal.style.display === "block") {
-        wipeAll();
-      }
-    }).observe(modal, { attributes: true, attributeFilter: ["class", "style"] });
-  }
 
   function onReturn(){
     if (!isDone()) return;
