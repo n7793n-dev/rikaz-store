@@ -1058,8 +1058,10 @@ img[src=""], img:not([src]) { opacity: 0; }
 
 <style id="rk-card-polish">
   .rk-badge-undefined, [data-badge="undefined"], [data-badge="null"] { display: none !important; }
-  .product-card, .card-box, .product-modal-body { box-shadow: none !important; }
-  .product-card .actions, .product-actions, .cta-row { gap: 8px !important; }
+  .product-card, .card, .card-box, .product-modal-body { box-shadow: none !important; }
+  .card .card-body > div, .card .card-body > p { border: none !important; outline: none !important; }
+  .card-actions, .rk-flex-wrap-8 { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+  .card-actions .btn, .rk-flex-wrap-8 .btn { flex: 1 1 auto; min-width: 110px; border-radius: 10px; }
 </style>
 
 </head>
@@ -4896,5 +4898,30 @@ document.addEventListener('touchend',function(e){
   });
 })();
 </script>
+
+<script id="rk-dom-undef-guard">
+(function(){
+  function cleanUndef(root){
+    if(!root || !root.querySelectorAll) return;
+    root.querySelectorAll("span,div,p,small,badge,.badge,.card-badge").forEach(function(el){
+      if(el.children && el.children.length) return;
+      var t = (el.textContent || "").trim().toLowerCase();
+      if(t === "undefined" || t === "null" || t === "nan"){
+        el.textContent = "";
+        el.style.display = "none";
+      }
+    });
+  }
+  if(document.readyState === "loading"){
+    document.addEventListener("DOMContentLoaded", function(){ cleanUndef(document); });
+  } else { cleanUndef(document); }
+  new MutationObserver(function(muts){
+    muts.forEach(function(m){
+      m.addedNodes.forEach(function(n){ if(n.nodeType === 1) cleanUndef(n); });
+    });
+  }).observe(document.documentElement, { childList: true, subtree: true });
+})();
+</script>
+
 </body>
 </html>
