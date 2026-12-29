@@ -1079,6 +1079,21 @@ img[src=""], img:not([src]) { opacity: 0; }
 }
 .card-actions > :first-child { grid-column: 1 / -1 !important; }
 </style>
+<style id="rk-store-calm-v2">
+.product-card * {
+  box-shadow: none !important;
+  outline: none !important;
+}
+.product-card > :not(img):not(.product-img):not(.card-img),
+.product-card :is(div, p, h1, h2, h3, h4, span, section, a, button, small) {
+  border-color: transparent !important;
+  border-width: 0 !important;
+}
+.product-card a[href*="wa"], .product-card button[class*="wa"],
+.product-card .inquiry-btn + .inquiry-btn {
+  max-width: 100%;
+}
+</style>
 </head>
 <body>
 <h1 class="rk-seo-h1">متجر ركاز</h1><!-- RIKAZ_H1_SEO -->
