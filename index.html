@@ -4996,46 +4996,6 @@ document.addEventListener('touchend',function(e){
     border-radius: 14px !important;
   }
 </style>
-<script id="rk-clean-card-actions">
-(() => {
-  const cleanCards = () => {
-    document.querySelectorAll('.product-card, [class*="card"]').forEach((card) => {
-      const box = card.querySelector('.card-actions, [class*="actions"]');
-      if (!box || box.dataset.rkCleaned) return;
-      const seen = new Set();
-      Array.from(box.querySelectorAll('a, button')).forEach((btn) => {
-        const t = (btn.textContent || '').replace(/\s+/g, ' ').trim();
-        const k = t.includes('واتساب') ? 'wa' : (t.includes('إنستغرام') || t.includes('انستغرام')) ? 'ig' : t;
-        if (seen.has(k)) btn.remove();
-        else seen.add(k);
-      });
-      box.classList.add('rk-actions-clean');
-      const btns = Array.from(box.querySelectorAll('a, button'));
-      if (btns[0]) btns[0].classList.add('rk-btn-primary');
-      btns.slice(1).forEach((b) => b.classList.add('rk-btn-secondary'));
-      box.dataset.rkCleaned = '1';
-    });
-  };
-  cleanCards();
-  new MutationObserver(cleanCards).observe(document.body, { childList: true, subtree: true });
-})();
-</script>
-<script id="rk-hide-undefined-badge">
-(() => {
-  const hideBad = () => {
-    document.querySelectorAll('span, div, p, small').forEach((el) => {
-      if (el.children.length === 0 && el.textContent && el.textContent.trim().toLowerCase() === 'undefined') {
-        el.style.display = 'none';
-      }
-    });
-  };
-  if (document.readyState === 'loading') {
-    document.addEventListener('DOMContentLoaded', hideBad, { once: true });
-  } else {
-    hideBad();
-  }
-})();
-</script>
 </body>
 <style id="rk-final-lock">
   body article.card, body .product-card, body .card-box {
