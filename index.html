@@ -5250,4 +5250,19 @@ document.addEventListener('touchend',function(e){
   [100, 400, 1000, 2200, 4000].forEach(function(ms){ setTimeout(stripCardBorders, ms); });
 })();
 </script>
+<style id="rk-gap-lock-css">
+  .filters, .filters-wrap, .categories, .categories-wrap, .sort-wrap, .toolbar {
+    margin-bottom: 6px !important;
+    padding-bottom: 0 !important;
+    gap: 6px !important;
+  }
+  article.card, .product-card {
+    margin-top: 8px !important;
+    border: 1px solid rgba(255,255,255,0.14) !important;
+    background: #101726 !important;
+  }
+  article.card [style*="border"], .product-card [style*="border"] {
+    border-color: transparent !important;
+  }
+</style>
 </html>
