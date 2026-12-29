@@ -1024,20 +1024,7 @@ img[src=""], img:not([src]) { opacity: 0; }
   }
 </style>
 <style id="rk-trust-loc-clone">
-  #rkTrustModal, #rkTrustModal.rk-open, #rkTrustModal:not(.hidden) {
-    position: fixed !important;
-    inset: 0 !important;
-    width: 100vw !important;
-    height: 100vh !important;
-    z-index: 2147483647 !important;
-    display: flex !important;
-    align-items: center !important;
-    justify-content: center !important;
-    padding: 16px !important;
-    background: rgba(2, 6, 15, 0.88) !important;
-    backdrop-filter: blur(4px) !important;
-    box-sizing: border-box !important;
-  }
+  #rkTrustModal[data-open="1"] { position: fixed !important; inset: 0 !important; width: 100vw !important; height: 100vh !important; z-index: 2147483647 !important; display: flex !important; align-items: center !important; justify-content: center !important; padding: 16px !important; background: rgba(2, 6, 15, 0.88) !important; backdrop-filter: blur(4px) !important; box-sizing: border-box !important; }
   #rkTrustModal.hidden, #rkTrustModal[data-closed="1"] {
     display: none !important;
   }
@@ -4888,20 +4875,24 @@ document.addEventListener('click',function(e){var b=e.target&&e.target.closest('
 </div>
 <script id="rk-trust-loc-ctrl">
 (function(){
-  function openTrust(){
-    var m = document.getElementById('rkTrustModal');
-    if(!m) return;
-    m.removeAttribute('data-closed');
-    m.classList.remove('hidden');
-    m.style.setProperty('display', 'flex', 'important');
-  }
   function closeTrust(){
     var m = document.getElementById('rkTrustModal');
     if(!m) return;
     m.setAttribute('data-closed', '1');
+    m.removeAttribute('data-open');
     m.classList.add('hidden');
     m.style.setProperty('display', 'none', 'important');
   }
+  function openTrust(){
+    var m = document.getElementById('rkTrustModal');
+    if(!m) return;
+    m.removeAttribute('data-closed');
+    m.setAttribute('data-open', '1');
+    m.classList.remove('hidden');
+    m.style.setProperty('display', 'flex', 'important');
+  }
+  closeTrust();
+  document.addEventListener('DOMContentLoaded', closeTrust);
   window.__rkTrustOpen = openTrust;
   window.__rkTrustClose = closeTrust;
   document.addEventListener('click', function(e){
