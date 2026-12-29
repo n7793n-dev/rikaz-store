@@ -1056,6 +1056,46 @@ img[src=""], img:not([src]) { opacity: 0; }
   }
 </style>
 
+<style id="rk-card-clean-style">
+.product-card, [class*="card"] {
+  border: 1.5px solid #d4af37;
+  border-radius: 16px;
+  overflow: hidden;
+}
+.product-card :is(div, p, h1, h2, h3, h4, span, section) {
+  border-left: none !important;
+  border-right: none !important;
+  box-shadow: none !important;
+}
+.product-card p, .product-card .description {
+  white-space: normal;
+  word-break: normal;
+  overflow-wrap: break-word;
+  line-height: 1.65;
+}
+.rk-actions-clean {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+  margin-top: 12px;
+}
+.rk-actions-clean .rk-btn-primary {
+  grid-column: 1 / -1;
+  background: #d4af37;
+  color: #0b132b;
+  font-weight: 700;
+  border: none;
+  border-radius: 10px;
+  padding: 11px 14px;
+}
+.rk-actions-clean .rk-btn-secondary {
+  background: rgba(255, 255, 255, 0.06);
+  color: #f8fafc;
+  border: 1px solid rgba(212, 175, 55, 0.45);
+  border-radius: 10px;
+  padding: 10px 12px;
+}
+</style>
 </head>
 <body>
 <h1 class="rk-seo-h1">متجر ركاز</h1><!-- RIKAZ_H1_SEO -->
@@ -4956,6 +4996,30 @@ document.addEventListener('touchend',function(e){
     border-radius: 14px !important;
   }
 </style>
+<script id="rk-clean-card-actions">
+(() => {
+  const cleanCards = () => {
+    document.querySelectorAll('.product-card, [class*="card"]').forEach((card) => {
+      const box = card.querySelector('.card-actions, [class*="actions"]');
+      if (!box || box.dataset.rkCleaned) return;
+      const seen = new Set();
+      Array.from(box.querySelectorAll('a, button')).forEach((btn) => {
+        const t = (btn.textContent || '').replace(/\s+/g, ' ').trim();
+        const k = t.includes('واتساب') ? 'wa' : (t.includes('إنستغرام') || t.includes('انستغرام')) ? 'ig' : t;
+        if (seen.has(k)) btn.remove();
+        else seen.add(k);
+      });
+      box.classList.add('rk-actions-clean');
+      const btns = Array.from(box.querySelectorAll('a, button'));
+      if (btns[0]) btns[0].classList.add('rk-btn-primary');
+      btns.slice(1).forEach((b) => b.classList.add('rk-btn-secondary'));
+      box.dataset.rkCleaned = '1';
+    });
+  };
+  cleanCards();
+  new MutationObserver(cleanCards).observe(document.body, { childList: true, subtree: true });
+})();
+</script>
 </body>
 <style id="rk-final-lock">
   body article.card, body .product-card, body .card-box {
