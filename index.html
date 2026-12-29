@@ -1093,20 +1093,11 @@ img[src=""], img:not([src]) { opacity: 0; }
       <a href="#quickWaModal" data-orig-wa="1?text=%D9%85%D8%B1%D8%AD%D8%A8%D8%A7%D9%8B%20%D9%85%D8%AA%D8%AC%D8%B1%20%D8%B1%D9%83%D8%A7%D8%B2%D8%8C%20%D8%A3%D8%B1%D8%BA%D8%A8%20%D9%81%D9%8A%20%D8%A7%D9%84%D8%AD%D8%B5%D9%88%D9%84%20%D8%B9%D9%84%D9%89%20%D8%B9%D9%8A%D9%86%D8%A9%20%D9%85%D8%AC%D8%A7%D9%86%D9%8A%D8%A9%20(PDF)%20%D9%84%D8%AA%D8%AC%D8%B1%D8%A8%D8%A9%20%D8%AC%D9%88%D8%AF%D8%A9%20%D8%A7%D9%84%D9%85%D9%84%D9%81%D8%A7%D8%AA%20%D9%82%D8%A8%D9%84%20%D8%A7%D9%84%D8%B4%D8%B1%D8%A7%D8%A1." target="_blank" rel="noopener noreferrer" class="btn btn-accent">اطلب عينة مجانية عبر واتساب</a>
     </section>
 
-    <section class="section-block" id="trustSection">
-      <h3 class="section-title">الثقة وضمان الحقوق — كيف نضمن حقك؟</h3>
-      <p class="section-sub">وضوح كامل قبل الطلب وبعده لتشتري وأنت مطمئن</p>
-      <div class="trust-grid">
-        <div class="trust-item">
-          <h4>1. عينة مجانية للملفات الرقمية</h4>
-          <p>يمكنك قراءة أول صفحات من أي كتاب أو ملف PDF مجاناً قبل الدفع للتأكد من جودة التنسيق والمحتوى.</p>
-        </div>
-        <div class="trust-item">
+    <div class="trust-item">
           <h4>2. الدفع عند الاستلام (صنعاء)</h4>
           <p>للمنتجات الملموسة داخل صنعاء: يصلك الطلب إلى موقعك وتعاينه بنفسك قبل دفع المبلغ.</p>
         </div>
         <div class="trust-item">
-          <h4>3. ضمان الاستبدال والاسترجاع</h4>
           <p>في حال وجود أي خلل مصنعي أو عدم مطابقة للوصف، يحق لك الاستبدال خلال يوم واحد من تاريخ الاستلام.</p>
         </div>
       </div>
@@ -1310,7 +1301,6 @@ img[src=""], img:not([src]) { opacity: 0; }
     const INFO_PAGES = {
       about: {
         title: 'من نحن — متجر ركاز',
-        body: '<p><strong>متجر ركاز</strong> هو متجر إلكتروني يمني يقدم تشكيلة مختارة من الإلكترونيات، الملابس، والكتب الورقية والرقمية (PDF) والباقات بأسعار واضحة بالريال اليمني.</p><p class="rk-mt-8">هدفنا تسهيل تجربة التسوق من هاتفك مع عينة مجانية للملفات الرقمية وتوصيل موثوق وخدمة عملاء سريعة عبر واتساب.</p>'
       },
       contact: {
         title: 'التواصل وخدمة العملاء',
@@ -1690,7 +1680,6 @@ img[src=""], img:not([src]) { opacity: 0; }
       if (txt.includes('pdf') || txt.includes('رقمي') || txt.includes('إلكتروني')) {
         return '⚡ تسليم فوري عبر واتساب (PDF)';
       }
-      return '🚚 توصيل داخل صنعاء والمحافظات';
     }
 
     function getDirectWaUrl(p) {
@@ -3693,7 +3682,6 @@ function buildMessage(modal, snap){ return rikazBuildCartMsg(modal, snap); })();
 })();
 </script>
 
-
 <script id="rikaz-fix-pack">
 (function(){
   const IG_URL = 'https://www.instagram.com/rikaz.ye/';
@@ -3718,9 +3706,6 @@ function buildMessage(modal, snap){ return rikazBuildCartMsg(modal, snap); })();
   };
 })();
 </script>
-
-
-
 
 <script>
 (function(){
@@ -3753,7 +3738,6 @@ function buildMessage(modal, snap){ return rikazBuildCartMsg(modal, snap); })();
   }, true);
 })();
 </script>
-
 
 <style id="rk-unified-theme">
 .customer-palette-btn,
@@ -3790,7 +3774,6 @@ a[href*="instagram.com"] {
   opacity: 1 !important;
 }
 </style>
-
 
 <script id="rk-exact-wa-template">
 (function(){
@@ -3941,12 +3924,6 @@ a[href*="instagram.com"] {
 })();
 </script>
 
-
-
-
-
-
-
 <script id="rk-order-reset-clean">
 (function(){
   var DEF_PAY = "\u0627\u0644\u062f\u0641\u0639 \u0639\u0646\u062f \u0627\u0644\u0627\u0633\u062a\u0644\u0627\u0645";
@@ -4056,7 +4033,6 @@ a[href*="instagram.com"] {
 })();
 </script>
 
-
 <script id="rk-no-shipping">
 (function(){
   var origGetTotals = (typeof window.getTotals === "function") ? window.getTotals : null;
@@ -4086,14 +4062,12 @@ a[href*="instagram.com"] {
 })();
 </script>
 
-
 <div style="display:flex;gap:10px;align-items:center;">
       <button type="button" id="rkLocLaterBtn" style="flex:0 0 110px;padding:12px;border-radius:12px;border:1px solid #d4af37;background:transparent;color:#f5d77f;font-weight:700;cursor:pointer;">&#1604;&#1575;&#1581;&#1602;&#1575;&#1611;</button>
       <button type="button" id="rkLocAllowBtn" style="flex:1;padding:12px;border-radius:12px;border:none;background:#e0b841;color:#0b1736;font-weight:800;cursor:pointer;">&#1587;&#1605;&#1575;&#1581;</button>
     </div>
   </div>
 </div>
-
 
 <div id="rkLocGuideModal" aria-hidden="true">
   <div class="rk-guide-card">
@@ -4179,11 +4153,6 @@ a[href*="instagram.com"] {
 })();
 </script>
 
-
-
-
-
-
 <script id="rk-delivery-labels-clean">
 (function(){
   var LABEL = "\u0631\u0633\u0648\u0645 \u0627\u0644\u062a\u0648\u0635\u064a\u0644 \u062d\u0633\u0628 \u0645\u0648\u0642\u0639\u0643";
@@ -4208,7 +4177,6 @@ a[href*="instagram.com"] {
   }, true);
 })();
 </script>
-
 
 <script id="rk-hide-shipping-row">
 (function(){
@@ -4244,7 +4212,6 @@ a[href*="instagram.com"] {
   }, true);
 })();
 </script>
-
 
 <script id="rk-card-wa-fix">
 (function(){
@@ -4306,9 +4273,7 @@ a[href*="instagram.com"] {
 })();
 </script>
 
-
- — توصيل داخل صنعاء وجميع المحافظات. للاستفسار والطلب عبر واتساب.</p>
-  <p>الاستبدال والإرجاع: خلال المدة المحددة حسب حالة المنتج • التواصل: متاح عبر قنوات المتجر الرسمية.</p>
+</p>
 </footer>
 
 <script>
@@ -4765,67 +4730,14 @@ document.addEventListener('touchend',function(e){
       afterP = 'بعد الطلب والتأكيد: طابق المواصفات والمقاس عند الاستلام، واحتفظ برقم الطلب للتواصل السريع في حال وجود أي ملاحظة.';
     }
 
-    return '<div style="display:grid;gap:6px;text-align:right">'
-      + '<div><strong>طريقة الاستخدام:</strong> ' + usage + '</div>'
-      + '<div><strong>تنبيهات مهمة:</strong> ' + safety + '</div>'
-      + '<div><strong>ما بعد الشراء:</strong> ' + afterP + '</div>'
-      + '</div>';
-  }
-
-  document.addEventListener('click', function(e){
-    var btn = e.target.closest('[data-guide-toggle], .rikaz-guide-btn');
-    if (!btn) return;
-    var id = btn.getAttribute('data-guide-toggle') || btn.getAttribute('data-guide');
-    var scope = btn.closest('article, .card, .modal, #detailModal') || document;
-    var box = (id && document.getElementById(id)) || scope.querySelector('.rikaz-guide-box');
-    if (!box) {
-      box = document.createElement('div');
-      if (id) box.id = id;
-      box.className = 'rikaz-guide-box';
-      btn.insertAdjacentElement('afterend', box);
-    }
-    var customTxt = (btn.getAttribute('data-guide-text') || '').trim();
-    box.innerHTML = customTxt ? ('<div>' + customTxt + '</div>') : buildSmartGuide(btn, scope);
-    var isOpen = box.classList.contains('is-open') || box.classList.contains('open') || getComputedStyle(box).display === 'block';
-    box.classList.toggle('is-open', !isOpen);
-    box.classList.toggle('open', !isOpen);
-    box.classList.remove('hidden');
-    box.style.setProperty('display', isOpen ? 'none' : 'block', 'important');
-    e.preventDefault();
-    e.stopImmediatePropagation();
-  }, true);
-})();</script>
-
-
-<div id="rkTrustModal" class="modal-bg hidden" dir="rtl" onclick="if(event.target===this)this.classList.add('hidden')">
-  <div class="modal" style="max-width:520px;width:92%;margin:auto;text-align:right;">
-    <div class="modal-head" style="display:flex;align-items:center;justify-content:space-between;gap:12px;">
-      <h3 style="margin:0;">الثقة وضمان الحقوق — كيف نضمن حقك؟</h3>
-      <button type="button" onclick="document.getElementById('rkTrustModal').classList.add('hidden')" aria-label="إغلاق" style="padding:4px 10px;border-radius:8px;cursor:pointer;">✕</button>
-    </div>
-    <p style="margin:8px 0 12px;font-size:.95em;opacity:.9;">وضوح كامل قبل الطلب وبعده لتشتري وأنت مطمئن</p>
-    <div style="display:grid;gap:10px;margin:10px 0 14px;">
-      <div style="padding:12px 14px;border:1px solid rgba(212,175,55,.4);border-radius:12px;background:rgba(255,255,255,.02);">
-        <strong>1. عينة مجانية للملفات الرقمية</strong>
-        <div style="margin-top:4px;font-size:.93em;opacity:.92;">يمكنك قراءة أول صفحات من أي كتاب أو ملف PDF مجاناً قبل الدفع للتأكد من جودة التنسيق والمحتوى.</div>
-      </div>
-      <div style="padding:12px 14px;border:1px solid rgba(212,175,55,.4);border-radius:12px;background:rgba(255,255,255,.02);">
-        <strong>2. الدفع عند الاستلام (صنعاء)</strong>
-        <div style="margin-top:4px;font-size:.93em;opacity:.92;">للمنتجات الملموسة داخل صنعاء: يصلك الطلب إلى موقعك وتعاينه بنفسك قبل دفع المبلغ.</div>
-      </div>
-      <div style="padding:12px 14px;border:1px solid rgba(212,175,55,.4);border-radius:12px;background:rgba(255,255,255,.02);">
-        <strong>3. ضمان الاستبدال والاسترجاع</strong>
-        <div style="margin-top:4px;font-size:.93em;opacity:.92;">في حال وجود أي خلل مصنعي أو عدم مطابقة للوصف، يحق لك الاستبدال خلال يوم واحد من تاريخ الاستلام.</div>
-      </div>
+    return '</div>
     </div>
     <div style="display:flex;gap:8px;flex-wrap:wrap;justify-content:space-between;">
-      <a href="#trustSection" onclick="document.getElementById('rkTrustModal').classList.add('hidden')" class="btn btn-outline" style="text-decoration:none;">التفاصيل الكاملة في الصفحة</a>
       <button type="button" class="btn btn-gold" onclick="document.getElementById('rkTrustModal').classList.add('hidden')">حسناً</button>
     </div>
   </div>
 </div>
     <div style="display:flex;gap:8px;flex-wrap:wrap;justify-content:space-between;">
-      <a href="#trustSection" onclick="document.getElementById('rkTrustModal').classList.add('hidden')" class="btn btn-outline" style="text-decoration:none;">التفاصيل الكاملة في الصفحة</a>
       <button type="button" class="btn btn-gold" onclick="document.getElementById('rkTrustModal').classList.add('hidden')">حسناً</button>
     </div>
   </div>
