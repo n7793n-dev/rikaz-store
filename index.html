@@ -1055,6 +1055,13 @@ img[src=""], img:not([src]) { opacity: 0; }
     box-sizing: border-box !important;
   }
 </style>
+
+<style id="rk-card-polish">
+  .rk-badge-undefined, [data-badge="undefined"], [data-badge="null"] { display: none !important; }
+  .product-card, .card-box, .product-modal-body { box-shadow: none !important; }
+  .product-card .actions, .product-actions, .cta-row { gap: 8px !important; }
+</style>
+
 </head>
 <body>
 <h1 class="rk-seo-h1">متجر ركاز</h1><!-- RIKAZ_H1_SEO -->
@@ -1521,7 +1528,7 @@ img[src=""], img:not([src]) { opacity: 0; }
         const category = String(getVal(item, ["القسم", "التصنيف", "الفئة", "فئة"]) || "الكل").trim();
         const subCategory = String(getVal(item, ["القسم الفرعي", "الفرعي", "تصنيف فرعي"]) || "").trim();
         const description = String(getVal(item, ["الوصف", "وصف", "تفاصيل"]) || "").trim();
-        const badge = String(getVal(item, ["الشارة", "شارة", "مميز"]) || "").trim();
+        const badge = String(getVal(item, ["الشارة", "شارة", "مميز"]) || "").trim(); if (!badge || String(badge).trim().toLowerCase() === "undefined" || String(badge).trim().toLowerCase() === "null") badge = "";
         const idVal = getVal(item, ["المعرف", "الرقم", "id"]) || (idx + 1);
 
         return {
