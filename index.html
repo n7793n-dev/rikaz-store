@@ -4960,7 +4960,14 @@ document.addEventListener('touchend',function(e){
 (function(){
   function clean(){
     document.querySelectorAll('article.card .card-body *, .footer-links *').forEach(function(el){
-      if (el.closest('.card-actions')) return;
+      if (el.closest('.card-actions')) {
+        if (el.matches('a, button, .btn, .btn-outline')) {
+          el.style.setProperty('border', 'none', 'important');
+          el.style.setProperty('outline', 'none', 'important');
+          el.style.setProperty('box-shadow', 'none', 'important');
+        }
+        return;
+      }
       el.style.setProperty('border', 'none', 'important');
       el.style.setProperty('outline', 'none', 'important');
       el.style.setProperty('box-shadow', 'none', 'important');
