@@ -838,16 +838,6 @@
       cursor: pointer;
     }
   </style>
-<style id="rk-final-border-override">
-  .card, .card-box { border: 1px solid rgba(212, 175, 55, 0.45) !important; border-radius: 14px !important; box-shadow: none !important; }
-  .card .card-body :not(.btn):not(button):not(a):not(.card-badge):not(.badge),
-  footer a, .footer a, .rk-footer a {
-    border: none !important;
-    outline: none !important;
-    box-shadow: none !important;
-  }
-</style>
-
 <!-- RIKAZ_SEO_PACK -->
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="متجر ركاز">
@@ -1063,32 +1053,6 @@ img[src=""], img:not([src]) { opacity: 0; }
     color: #f5f7fa !important;
     box-shadow: 0 20px 60px rgba(0, 0, 0, 0.75) !important;
     box-sizing: border-box !important;
-  }
-</style>
-
-<style id="rk-card-polish">
-  .rk-badge-undefined, [data-badge="undefined"], [data-badge="null"] { display: none !important; }
-  .product-card, .card, .card-box, .product-modal-body { box-shadow: none !important; }
-  .card, .card-box { border: 1px solid rgba(212, 175, 55, 0.45) !important; border-radius: 14px !important; }
-  .card .card-body, .card .card-body * { box-shadow: none !important; }
-  .card .card-body :not(.btn):not(button):not(a):not(.card-badge):not(.badge),
-  footer a, .footer a, .rk-footer a {
-    border: none !important;
-    outline: none !important;
-    box-shadow: none !important;
-    background-image: none !important;
-  }
-  .card-actions, .rk-flex-wrap-8 { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
-  .card-actions .btn, .rk-flex-wrap-8 .btn { flex: 1 1 auto; min-width: 110px; border-radius: 10px; }
-  .card .rk-inq-row, .card .inquiry-row, .card [class*="inq"] {
-    border-color: rgba(212, 175, 55, 0.35) !important;
-    gap: 8px !important;
-  }
-  .rk-size-hint {
-    font-size: 12px;
-    color: #e5d28a;
-    margin: 4px 0 8px;
-    opacity: 0.92;
   }
 </style>
 
@@ -4982,54 +4946,14 @@ document.addEventListener('touchend',function(e){
 </script>
 
 
-<style id="rk-ultimate-clean">
-  .card, .product-card, .card-box {
-    border: 1px solid rgba(212, 175, 55, 0.45) !important;
-    border-radius: 14px !important;
-    box-shadow: none !important;
-  }
-  .card *:not(.btn):not(button):not(.card-badge):not(.badge):not([class*="inq-btn"]):not(.rk-btn-wa-inq),
-  footer a, .footer a, .rk-footer a, footer .btn, .footer .btn {
-    border-top-color: transparent !important;
-    border-right-color: transparent !important;
-    border-bottom-color: transparent !important;
-    border-left-color: transparent !important;
-    outline: none !important;
-    box-shadow: none !important;
-  }
-  .card .rk-inq-row, .card .rk-prod-inq-row, .card [class*="inq-row"] {
-    border: 1px solid rgba(212, 175, 55, 0.25) !important;
-    border-radius: 12px !important;
-    padding: 8px !important;
-    gap: 8px !important;
-  }
-</style>
-
-<style id="rk-after-4500-fix">
-  .footer-links a,
-  .footer-links .btn,
-  .footer-links .btn-outline,
-  .footer-links button {
-    border: none !important;
-    outline: none !important;
-    box-shadow: none !important;
-    background: transparent !important;
-  }
-  .card .card-body > div:not(.price-row):not([class*="inq"]):not([class*="action"]),
-  .card .card-body > p,
-  .card .card-body > h2,
-  .card .card-body > h3 {
-    border: none !important;
-    outline: none !important;
-    box-shadow: none !important;
-  }
-</style>
-<style id="rk-card-inner-clean">
+<style id="rk-final-lock">
   article.card, .product-card, .card-box {
     border: 1px solid rgba(212, 175, 55, 0.45) !important;
     border-radius: 14px !important;
     box-shadow: none !important;
   }
+  article.card .card-body,
+  article.card .card-body > div,
   article.card .card-meta,
   article.card .card-meta *,
   article.card .card-title,
@@ -5049,9 +4973,9 @@ document.addEventListener('touchend',function(e){
     box-shadow: none !important;
   }
   article.card .card-actions {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 8px;
+    display: flex !important;
+    flex-wrap: wrap !important;
+    gap: 8px !important;
   }
 </style>
 </body>
