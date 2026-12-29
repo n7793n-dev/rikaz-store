@@ -5157,4 +5157,97 @@ document.addEventListener('touchend',function(e){
   [100, 400, 1000, 2200, 4000].forEach(function(ms){ setTimeout(forceClean, ms); });
 })();
 </script>
+<style id="rk-card-inner-clean-css">
+  article.card, .product-card {
+    background: #101726 !important;
+    border: 1px solid rgba(255,255,255,0.14) !important;
+    border-radius: 16px !important;
+    box-shadow: none !important;
+    outline: none !important;
+  }
+  article.card .card-body,
+  article.card .card-body > *,
+  article.card .card-body div,
+  article.card .card-body p,
+  article.card .card-body h1,
+  article.card .card-body h2,
+  article.card .card-body h3,
+  article.card .card-body span:not(.badge):not(.card-badge):not(.discount-badge):not(.save-tag):not(.soldout-overlay),
+  article.card .card-actions,
+  article.card .actions-row {
+    border: none !important;
+    outline: none !important;
+    box-shadow: none !important;
+    background: transparent !important;
+  }
+  article.card a[href*="wa.me"], article.card button[class*="wa"], article.card [data-channel*="wa"] {
+    background: #1f6f4a !important;
+    color: #ffffff !important;
+    border: none !important;
+  }
+  article.card a[href*="instagram"], article.card button[class*="ig"], article.card [data-channel*="ig"] {
+    background: #8b1e3f !important;
+    color: #ffffff !important;
+    border: none !important;
+  }
+  article.card button[class*="share"], article.card a[class*="share"] {
+    background: #1a2234 !important;
+    color: #e5e7eb !important;
+    border: 1px solid rgba(255,255,255,0.16) !important;
+  }
+</style>
+<script id="rk-card-inner-clean-js">
+(function(){
+  function stripCardBorders(){
+    document.querySelectorAll('article.card, .product-card').forEach(function(card){
+      card.style.setProperty('background', '#101726', 'important');
+      card.style.setProperty('border', '1px solid rgba(255,255,255,0.14)', 'important');
+      card.style.setProperty('box-shadow', 'none', 'important');
+      card.querySelectorAll('*').forEach(function(el){
+        if (el === card) return;
+        var cls = (el.className || '').toLowerCase();
+        var txt = (el.textContent || '').trim();
+        if (cls.indexOf('badge') !== -1 || cls.indexOf('tag') !== -1 || cls.indexOf('soldout') !== -1) return;
+        if (el.tagName === 'IMG') return;
+        if (txt.indexOf('مشاركة') !== -1 || cls.indexOf('share') !== -1) {
+          el.style.setProperty('background', '#1a2234', 'important');
+          el.style.setProperty('color', '#e5e7eb', 'important');
+          el.style.setProperty('border', '1px solid rgba(255,255,255,0.16)', 'important');
+          el.style.setProperty('box-shadow', 'none', 'important');
+          return;
+        }
+        if (el.tagName === 'A' || el.tagName === 'BUTTON') {
+          var href = (el.getAttribute('href') || '').toLowerCase();
+          var ch = (el.getAttribute('data-channel') || '').toLowerCase();
+          if (href.indexOf('wa.me') !== -1 || href.indexOf('whatsapp') !== -1 || ch.indexOf('wa') !== -1 || txt.indexOf('واتساب') !== -1) {
+            var isInqWa = txt.indexOf('استفسار') !== -1 || cls.indexOf('inquiry') !== -1;
+            el.style.setProperty('background', isInqWa ? '#25b865' : '#1f6f4a', 'important');
+            el.style.setProperty('color', isInqWa ? '#0b192c' : '#ffffff', 'important');
+            el.style.setProperty('border', 'none', 'important');
+            return;
+          }
+          if (href.indexOf('instagram') !== -1 || ch.indexOf('ig') !== -1 || txt.indexOf('إنستغرام') !== -1 || txt.indexOf('انستغرام') !== -1) {
+            var isInqIg = txt.indexOf('استفسار') !== -1 || cls.indexOf('inquiry') !== -1;
+            el.style.setProperty('background', isInqIg ? '#d92b52' : '#8b1e3f', 'important');
+            el.style.setProperty('color', '#ffffff', 'important');
+            el.style.setProperty('border', 'none', 'important');
+            return;
+          }
+        }
+        el.style.setProperty('border', 'none', 'important');
+        el.style.setProperty('outline', 'none', 'important');
+        el.style.setProperty('box-shadow', 'none', 'important');
+      });
+    });
+  }
+  var obs = new MutationObserver(stripCardBorders);
+  if (document.body) obs.observe(document.body, { childList: true, subtree: true, attributes: true, attributeFilter: ['style', 'class'] });
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', function(){ stripCardBorders(); if (document.body) obs.observe(document.body, { childList: true, subtree: true, attributes: true, attributeFilter: ['style', 'class'] }); });
+  } else {
+    stripCardBorders();
+  }
+  [100, 400, 1000, 2200, 4000].forEach(function(ms){ setTimeout(stripCardBorders, ms); });
+})();
+</script>
 </html>
