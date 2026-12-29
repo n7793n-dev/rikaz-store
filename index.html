@@ -1015,13 +1015,7 @@ img[src=""], img:not([src]) { opacity: 0; }
 <link rel="canonical" href="https://rikaz-ye.vercel.app/">
 
 
-<style id="rk-trust-hard-fix">
-  #rkTrustModal { position: fixed !important; inset: 0 !important; width: 100vw !important; height: 100dvh !important; z-index: 2147483647 !important; background: #040a16 !important; opacity: 1 !important; align-items: center !important; justify-content: center !important; padding: 16px !important; overflow-y: auto !important; box-sizing: border-box !important; }
-  #rkTrustModal:not(.rk-open) { display: none !important; }
-  #rkTrustModal.rk-open { display: flex !important; }
-  #rkTrustModal > div { position: relative !important; background: #091426 !important; opacity: 1 !important; border: 1.5px solid #d4af37 !important; border-radius: 18px !important; width: 100% !important; max-width: 480px !important; max-height: 86dvh !important; overflow-y: auto !important; box-sizing: border-box !important; }
-  body.rk-trust-lock { overflow: hidden !important; }
-</style>
+
 </head>
 <body>
 <h1 class="rk-seo-h1">متجر ركاز</h1><!-- RIKAZ_H1_SEO -->
@@ -1059,7 +1053,7 @@ img[src=""], img:not([src]) { opacity: 0; }
       <p>منتجات منتقاة، كتب ورقية ورقمية PDF، وإلكترونيات بأسعار واضحة بالريال اليمني مع عينة مجانية قبل الدفع للملفات الرقمية.</p>
       <div class="hero-btns">
         <a href="#catalogSection" class="btn btn-accent">تصفح المنتجات</a>
-        <button type="button" id="openTrustModalBtn" class="btn btn-outline">كيف نضمن حقك؟</button>
+        <button type="button" id="openTrustModalBtn" onclick="window.__rkTrustOpen&&window.__rkTrustOpen()" class="btn btn-outline">كيف نضمن حقك؟</button>
         <a href="#checkoutForm" data-direct-wa="1" target="_blank" rel="noopener noreferrer" class="btn btn-wa">تواصل عبر واتساب</a>
         <a href="https://instagram.com/rikaz.ye" target="_blank" rel="noopener noreferrer" class="btn btn-ig">تواصل عبر إنستغرام</a>
         <button type="button" class="btn btn-outline customer-palette-btn" data-rk-action="toggle-palette">🎨 ألوان الواجهة</button>
@@ -4792,49 +4786,38 @@ window.addEventListener('DOMContentLoaded', function(){
   });
 });
 </script>
-<div id="rkTrustModal" dir="rtl" onclick="if(event.target===this)this.style.display='none';" style="display:none;position:fixed;inset:0;z-index:2147483647;background:#030812;background-color:rgba(3,8,18,.94);align-items:center;justify-content:center;padding:16px;overflow-y:auto;">
-  <div style="width:100%;max-width:480px;max-height:86vh;overflow-y:auto;text-align:right;background:#091426;border:1.5px solid #d4af37;border-radius:18px;padding:18px 16px;color:#f5f7fa;box-shadow:0 24px 60px rgba(0,0,0,.95);box-sizing:border-box;">
+
+<script>(function(){function openTrust(){var m=document.getElementById('rkTrustModal');if(!m)return;m.classList.remove('hidden');m.classList.add('rk-open');m.style.setProperty('display','flex','important');document.body.classList.add('rk-trust-lock');}function closeTrust(){var m=document.getElementById('rkTrustModal');if(!m)return;m.classList.remove('rk-open');m.style.setProperty('display','none','important');document.body.classList.remove('rk-trust-lock');}window.rkOpenTrustModal=openTrust;window.rkCloseTrustModal=closeTrust;document.addEventListener('click',function(e){var openBtn=e.target&&e.target.closest('#openTrustModalBtn,[data-open-trust]');if(openBtn){e.preventDefault();e.stopPropagation();openTrust();return;}var m=document.getElementById('rkTrustModal');if(!m||!m.classList.contains('rk-open'))return;if(e.target===m||e.target.closest('#rkTrustModal button'))closeTrust();},true);})();</script>
+
+<div id="rkTrustModal" dir="rtl" onclick="if(event.target===this)window.__rkTrustClose()" style="display:none;position:fixed;top:0;left:0;width:100vw;height:100vh;z-index:2147483647;background:#040a16;align-items:center;justify-content:center;padding:16px;box-sizing:border-box;">
+  <div style="width:100%;max-width:480px;max-height:86vh;overflow-y:auto;background:#091426;border:1.5px solid #d4af37;border-radius:18px;padding:18px 16px;color:#f5f7fa;text-align:right;box-sizing:border-box;">
     <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;padding-bottom:10px;border-bottom:1px solid rgba(212,175,55,.35);">
-      <h3 style="margin:0;color:#e5c158;font-size:1.05rem;font-weight:700;">كيف نضمن حقك؟</h3>
-      <button type="button" onclick="document.getElementById('rkTrustModal').style.display='none';" aria-label="إغلاق" style="width:34px;height:34px;border-radius:9px;cursor:pointer;background:#10223e;color:#e5c158;border:1px solid rgba(212,175,55,.6);font-size:1rem;line-height:1;">✕</button>
+      <h3 style="margin:0;color:#e5c158;font-size:1.05rem;">كيف نضمن حقك؟</h3>
+      <button type="button" onclick="window.__rkTrustClose()" style="width:34px;height:34px;border-radius:9px;cursor:pointer;background:#10223e;color:#e5c158;border:1px solid rgba(212,175,55,.6);">✕</button>
     </div>
     <div style="display:flex;flex-direction:column;gap:10px;margin:14px 0 16px;">
       <div style="padding:12px 14px;border:1px solid rgba(212,175,55,.45);border-radius:12px;background:#0d1d37;">
-        <div style="color:#e5c158;font-weight:700;font-size:.95rem;">1. عينة مجانية للملفات الرقمية</div>
-        <div style="margin-top:5px;font-size:.89rem;line-height:1.55;color:#f5f7fa;">يمكنك قراءة أول صفحات من أي كتاب أو ملف PDF مجاناً قبل الدفع للتأكد من جودة التنسيق والمحتوى.</div>
+        <div style="color:#e5c158;font-weight:700;">1. عينة مجانية للملفات الرقمية</div>
+        <div style="margin-top:4px;font-size:.9rem;line-height:1.55;">يمكنك قراءة أول صفحات من أي كتاب أو ملف PDF مجاناً قبل الدفع للتأكد من جودة التنسيق والمحتوى.</div>
       </div>
       <div style="padding:12px 14px;border:1px solid rgba(212,175,55,.45);border-radius:12px;background:#0d1d37;">
-        <div style="color:#e5c158;font-weight:700;font-size:.95rem;">2. الدفع عند الاستلام (صنعاء)</div>
-        <div style="margin-top:5px;font-size:.89rem;line-height:1.55;color:#f5f7fa;">للمنتجات الملموسة داخل صنعاء: يصلك الطلب إلى موقعك وتعاينه بنفسك قبل دفع المبلغ.</div>
+        <div style="color:#e5c158;font-weight:700;">2. الدفع عند الاستلام (صنعاء)</div>
+        <div style="margin-top:4px;font-size:.9rem;line-height:1.55;">للمنتجات الملموسة داخل صنعاء: يصلك الطلب إلى موقعك وتعاينه بنفسك قبل دفع المبلغ.</div>
       </div>
       <div style="padding:12px 14px;border:1px solid rgba(212,175,55,.45);border-radius:12px;background:#0d1d37;">
-        <div style="color:#e5c158;font-weight:700;font-size:.95rem;">3. ضمان الاستبدال والاسترجاع</div>
-        <div style="margin-top:5px;font-size:.89rem;line-height:1.55;color:#f5f7fa;">في حال وجود أي خلل مصنعي أو عدم مطابقة للوصف، يحق لك الاستبدال خلال يوم واحد من تاريخ الاستلام.</div>
+        <div style="color:#e5c158;font-weight:700;">3. ضمان الاستبدال والاسترجاع</div>
+        <div style="margin-top:4px;font-size:.9rem;line-height:1.55;">في حال وجود أي خلل مصنعي أو عدم مطابقة للوصف، يحق لك الاستبدال خلال يوم واحد من تاريخ الاستلام.</div>
       </div>
     </div>
     <div style="display:flex;justify-content:flex-end;">
-      <button type="button" onclick="document.getElementById('rkTrustModal').style.display='none';" style="padding:9px 22px;border-radius:10px;border:none;background:#d4af37;color:#081122;font-weight:700;font-size:.92rem;cursor:pointer;">حسناً</button>
+      <button type="button" onclick="window.__rkTrustClose()" style="padding:9px 22px;border-radius:10px;border:none;background:#d4af37;color:#081122;font-weight:700;cursor:pointer;">حسناً</button>
     </div>
   </div>
 </div>
-<script>(function(){function openTrust(){var m=document.getElementById('rkTrustModal');if(!m)return;m.classList.remove('hidden');m.classList.add('rk-open');m.style.setProperty('display','flex','important');document.body.classList.add('rk-trust-lock');}function closeTrust(){var m=document.getElementById('rkTrustModal');if(!m)return;m.classList.remove('rk-open');m.style.setProperty('display','none','important');document.body.classList.remove('rk-trust-lock');}window.rkOpenTrustModal=openTrust;window.rkCloseTrustModal=closeTrust;document.addEventListener('click',function(e){var openBtn=e.target&&e.target.closest('#openTrustModalBtn,[data-open-trust]');if(openBtn){e.preventDefault();e.stopPropagation();openTrust();return;}var m=document.getElementById('rkTrustModal');if(!m||!m.classList.contains('rk-open'))return;if(e.target===m||e.target.closest('#rkTrustModal button'))closeTrust();},true);})();</script>
-<script id="rk-trust-fix-js">
-(function(){
-  function openM(e){ if(e){ e.preventDefault(); e.stopImmediatePropagation(); } var m=document.getElementById('rkTrustModal'); if(!m)return; m.classList.remove('hidden'); m.classList.add('rk-open'); m.style.setProperty('display','flex','important'); document.body.classList.add('rk-trust-lock'); }
-  function closeM(e){ if(e){ e.preventDefault(); e.stopImmediatePropagation(); } var m=document.getElementById('rkTrustModal'); if(!m)return; m.classList.remove('rk-open'); m.style.setProperty('display','none','important'); document.body.classList.remove('rk-trust-lock'); }
-  function bind(){
-    document.querySelectorAll('#openTrustModalBtn,[data-open-trust]').forEach(function(b){ b.onclick = openM; });
-    var m=document.getElementById('rkTrustModal');
-    if(m){ m.onclick = function(e){ if(e.target===m) closeM(e); }; m.querySelectorAll('button').forEach(function(btn){ btn.onclick = closeM; }); }
-  }
-  document.addEventListener('click', function(e){
-    var t = e.target && e.target.closest('#openTrustModalBtn,[data-open-trust]');
-    if(t){ openM(e); return; }
-    var m = document.getElementById('rkTrustModal');
-    if(m && m.classList.contains('rk-open') && (e.target===m || e.target.closest('#rkTrustModal button'))){ closeM(e); }
-  }, true);
-  if(document.readyState==='loading') document.addEventListener('DOMContentLoaded', bind); else bind();
-})();
+<script>
+window.__rkTrustOpen=function(){var m=document.getElementById('rkTrustModal');if(!m)return;m.classList.remove('hidden');m.style.setProperty('display','flex','important');};
+window.__rkTrustClose=function(){var m=document.getElementById('rkTrustModal');if(!m)return;m.style.setProperty('display','none','important');};
+document.addEventListener('click',function(e){var b=e.target&&e.target.closest('#openTrustModalBtn');if(b){e.preventDefault();e.stopPropagation();window.__rkTrustOpen();}},true);
 </script>
 </body>
 </html>
