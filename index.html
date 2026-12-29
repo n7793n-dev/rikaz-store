@@ -5099,6 +5099,28 @@ document.addEventListener('touchend',function(e){
   }
 })();
 </script>
+<script id="rk-share-btn-fix">
+(function(){
+  function paintShare(){
+    document.querySelectorAll('article.card a, article.card button').forEach(function(el){
+      var txt = (el.textContent || '').trim();
+      var cls = (el.className || '').toLowerCase();
+      if (txt.indexOf('مشاركة') !== -1 || cls.indexOf('share') !== -1) {
+        el.style.setProperty('background', '#1f6f4a', 'important');
+        el.style.setProperty('background-image', 'none', 'important');
+        el.style.setProperty('color', '#ffffff', 'important');
+        el.style.setProperty('border', '1px solid rgba(255, 255, 255, 0.16)', 'important');
+        el.style.setProperty('box-shadow', 'none', 'important');
+      }
+    });
+  }
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', function(){ paintShare(); setTimeout(paintShare, 500); setTimeout(paintShare, 1600); });
+  } else {
+    paintShare(); setTimeout(paintShare, 500); setTimeout(paintShare, 1600);
+  }
+})();
+</script>
 </body>
 <style id="rk-final-lock">
   body article.card, body .product-card, body .card-box {
