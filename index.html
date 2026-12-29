@@ -4796,28 +4796,43 @@ document.addEventListener('touchend',function(e){
   }, true);
 })();</script>
 
+
+<div id="rkTrustModal" class="modal-bg hidden" dir="rtl" onclick="if(event.target===this)this.classList.add('hidden')">
+  <div class="modal" style="max-width:520px;width:92%;margin:auto;text-align:right;">
+    <div class="modal-head" style="display:flex;align-items:center;justify-content:space-between;gap:12px;">
+      <h3 style="margin:0;">الثقة وضمان الحقوق — كيف نضمن حقك؟</h3>
+      <button type="button" onclick="document.getElementById('rkTrustModal').classList.add('hidden')" aria-label="إغلاق" style="padding:4px 10px;border-radius:8px;cursor:pointer;">✕</button>
+    </div>
+    <div style="display:grid;gap:10px;margin:14px 0;">
+      <div style="padding:12px 14px;border:1px solid rgba(212,175,55,.4);border-radius:12px;background:rgba(255,255,255,.02);">
+        <strong>1. عينة مجانية للملفات الرقمية</strong>
+        <div style="margin-top:4px;font-size:.93em;opacity:.92;">يمكنك قراءة أول صفحات من أي كتاب أو ملف PDF مجاناً قبل الدفع للتأكد من جودة التنسيق والمحتوى.</div>
+      </div>
+      <div style="padding:12px 14px;border:1px solid rgba(212,175,55,.4);border-radius:12px;background:rgba(255,255,255,.02);">
+        <strong>2. الدفع عند الاستلام (صنعاء)</strong>
+        <div style="margin-top:4px;font-size:.93em;opacity:.92;">للمنتجات الملموسة داخل صنعاء: يصلك الطلب إلى موقعك وتعاينه بنفسك قبل دفع المبلغ.</div>
+      </div>
+      <div style="padding:12px 14px;border:1px solid rgba(212,175,55,.4);border-radius:12px;background:rgba(255,255,255,.02);">
+        <strong>3. ضمان الاستبدال والاسترجاع</strong>
+        <div style="margin-top:4px;font-size:.93em;opacity:.92;">في حال وجود أي خلل مصنعي أو عدم مطابقة للوصف، يحق لك الاستبدال خلال يوم واحد من تاريخ الاستلام (ويتحمل العميل رسوم الشحن خارج صنعاء إلا في حال وجود خلل مصنعي أو عدم مطابقة للوصف).</div>
+      </div>
+    </div>
+    <div style="display:flex;gap:8px;flex-wrap:wrap;justify-content:space-between;">
+      <a href="#trustSection" onclick="document.getElementById('rkTrustModal').classList.add('hidden')" class="btn btn-outline" style="text-decoration:none;">التفاصيل الكاملة في الصفحة</a>
+      <button type="button" class="btn btn-gold" onclick="document.getElementById('rkTrustModal').classList.add('hidden')">حسناً</button>
+    </div>
+  </div>
+</div>
 <script>
 (function(){
-  const btn = document.getElementById('openTrustModalBtn');
-  const modal = document.getElementById('infoModal');
-  if (!btn || !modal) return;
-  btn.addEventListener('click', function(e){
-    e.preventDefault();
-    const body = modal.querySelector('.modal-body, .modal-content, [id$="Content"]') || modal;
-    const title = modal.querySelector('h2, h3, .modal-title');
-    if (title) title.textContent = 'كيف نضمن حقك؟';
-    const box = modal.querySelector('#rk-trust-modal-body') || document.createElement('div');
-    box.id = 'rk-trust-modal-body';
-    box.style.cssText = 'display:grid;gap:10px;margin:10px 0;text-align:right;';
-    box.innerHTML = `
-      <div style="padding:10px 12px;border:1px solid rgba(212,175,55,.35);border-radius:10px;"><strong>الدفع عند الاستلام:</strong> متاح داخل صنعاء عند استلام الطلب يداً بيد.</div>
-      <div style="padding:10px 12px;border:1px solid rgba(212,175,55,.35);border-radius:10px;"><strong>معاينة قبل الدفع:</strong> عينة مجانية للكتب الرقمية (PDF) قبل التحويل.</div>
-      <div style="padding:10px 12px;border:1px solid rgba(212,175,55,.35);border-radius:10px;"><strong>الاستبدال والضمان:</strong> استبدال خلال يوم واحد من تاريخ الاستلام (ويتحمل العميل رسوم الشحن خارج صنعاء إلا في حال وجود خلل مصنعي أو عدم مطابقة للوصف).</div>
-      <a href="#trustSection" onclick="document.getElementById('infoModal').classList.add('hidden')" style="display:inline-block;text-align:center;padding:8px 12px;border-radius:8px;border:1px solid rgba(212,175,55,.6);text-decoration:none;">عرض التفاصيل الكاملة في الصفحة</a>
-    `;
-    if (!box.parentNode) body.appendChild(box);
-    modal.classList.remove('hidden');
-  });
+  var btn = document.getElementById('openTrustModalBtn');
+  if (btn) {
+    btn.addEventListener('click', function(e){
+      e.preventDefault();
+      var m = document.getElementById('rkTrustModal');
+      if (m) m.classList.remove('hidden');
+    });
+  }
 })();
 </script>
 
