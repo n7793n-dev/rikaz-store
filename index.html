@@ -5075,6 +5075,55 @@ document.addEventListener('touchend',function(e){
   setTimeout(run, 400); setTimeout(run, 1500); setTimeout(run, 3500);
 })();
 </script>
+<style id="rk-card-tone-sync">
+  article.card,
+  article.card .card-body,
+  article.card .media-wrap,
+  article.card .img-wrap,
+  article.card .card-media {
+    background: #0e1626 !important;
+    background-image: none !important;
+  }
+  article.card {
+    border: 1px solid rgba(255, 255, 255, 0.14) !important;
+    border-radius: 14px !important;
+    box-shadow: none !important;
+  }
+  article.card .card-actions,
+  article.card .actions-row {
+    border: none !important;
+    outline: none !important;
+    box-shadow: none !important;
+    background: transparent !important;
+  }
+</style>
+<script id="rk-card-tone-js">
+(function(){
+  function syncTone(){
+    document.querySelectorAll('article.card').forEach(function(card){
+      card.style.setProperty('background', '#0e1626', 'important');
+      card.style.setProperty('border', '1px solid rgba(255,255,255,0.14)', 'important');
+      card.style.setProperty('border-radius', '14px', 'important');
+      card.style.setProperty('box-shadow', 'none', 'important');
+      card.querySelectorAll('.card-body, .card-actions, .actions-row, .media-wrap, .img-wrap, .card-media').forEach(function(box){
+        var isActions = box.classList.contains('card-actions') || box.classList.contains('actions-row');
+        box.style.setProperty('background', isActions ? 'transparent' : '#0e1626', 'important');
+        box.style.setProperty('border', 'none', 'important');
+        box.style.setProperty('outline', 'none', 'important');
+        box.style.setProperty('box-shadow', 'none', 'important');
+      });
+    });
+  }
+  var obs = new MutationObserver(syncTone);
+  if (document.body) obs.observe(document.body, { childList: true, subtree: true });
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', function(){ syncTone(); obs.observe(document.body, { childList: true, subtree: true }); });
+  } else {
+    syncTone();
+  }
+  setTimeout(syncTone, 400); setTimeout(syncTone, 1500);
+})();
+</script>
 </body>
 <style id="rk-final-lock">
   body article.card, body .product-card, body .card-box {
