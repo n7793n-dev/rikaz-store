@@ -1059,12 +1059,13 @@ img[src=""], img:not([src]) { opacity: 0; }
 <style id="rk-card-polish">
   .rk-badge-undefined, [data-badge="undefined"], [data-badge="null"] { display: none !important; }
   .product-card, .card, .card-box, .product-modal-body { box-shadow: none !important; }
-  .card .card-body > *, .card .card-body * { box-shadow: none !important; }
-  .card .card-body > div, .card .card-body > p, .card .card-body > h2, .card .card-body > h3,
-  .card .card-meta, .card .card-title, .card .card-desc, .card .price-box, .card .price-row {
-    border: none !important;
+  .card .card-body, .card .card-body * { box-shadow: none !important; }
+  .card .card-body :not(.btn):not(button):not(a):not(.card-badge):not(.badge) {
+    border-left: none !important;
+    border-right: none !important;
+    border-top: none !important;
+    border-bottom: none !important;
     outline: none !important;
-    background-image: none !important;
   }
   .card-actions, .rk-flex-wrap-8 { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
   .card-actions .btn, .rk-flex-wrap-8 .btn { flex: 1 1 auto; min-width: 110px; border-radius: 10px; }
