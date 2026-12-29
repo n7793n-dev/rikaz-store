@@ -1013,6 +1013,23 @@ img[src=""], img:not([src]) { opacity: 0; }
 <title>متجر ركاز اليمن | تسوق الآن</title>
 <meta name="description" content="متجر ركاز في اليمن - تصفح أحدث المنتجات والعروض واطلب بسهولة.">
 <link rel="canonical" href="https://rikaz-ye.vercel.app/">
+<style id="rk-navy-gold-guard">
+  :root, body, .rk-theme, [data-theme] {
+    --bg: #0b162a !important;
+    --surface: #10203c !important;
+    --gold: #d4af37 !important;
+    --accent: #d4af37 !important;
+  }
+  body { background-color: #0b162a !important; color: #f5f7fa !important; }
+  [data-rk-action="toggle-palette"], .customer-palette-btn, #customerPaletteModal, .rikaz-palette-backdrop { display: none !important; }
+</style>
+<script>
+  try {
+    Object.keys(localStorage).forEach(function(k){
+      if(/theme|palette|color|rk_/i.test(k) && !/cart/i.test(k)) localStorage.removeItem(k);
+    });
+  } catch(e){}
+</script>
 </head>
 <body>
 <h1 class="rk-seo-h1">متجر ركاز</h1><!-- RIKAZ_H1_SEO -->
@@ -1049,7 +1066,7 @@ img[src=""], img:not([src]) { opacity: 0; }
       <h2>تسوق بثقة ووضوح، واطلب مباشرة عبر واتساب</h2>
       <p>منتجات منتقاة، كتب ورقية ورقمية PDF، وإلكترونيات بأسعار واضحة بالريال اليمني مع عينة مجانية قبل الدفع للملفات الرقمية.</p>
       <div class="hero-btns">
-        <a href="#catalogSection" class="btn btn-accent">تصفح المنتجات</a>
+        
         <button type="button" id="openTrustModalBtn" class="btn btn-outline">كيف نضمن حقك؟</button>
         <a href="#checkoutForm" data-direct-wa="1" target="_blank" rel="noopener noreferrer" class="btn btn-wa">تواصل عبر واتساب</a>
         <a href="https://instagram.com/rikaz.ye" target="_blank" rel="noopener noreferrer" class="btn btn-ig">تواصل عبر إنستغرام</a>
