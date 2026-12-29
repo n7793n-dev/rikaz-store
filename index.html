@@ -4956,34 +4956,6 @@ document.addEventListener('touchend',function(e){
     border-radius: 14px !important;
   }
 </style>
-<script id="rk-dom-border-clean">
-(function(){
-  function clean(){
-    document.querySelectorAll('article.card .card-body *, .footer-links *').forEach(function(el){
-      if (el.closest('.card-actions')) {
-        if (el.matches('a, button, .btn, .btn-outline')) {
-          el.style.setProperty('border', 'none', 'important');
-          el.style.setProperty('outline', 'none', 'important');
-          el.style.setProperty('box-shadow', 'none', 'important');
-        }
-        return;
-      }
-      el.style.setProperty('border', 'none', 'important');
-      el.style.setProperty('outline', 'none', 'important');
-      el.style.setProperty('box-shadow', 'none', 'important');
-    });
-    document.querySelectorAll('article.card, .product-card, .card-box').forEach(function(card){
-      card.style.setProperty('border', '1px solid rgba(212, 175, 55, 0.45)', 'important');
-      card.style.setProperty('border-radius', '14px', 'important');
-    });
-  }
-  if (document.readyState === 'loading') {
-    document.addEventListener('DOMContentLoaded', function(){ clean(); setTimeout(clean, 300); setTimeout(clean, 1200); });
-  } else {
-    clean(); setTimeout(clean, 300); setTimeout(clean, 1200);
-  }
-})();
-</script>
 <style id="rk-red-green-theme">
   article.card .card-actions a,
   article.card .card-actions button,
@@ -5050,75 +5022,57 @@ document.addEventListener('touchend',function(e){
     background: transparent !important;
   }
 </style>
-<script id="rk-exact-reference-js">
+<script id="rk-unified-theme-fix">
 (function(){
-  function applyExact(){
-    document.querySelectorAll('article.card').forEach(function(card){
-      card.querySelectorAll('a, button').forEach(function(el){
-        var txt = (el.textContent || '').trim();
-        var href = (el.getAttribute('href') || '').toLowerCase();
-        var cls = (el.className || '').toLowerCase();
-        if (href.indexOf('wa') !== -1 || href.indexOf('whatsapp') !== -1 || cls.indexOf('wa') !== -1 || txt.indexOf('واتساب') !== -1) {
-          var isInquiry = txt.indexOf('استفسار') !== -1;
-          el.style.setProperty('background', isInquiry ? '#25b865' : '#1f6f4a', 'important');
-          el.style.setProperty('color', isInquiry ? '#0b192c' : '#ffffff', 'important');
-          el.style.setProperty('border', 'none', 'important');
-          el.style.setProperty('box-shadow', 'none', 'important');
-        } else if (href.indexOf('instagram') !== -1 || cls.indexOf('ig') !== -1 || txt.indexOf('إنستغرام') !== -1 || txt.indexOf('انستغرام') !== -1) {
-          var isInquiryIg = txt.indexOf('استفسار') !== -1;
-          el.style.setProperty('background', isInquiryIg ? '#d92b52' : '#8b1e3f', 'important');
-          el.style.setProperty('color', '#ffffff', 'important');
-          el.style.setProperty('border', 'none', 'important');
-          el.style.setProperty('box-shadow', 'none', 'important');
-        } else if (txt.indexOf('للسلة') !== -1 || cls.indexOf('add') !== -1) {
-          el.style.setProperty('background', '#182238', 'important');
-          el.style.setProperty('color', '#f3f4f6', 'important');
-          el.style.setProperty('border', 'none', 'important');
-          el.style.setProperty('box-shadow', 'none', 'important');
-        }
-      });
-    });
-    document.querySelectorAll('.filters button, .filter-btn, .chip, [class*="filter"] button').forEach(function(btn){
-      var t = (btn.textContent || '').trim();
-      var active = btn.classList.contains('active') || btn.getAttribute('aria-pressed') === 'true' || t === 'الكل';
-      if (active) {
-        btn.style.setProperty('background', '#d4af37', 'important');
-        btn.style.setProperty('color', '#0b1320', 'important');
-        btn.style.setProperty('border', '1px solid #d4af37', 'important');
-      } else {
-        btn.style.setProperty('background', '#111827', 'important');
-        btn.style.setProperty('color', '#e5e7eb', 'important');
-        btn.style.setProperty('border', '1px solid rgba(255,255,255,0.14)', 'important');
-      }
-    });
-  }
-  if (document.readyState === 'loading') {
-    document.addEventListener('DOMContentLoaded', function(){ applyExact(); setTimeout(applyExact, 500); setTimeout(applyExact, 1600); });
-  } else {
-    applyExact(); setTimeout(applyExact, 500); setTimeout(applyExact, 1600);
-  }
-})();
-</script>
-<script id="rk-share-btn-fix">
-(function(){
-  function paintShare(){
-    document.querySelectorAll('article.card a, article.card button').forEach(function(el){
-      var txt = (el.textContent || '').trim();
+  function run(){
+    // 1) Share buttons (inside or near cards) -> green/burgundy matching palette
+    document.querySelectorAll('a, button').forEach(function(el){
+      var txt = (el.textContent || '').replace(/\s+/g, ' ').trim();
       var cls = (el.className || '').toLowerCase();
-      if (txt.indexOf('مشاركة') !== -1 || cls.indexOf('share') !== -1) {
+      var href = (el.getAttribute('href') || '').toLowerCase();
+      if (cls.indexOf('share') !== -1 || txt.indexOf('مشار') !== -1) {
         el.style.setProperty('background', '#1f6f4a', 'important');
         el.style.setProperty('background-image', 'none', 'important');
         el.style.setProperty('color', '#ffffff', 'important');
-        el.style.setProperty('border', '1px solid rgba(255, 255, 255, 0.16)', 'important');
+        el.style.setProperty('border', '1px solid rgba(255,255,255,0.18)', 'important');
+        el.style.setProperty('box-shadow', 'none', 'important');
+        return;
+      }
+      if (!el.closest('article.card')) return;
+      if (href.indexOf('wa') !== -1 || cls.indexOf('wa') !== -1 || txt.indexOf('واتساب') !== -1) {
+        var isInq = txt.indexOf('استفسار') !== -1;
+        el.style.setProperty('background', isInq ? '#25b865' : '#1f6f4a', 'important');
+        el.style.setProperty('color', isInq ? '#0b192c' : '#ffffff', 'important');
+        el.style.setProperty('border', 'none', 'important');
+        el.style.setProperty('box-shadow', 'none', 'important');
+      } else if (href.indexOf('instagram') !== -1 || cls.indexOf('ig') !== -1 || txt.indexOf('ستغرام') !== -1) {
+        var isInqIg = txt.indexOf('استفسار') !== -1;
+        el.style.setProperty('background', isInqIg ? '#d92b52' : '#8b1e3f', 'important');
+        el.style.setProperty('color', '#ffffff', 'important');
+        el.style.setProperty('border', 'none', 'important');
         el.style.setProperty('box-shadow', 'none', 'important');
       }
     });
+    // 2) Clean inner card borders while keeping outer card frame
+    document.querySelectorAll('article.card .card-body *, .footer-links *').forEach(function(el){
+      if (el.closest('.card-actions')) return;
+      el.style.setProperty('border', 'none', 'important');
+      el.style.setProperty('outline', 'none', 'important');
+      el.style.setProperty('box-shadow', 'none', 'important');
+    });
+    document.querySelectorAll('article.card').forEach(function(card){
+      card.style.setProperty('border', '1px solid rgba(212,175,55,0.45)', 'important');
+      card.style.setProperty('border-radius', '14px', 'important');
+    });
   }
+  var obs = new MutationObserver(function(){ run(); });
+  if (document.body) obs.observe(document.body, { childList: true, subtree: true });
   if (document.readyState === 'loading') {
-    document.addEventListener('DOMContentLoaded', function(){ paintShare(); setTimeout(paintShare, 500); setTimeout(paintShare, 1600); });
+    document.addEventListener('DOMContentLoaded', function(){ run(); obs.observe(document.body, { childList: true, subtree: true }); });
   } else {
-    paintShare(); setTimeout(paintShare, 500); setTimeout(paintShare, 1600);
+    run();
   }
+  setTimeout(run, 400); setTimeout(run, 1500); setTimeout(run, 3500);
 })();
 </script>
 </body>
