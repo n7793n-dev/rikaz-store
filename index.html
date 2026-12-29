@@ -4836,5 +4836,65 @@ document.addEventListener('touchend',function(e){
   </div>
 </div>
 
+<script id="rk-trust-loc-ctrl">
+(function(){
+  function getModal(){ return document.getElementById('rkTrustModal'); }
+  function closeTrust(){
+    var m = getModal();
+    if(!m) return;
+    m.removeAttribute('data-open');
+    m.setAttribute('data-closed', '1');
+    m.classList.add('hidden');
+    m.classList.remove('rk-open');
+    m.style.setProperty('display', 'none', 'important');
+  }
+  function openTrust(){
+    var m = getModal();
+    if(!m) return;
+    m.removeAttribute('data-closed');
+    m.setAttribute('data-open', '1');
+    m.classList.remove('hidden');
+    m.classList.add('rk-open');
+    m.style.setProperty('display', 'flex', 'important');
+  }
+  window.__rkTrustOpen = openTrust;
+  window.__rkTrustClose = closeTrust;
+  window.rkOpenTrustModal = openTrust;
+  window.rkCloseTrustModal = closeTrust;
+
+  function bind(){
+    closeTrust();
+    var btn = document.getElementById('openTrustModalBtn');
+    if(btn && !btn.dataset.rkTrustBound){
+      btn.dataset.rkTrustBound = '1';
+      btn.removeAttribute('onclick');
+      btn.addEventListener('click', function(e){
+        e.preventDefault();
+        openTrust();
+      });
+    }
+  }
+
+  if(document.readyState === 'loading'){
+    document.addEventListener('DOMContentLoaded', bind);
+  } else {
+    bind();
+  }
+
+  document.addEventListener('click', function(e){
+    var t = e.target;
+    if(!t) return;
+    if(t.closest('#openTrustModalBtn,[data-open-trust]')){
+      e.preventDefault();
+      openTrust();
+      return;
+    }
+    if(t.closest('#rkTrustCloseX,#rkTrustCloseOk') || t.id === 'rkTrustModal'){
+      e.preventDefault();
+      closeTrust();
+    }
+  });
+})();
+</script>
 </body>
 </html>
