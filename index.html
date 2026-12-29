@@ -1059,19 +1059,26 @@ img[src=""], img:not([src]) { opacity: 0; }
 <style id="rk-card-polish">
   .rk-badge-undefined, [data-badge="undefined"], [data-badge="null"] { display: none !important; }
   .product-card, .card, .card-box, .product-modal-body { box-shadow: none !important; }
+  .card, .card-box { border: 1px solid rgba(212, 175, 55, 0.45) !important; border-radius: 14px !important; }
   .card .card-body, .card .card-body * { box-shadow: none !important; }
-  .card .card-body :not(.btn):not(button):not(a):not(.card-badge):not(.badge) {
-    border-left: none !important;
-    border-right: none !important;
-    border-top: none !important;
-    border-bottom: none !important;
+  .card .card-body :not(.btn):not(button):not(a):not(.card-badge):not(.badge),
+  footer a, .footer a, .rk-footer a {
+    border: none !important;
     outline: none !important;
+    box-shadow: none !important;
+    background-image: none !important;
   }
   .card-actions, .rk-flex-wrap-8 { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
   .card-actions .btn, .rk-flex-wrap-8 .btn { flex: 1 1 auto; min-width: 110px; border-radius: 10px; }
   .card .rk-inq-row, .card .inquiry-row, .card [class*="inq"] {
     border-color: rgba(212, 175, 55, 0.35) !important;
     gap: 8px !important;
+  }
+  .rk-size-hint {
+    font-size: 12px;
+    color: #e5d28a;
+    margin: 4px 0 8px;
+    opacity: 0.92;
   }
 </style>
 
@@ -4929,6 +4936,36 @@ document.addEventListener('touchend',function(e){
   new MutationObserver(function(muts){
     muts.forEach(function(m){
       m.addedNodes.forEach(function(n){ if(n.nodeType === 1) cleanUndef(n); });
+    });
+  }).observe(document.documentElement, { childList: true, subtree: true });
+})();
+</script>
+
+
+<script id="rk-size-hint-guard">
+(function(){
+  function addSizeHints(root){
+    if(!root || !root.querySelectorAll) return;
+    root.querySelectorAll(".card").forEach(function(card){
+      if(card.querySelector(".rk-size-hint")) return;
+      var txt = (card.textContent || "");
+      if(/ملابس|فستان|S,\s*M,\s*L/i.test(txt)){
+        var target = card.querySelector(".card-actions, .rk-flex-wrap-8") || card.querySelector(".card-body");
+        if(target){
+          var note = document.createElement("div");
+          note.className = "rk-size-hint";
+          note.textContent = "تنبيه المقاس: راجع ملاءمة القصة قبل الطلب أو اسألنا عبر واتساب.";
+          target.parentNode.insertBefore(note, target);
+        }
+      }
+    });
+  }
+  if(document.readyState === "loading"){
+    document.addEventListener("DOMContentLoaded", function(){ addSizeHints(document); });
+  } else { addSizeHints(document); }
+  new MutationObserver(function(muts){
+    muts.forEach(function(m){
+      m.addedNodes.forEach(function(n){ if(n.nodeType === 1) addSizeHints(n); });
     });
   }).observe(document.documentElement, { childList: true, subtree: true });
 })();
