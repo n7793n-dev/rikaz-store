@@ -4682,7 +4682,7 @@ document.addEventListener('touchend',function(e){
       if (card.closest('#rkQuickPaletteBox')) return;
       card.style.setProperty('background', surface, 'important');
       card.style.setProperty('color', text, 'important');
-      card.style.setProperty('border-color', border, 'important');
+      /* border-color lock disabled */
       card.querySelectorAll('h1,h2,h3,h4,p,span,div').forEach(function(el){
         if (!el.closest('button,a')) el.style.setProperty('color', text, 'important');
       });
@@ -4956,6 +4956,27 @@ document.addEventListener('touchend',function(e){
     border-radius: 14px !important;
   }
 </style>
+<script id="rk-dom-border-clean">
+(function(){
+  function clean(){
+    document.querySelectorAll('article.card .card-body *, .footer-links *').forEach(function(el){
+      if (el.closest('.card-actions')) return;
+      el.style.setProperty('border', 'none', 'important');
+      el.style.setProperty('outline', 'none', 'important');
+      el.style.setProperty('box-shadow', 'none', 'important');
+    });
+    document.querySelectorAll('article.card, .product-card, .card-box').forEach(function(card){
+      card.style.setProperty('border', '1px solid rgba(212, 175, 55, 0.45)', 'important');
+      card.style.setProperty('border-radius', '14px', 'important');
+    });
+  }
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', function(){ clean(); setTimeout(clean, 300); setTimeout(clean, 1200); });
+  } else {
+    clean(); setTimeout(clean, 300); setTimeout(clean, 1200);
+  }
+})();
+</script>
 </body>
 <style id="rk-final-lock">
   body article.card, body .product-card, body .card-box {
