@@ -1888,7 +1888,7 @@ function renderProducts() {
           <article class="card">
             <div class="card-media ${isBook ? 'book-rect' : ''} rk-auto-237196" data-detail="${p.id}">
               ${renderCardMedia(p)}
-              ${p.badge ? `<span class="card-badge">${escapeHtml(p.badge)}</span>` : ''}
+              ${(p.badge && !['undefined','null',''].includes(String(p.badge).trim().toLowerCase())) ? `<span class="card-badge">${escapeHtml(p.badge)}</span>` : ''}
               ${pct > 0 ? `<span class="discount-badge">خصم ${pct}%</span>` : ''}
               ${soldOut ? `<div class="soldout-overlay">نفدت الكمية</div>` : ''}
               <button type="button" data-wish="${p.id}" class="wish-btn rk-auto-bd4dba">${wished ? '♥' : '♡'}</button>
