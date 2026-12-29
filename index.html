@@ -4742,18 +4742,44 @@ document.addEventListener('touchend',function(e){
     </div>
   </div>
 </div>
+<div id="rkTrustModal" class="modal-bg hidden" dir="rtl" onclick="if(event.target===this)this.classList.add('hidden')">
+  <div class="modal" style="max-width:520px;width:92%;margin:auto;text-align:right;">
+    <div class="modal-head" style="display:flex;align-items:center;justify-content:space-between;gap:12px;">
+      <h3 style="margin:0;">الثقة وضمان الحقوق — كيف نضمن حقك؟</h3>
+      <button type="button" onclick="document.getElementById('rkTrustModal').classList.add('hidden')" aria-label="إغلاق" style="padding:4px 10px;border-radius:8px;cursor:pointer;">✕</button>
+    </div>
+    <p style="margin:8px 0 12px;font-size:.95em;opacity:.9;">وضوح كامل قبل الطلب وبعده لتشتري وأنت مطمئن</p>
+    <div style="display:grid;gap:10px;margin:10px 0 14px;">
+      <div style="padding:12px 14px;border:1px solid rgba(212,175,55,.4);border-radius:12px;background:rgba(255,255,255,.02);">
+        <strong>1. عينة مجانية للملفات الرقمية</strong>
+        <div style="margin-top:4px;font-size:.93em;opacity:.92;">يمكنك قراءة أول صفحات من أي كتاب أو ملف PDF مجاناً قبل الدفع للتأكد من جودة التنسيق والمحتوى.</div>
+      </div>
+      <div style="padding:12px 14px;border:1px solid rgba(212,175,55,.4);border-radius:12px;background:rgba(255,255,255,.02);">
+        <strong>2. الدفع عند الاستلام (صنعاء)</strong>
+        <div style="margin-top:4px;font-size:.93em;opacity:.92;">للمنتجات الملموسة داخل صنعاء: يصلك الطلب إلى موقعك وتعاينه بنفسك قبل دفع المبلغ.</div>
+      </div>
+      <div style="padding:12px 14px;border:1px solid rgba(212,175,55,.4);border-radius:12px;background:rgba(255,255,255,.02);">
+        <strong>3. ضمان الاستبدال والاسترجاع</strong>
+        <div style="margin-top:4px;font-size:.93em;opacity:.92;">في حال وجود أي خلل مصنعي أو عدم مطابقة للوصف، يحق لك الاستبدال خلال يوم واحد من تاريخ الاستلام.</div>
+      </div>
+    </div>
+    <div style="display:flex;justify-content:flex-end;">
+      <button type="button" class="btn btn-gold" onclick="document.getElementById('rkTrustModal').classList.add('hidden')">حسناً</button>
+    </div>
+  </div>
+</div>
 <script>
 (function(){
-  var btn = document.getElementById('openTrustModalBtn');
-  if (btn) {
-    btn.addEventListener('click', function(e){
-      e.preventDefault();
-      var m = document.getElementById('rkTrustModal');
-      if (m) m.classList.remove('hidden');
-    });
+  function openTrust(e){
+    if(e) e.preventDefault();
+    var m = document.getElementById('rkTrustModal');
+    if(m) m.classList.remove('hidden');
   }
+  document.addEventListener('click', function(e){
+    var t = e.target && e.target.closest('#openTrustModalBtn');
+    if(t) openTrust(e);
+  });
 })();
 </script>
-
 </body>
 </html>
