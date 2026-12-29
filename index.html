@@ -4985,54 +4985,49 @@ document.addEventListener('touchend',function(e){
 })();
 </script>
 <style id="rk-red-green-theme">
-  /* Buttons inside product cards: Red/Burgundy (Instagram) & Green (WhatsApp) */
-  article.card .card-actions a[href*="instagram"],
-  article.card .card-actions button[data-channel*="ig"],
-  article.card .btn-ig,
-  article.card .btn-ig-card {
-    background: #8b1e3f !important;
+  article.card .card-actions a,
+  article.card .card-actions button,
+  article.card [class*="wa"],
+  article.card [data-channel*="wa"] {
     background-image: none !important;
-    color: #ffffff !important;
-    border: none !important;
-    box-shadow: none !important;
-  }
-  article.card .card-actions a[href*="wa.me"],
-  article.card .card-actions a[href*="whatsapp"],
-  article.card .card-actions button[data-channel*="wa"],
-  article.card .btn-wa {
-    background: #1f6f4a !important;
-    background-image: none !important;
-    color: #ffffff !important;
-    border: none !important;
-    box-shadow: none !important;
-  }
-  /* Inquiry / CTA buttons row at bottom of card */
-  article.card a[href*="instagram"].btn-inquiry,
-  article.card button.btn-inquiry-ig,
-  article.card .inquiry-ig {
-    background: #d92b52 !important;
-    background-image: none !important;
-    color: #ffffff !important;
-    border: none !important;
-  }
-  article.card a[href*="wa.me"].btn-inquiry,
-  article.card a[href*="whatsapp"].btn-inquiry,
-  article.card button.btn-inquiry-wa,
-  article.card .inquiry-wa {
-    background: #25b865 !important;
-    background-image: none !important;
-    color: #0b192c !important;
-    border: none !important;
-  }
-  /* Keep cart/add button clean dark without harsh gold ring */
-  article.card .add-btn,
-  article.card .btn-add {
-    background: #182238 !important;
-    color: #f3f4f6 !important;
-    border: none !important;
-    box-shadow: none !important;
   }
 </style>
+<script id="rk-red-green-apply">
+(function(){
+  function paint(){
+    document.querySelectorAll('article.card').forEach(function(card){
+      card.querySelectorAll('a, button').forEach(function(el){
+        var txt = (el.textContent || '').trim();
+        var href = (el.getAttribute('href') || '').toLowerCase();
+        var cls = (el.className || '').toLowerCase();
+        if (href.indexOf('wa') !== -1 || href.indexOf('whatsapp') !== -1 || cls.indexOf('wa') !== -1 || txt.indexOf('واتساب') !== -1) {
+          var isInquiry = txt.indexOf('استفسار') !== -1;
+          el.style.setProperty('background', isInquiry ? '#25b865' : '#1f6f4a', 'important');
+          el.style.setProperty('color', isInquiry ? '#0b192c' : '#ffffff', 'important');
+          el.style.setProperty('border', 'none', 'important');
+          el.style.setProperty('box-shadow', 'none', 'important');
+        } else if (href.indexOf('instagram') !== -1 || cls.indexOf('ig') !== -1 || txt.indexOf('إنستغرام') !== -1 || txt.indexOf('انستغرام') !== -1) {
+          var isInquiryIg = txt.indexOf('استفسار') !== -1;
+          el.style.setProperty('background', isInquiryIg ? '#d92b52' : '#8b1e3f', 'important');
+          el.style.setProperty('color', '#ffffff', 'important');
+          el.style.setProperty('border', 'none', 'important');
+          el.style.setProperty('box-shadow', 'none', 'important');
+        } else if (txt.indexOf('للسلة') !== -1 || cls.indexOf('add') !== -1) {
+          el.style.setProperty('background', '#182238', 'important');
+          el.style.setProperty('color', '#f3f4f6', 'important');
+          el.style.setProperty('border', 'none', 'important');
+          el.style.setProperty('box-shadow', 'none', 'important');
+        }
+      });
+    });
+  }
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', function(){ paint(); setTimeout(paint, 500); setTimeout(paint, 1600); });
+  } else {
+    paint(); setTimeout(paint, 500); setTimeout(paint, 1600);
+  }
+})();
+</script>
 </body>
 <style id="rk-final-lock">
   body article.card, body .product-card, body .card-box {
