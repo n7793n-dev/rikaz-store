@@ -1014,12 +1014,12 @@ img[src=""], img:not([src]) { opacity: 0; }
 <meta name="description" content="متجر ركاز في اليمن - تصفح أحدث المنتجات والعروض واطلب بسهولة.">
 <link rel="canonical" href="https://rikaz-ye.vercel.app/">
 
+
 <style id="rk-trust-hard-fix">
-  #rkTrustModal { position: fixed !important; inset: 0 !important; width: 100vw !important; height: 100dvh !important; z-index: 2147483647 !important; isolation: isolate !important; background: #040a16 !important; background-color: #040a16 !important; opacity: 1 !important; align-items: center !important; justify-content: center !important; padding: 16px !important; overflow-y: auto !important; box-sizing: border-box !important; }
-  #rkTrustModal::before { content: "" !important; position: fixed !important; inset: 0 !important; background: #040a16 !important; z-index: -1 !important; }
+  #rkTrustModal { position: fixed !important; inset: 0 !important; width: 100vw !important; height: 100dvh !important; z-index: 2147483647 !important; background: #040a16 !important; opacity: 1 !important; align-items: center !important; justify-content: center !important; padding: 16px !important; overflow-y: auto !important; box-sizing: border-box !important; }
   #rkTrustModal:not(.rk-open) { display: none !important; }
   #rkTrustModal.rk-open { display: flex !important; }
-  #rkTrustModal > div { position: relative !important; z-index: 1 !important; background: #091426 !important; background-color: #091426 !important; opacity: 1 !important; border: 1.5px solid #d4af37 !important; border-radius: 18px !important; width: 100% !important; max-width: 480px !important; max-height: 86dvh !important; overflow-y: auto !important; box-sizing: border-box !important; }
+  #rkTrustModal > div { position: relative !important; background: #091426 !important; opacity: 1 !important; border: 1.5px solid #d4af37 !important; border-radius: 18px !important; width: 100% !important; max-width: 480px !important; max-height: 86dvh !important; overflow-y: auto !important; box-sizing: border-box !important; }
   body.rk-trust-lock { overflow: hidden !important; }
 </style>
 </head>
@@ -4818,5 +4818,23 @@ window.addEventListener('DOMContentLoaded', function(){
   </div>
 </div>
 <script>(function(){function openTrust(){var m=document.getElementById('rkTrustModal');if(!m)return;m.classList.remove('hidden');m.classList.add('rk-open');m.style.setProperty('display','flex','important');document.body.classList.add('rk-trust-lock');}function closeTrust(){var m=document.getElementById('rkTrustModal');if(!m)return;m.classList.remove('rk-open');m.style.setProperty('display','none','important');document.body.classList.remove('rk-trust-lock');}window.rkOpenTrustModal=openTrust;window.rkCloseTrustModal=closeTrust;document.addEventListener('click',function(e){var openBtn=e.target&&e.target.closest('#openTrustModalBtn,[data-open-trust]');if(openBtn){e.preventDefault();e.stopPropagation();openTrust();return;}var m=document.getElementById('rkTrustModal');if(!m||!m.classList.contains('rk-open'))return;if(e.target===m||e.target.closest('#rkTrustModal button'))closeTrust();},true);})();</script>
+<script id="rk-trust-fix-js">
+(function(){
+  function openM(e){ if(e){ e.preventDefault(); e.stopImmediatePropagation(); } var m=document.getElementById('rkTrustModal'); if(!m)return; m.classList.remove('hidden'); m.classList.add('rk-open'); m.style.setProperty('display','flex','important'); document.body.classList.add('rk-trust-lock'); }
+  function closeM(e){ if(e){ e.preventDefault(); e.stopImmediatePropagation(); } var m=document.getElementById('rkTrustModal'); if(!m)return; m.classList.remove('rk-open'); m.style.setProperty('display','none','important'); document.body.classList.remove('rk-trust-lock'); }
+  function bind(){
+    document.querySelectorAll('#openTrustModalBtn,[data-open-trust]').forEach(function(b){ b.onclick = openM; });
+    var m=document.getElementById('rkTrustModal');
+    if(m){ m.onclick = function(e){ if(e.target===m) closeM(e); }; m.querySelectorAll('button').forEach(function(btn){ btn.onclick = closeM; }); }
+  }
+  document.addEventListener('click', function(e){
+    var t = e.target && e.target.closest('#openTrustModalBtn,[data-open-trust]');
+    if(t){ openM(e); return; }
+    var m = document.getElementById('rkTrustModal');
+    if(m && m.classList.contains('rk-open') && (e.target===m || e.target.closest('#rkTrustModal button'))){ closeM(e); }
+  }, true);
+  if(document.readyState==='loading') document.addEventListener('DOMContentLoaded', bind); else bind();
+})();
+</script>
 </body>
 </html>
