@@ -4888,9 +4888,7 @@ document.addEventListener('click',function(e){var b=e.target&&e.target.closest('
 </div>
 <script id="rk-trust-loc-ctrl">
 (function(){
-  var allowOpen = false;
   function closeTrust(){
-    allowOpen = false;
     var m = document.getElementById('rkTrustModal');
     if(!m) return;
     m.removeAttribute('data-open');
@@ -4899,7 +4897,6 @@ document.addEventListener('click',function(e){var b=e.target&&e.target.closest('
     m.style.setProperty('display', 'none', 'important');
   }
   function openTrust(){
-    if(!allowOpen) return;
     var m = document.getElementById('rkTrustModal');
     if(!m) return;
     m.removeAttribute('data-closed');
@@ -4907,23 +4904,26 @@ document.addEventListener('click',function(e){var b=e.target&&e.target.closest('
     m.classList.remove('hidden');
     m.style.setProperty('display', 'flex', 'important');
   }
-  closeTrust();
-  window.addEventListener('DOMContentLoaded', closeTrust);
-  window.addEventListener('load', closeTrust);
-  window.__rkTrustOpen = function(){ allowOpen = true; openTrust(); };
+  window.__rkTrustOpen = openTrust;
   window.__rkTrustClose = closeTrust;
+  window.addEventListener('DOMContentLoaded', function(){
+    closeTrust();
+    var btn = document.getElementById('openTrustModalBtn');
+    if(btn){
+      btn.onclick = function(ev){ ev.preventDefault(); openTrust(); };
+    }
+  });
   document.addEventListener('click', function(e){
     var t = e.target;
-    if(t && t.closest('#openTrustModalBtn,[data-open-trust]')){
+    if(!t) return;
+    if(t.closest('#openTrustModalBtn,[data-open-trust]') || (t.textContent && t.textContent.indexOf('كيف نضمن حقك') !== -1 && t.closest('button,a'))){
       e.preventDefault();
-      e.stopImmediatePropagation();
-      allowOpen = true;
       openTrust();
-    } else if(t && (t.id === 'rkTrustCloseX' || t.id === 'rkTrustCloseOk' || t.id === 'rkTrustModal')){
+    } else if(t.id === 'rkTrustCloseX' || t.id === 'rkTrustCloseOk' || t.id === 'rkTrustModal'){
       e.preventDefault();
       closeTrust();
     }
-  }, true);
+  }, false);
 })();
 </script>
 </body></html>';
