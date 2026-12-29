@@ -5028,6 +5028,69 @@ document.addEventListener('touchend',function(e){
   }
 })();
 </script>
+<style id="rk-full-sync-theme">
+  /* Unify filter pills, active states, sort select, and badges with red/green palette */
+  .filters button, .filter-btn, .chip, .tab-btn,
+  [class*="filter"] button, [class*="category"] button,
+  select.sort-select, .sort-box select {
+    background: #142138 !important;
+    color: #f3f4f6 !important;
+    border: 1px solid rgba(255, 255, 255, 0.14) !important;
+    box-shadow: none !important;
+  }
+  .filters button.active, .filter-btn.active, .chip.active,
+  [class*="filter"] button.active, [aria-pressed="true"] {
+    background: #8b1e3f !important;
+    color: #ffffff !important;
+    border-color: #8b1e3f !important;
+  }
+  article.card .badge, article.card .card-badge, .new-badge {
+    background: #1f6f4a !important;
+    color: #ffffff !important;
+    border: none !important;
+  }
+  /* Remove leftover double-frame around card-actions container */
+  article.card .card-actions {
+    border: none !important;
+    outline: none !important;
+    box-shadow: none !important;
+    background: transparent !important;
+  }
+</style>
+<script id="rk-full-sync-js">
+(function(){
+  function syncUI(){
+    var activeFilterTexts = ['الكل'];
+    document.querySelectorAll('button, a, select').forEach(function(el){
+      if (el.closest('article.card')) return;
+      var t = (el.textContent || '').trim();
+      var isFilter = el.closest('.filters, .filter-bar, .categories, [class*="filter"], [class*="sort"]');
+      if (!isFilter && el.tagName !== 'SELECT') return;
+      if (el.tagName === 'SELECT') {
+        el.style.setProperty('background', '#142138', 'important');
+        el.style.setProperty('color', '#f3f4f6', 'important');
+        el.style.setProperty('border', '1px solid rgba(255,255,255,0.16)', 'important');
+        return;
+      }
+      var isActive = el.classList.contains('active') || el.getAttribute('aria-pressed') === 'true' || activeFilterTexts.indexOf(t) !== -1;
+      el.style.setProperty('background', isActive ? '#8b1e3f' : '#142138', 'important');
+      el.style.setProperty('color', '#ffffff', 'important');
+      el.style.setProperty('border', isActive ? '1px solid #a8244d' : '1px solid rgba(255,255,255,0.14)', 'important');
+      el.style.setProperty('box-shadow', 'none', 'important');
+    });
+    document.querySelectorAll('article.card .card-actions').forEach(function(box){
+      box.style.setProperty('border', 'none', 'important');
+      box.style.setProperty('outline', 'none', 'important');
+      box.style.setProperty('box-shadow', 'none', 'important');
+    });
+  }
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', function(){ syncUI(); setTimeout(syncUI, 500); setTimeout(syncUI, 1600); });
+  } else {
+    syncUI(); setTimeout(syncUI, 500); setTimeout(syncUI, 1600);
+  }
+})();
+</script>
 </body>
 <style id="rk-final-lock">
   body article.card, body .product-card, body .card-box {
