@@ -4811,20 +4811,7 @@ document.addEventListener('click', function(e){
   }
 }, true);
 </script>
-<script>
-window.addEventListener('DOMContentLoaded', function(){
-  var m = document.getElementById('rkTrustModal');
-  if(!m) return;
-  document.querySelectorAll('#openTrustModalBtn, [data-open-trust]').forEach(function(b){
-    b.addEventListener('click', function(ev){
-      ev.preventDefault(); ev.stopPropagation();
-      m.classList.remove('hidden');
-      m.style.setProperty('display', 'flex', 'important');
-      m.style.setProperty('z-index', '2147483647', 'important');
-    }, true);
-  });
-});
-</script>
+
 
 
 
@@ -4865,6 +4852,7 @@ document.addEventListener('click',function(e){var b=e.target&&e.target.closest('
 </div>
 <script id="rk-trust-loc-ctrl">
 (function(){
+  var userClicked = false;
   function modal(){ return document.getElementById('rkTrustModal'); }
   function closeTrust(){
     var m = modal();
@@ -4886,13 +4874,25 @@ document.addEventListener('click',function(e){var b=e.target&&e.target.closest('
     m.classList.add('rk-open');
     m.style.setProperty('display', 'flex', 'important');
   }
-  window.__rkTrustOpen = openTrust;
+  window.__rkTrustOpen = function(){ if(userClicked) openTrust(); };
   window.__rkTrustClose = closeTrust;
-  window.rkOpenTrustModal = openTrust;
+  window.rkOpenTrustModal = function(){ userClicked = true; openTrust(); };
   window.rkCloseTrustModal = closeTrust;
 
   closeTrust();
-  document.addEventListener('DOMContentLoaded', closeTrust);
+  document.addEventListener('DOMContentLoaded', function(){
+    closeTrust();
+    var btn = document.getElementById('openTrustModalBtn');
+    if(btn){
+      btn.removeAttribute('onclick');
+      btn.addEventListener('click', function(ev){
+        ev.preventDefault();
+        ev.stopImmediatePropagation();
+        userClicked = true;
+        openTrust();
+      }, true);
+    }
+  });
 
   document.addEventListener('click', function(e){
     var t = e.target;
@@ -4900,12 +4900,14 @@ document.addEventListener('click',function(e){var b=e.target&&e.target.closest('
     if(t.closest('#openTrustModalBtn,[data-open-trust]')){
       e.preventDefault();
       e.stopImmediatePropagation();
+      userClicked = true;
       openTrust();
       return;
     }
     if(t.closest('#rkTrustCloseX,#rkTrustCloseOk') || t.id === 'rkTrustModal'){
       e.preventDefault();
       e.stopImmediatePropagation();
+      userClicked = false;
       closeTrust();
     }
   }, true);
