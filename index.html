@@ -4826,33 +4826,9 @@ window.addEventListener('DOMContentLoaded', function(){
 });
 </script>
 
-<script>(function(){function openTrust(){var m=document.getElementById('rkTrustModal');if(!m)return;m.classList.remove('hidden');m.classList.add('rk-open');m.style.setProperty('display','flex','important');document.body.classList.add('rk-trust-lock');}function closeTrust(){var m=document.getElementById('rkTrustModal');if(!m)return;m.classList.remove('rk-open');m.style.setProperty('display','none','important');document.body.classList.remove('rk-trust-lock');}window.rkOpenTrustModal=openTrust;window.rkCloseTrustModal=closeTrust;document.addEventListener('click',function(e){var openBtn=e.target&&e.target.closest('#openTrustModalBtn,[data-open-trust]');if(openBtn){e.preventDefault();e.stopPropagation();openTrust();return;}var m=document.getElementById('rkTrustModal');if(!m||!m.classList.contains('rk-open'))return;if(e.target===m||e.target.closest('#rkTrustModal button'))closeTrust();},true);})();</script>
 
-<div id="rkTrustModal" dir="rtl" data-closed="1" class="hidden" style="display:none;">
-  <div style="width:100%;max-width:480px;max-height:86vh;overflow-y:auto;background:#091426;border:1.5px solid #d4af37;border-radius:18px;padding:18px 16px;color:#f5f7fa;text-align:right;box-sizing:border-box;">
-    <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;padding-bottom:10px;border-bottom:1px solid rgba(212,175,55,.35);">
-      <h3 style="margin:0;color:#e5c158;font-size:1.05rem;">كيف نضمن حقك؟</h3>
-      <button type="button" onclick="window.__rkTrustClose()" style="width:34px;height:34px;border-radius:9px;cursor:pointer;background:#10223e;color:#e5c158;border:1px solid rgba(212,175,55,.6);">✕</button>
-    </div>
-    <div style="display:flex;flex-direction:column;gap:10px;margin:14px 0 16px;">
-      <div style="padding:12px 14px;border:1px solid rgba(212,175,55,.45);border-radius:12px;background:#0d1d37;">
-        <div style="color:#e5c158;font-weight:700;">1. عينة مجانية للملفات الرقمية</div>
-        <div style="margin-top:4px;font-size:.9rem;line-height:1.55;">يمكنك قراءة أول صفحات من أي كتاب أو ملف PDF مجاناً قبل الدفع للتأكد من جودة التنسيق والمحتوى.</div>
-      </div>
-      <div style="padding:12px 14px;border:1px solid rgba(212,175,55,.45);border-radius:12px;background:#0d1d37;">
-        <div style="color:#e5c158;font-weight:700;">2. الدفع عند الاستلام (صنعاء)</div>
-        <div style="margin-top:4px;font-size:.9rem;line-height:1.55;">للمنتجات الملموسة داخل صنعاء: يصلك الطلب إلى موقعك وتعاينه بنفسك قبل دفع المبلغ.</div>
-      </div>
-      <div style="padding:12px 14px;border:1px solid rgba(212,175,55,.45);border-radius:12px;background:#0d1d37;">
-        <div style="color:#e5c158;font-weight:700;">3. ضمان الاستبدال والاسترجاع</div>
-        <div style="margin-top:4px;font-size:.9rem;line-height:1.55;">في حال وجود أي خلل مصنعي أو عدم مطابقة للوصف، يحق لك الاستبدال خلال يوم واحد من تاريخ الاستلام.</div>
-      </div>
-    </div>
-    <div style="display:flex;justify-content:flex-end;">
-      <button type="button" onclick="window.__rkTrustClose()" style="padding:9px 22px;border-radius:10px;border:none;background:#d4af37;color:#081122;font-weight:700;cursor:pointer;">حسناً</button>
-    </div>
-  </div>
-</div>
+
+
 <script>
 window.__rkTrustOpen=function(){var m=document.getElementById('rkTrustModal');if(!m)return;m.classList.remove('hidden');m.style.setProperty('display','flex','important');};
 window.__rkTrustClose=function(){var m=document.getElementById('rkTrustModal');if(!m)return;m.style.setProperty('display','none','important');};
@@ -4861,7 +4837,8 @@ document.addEventListener('click',function(e){var b=e.target&&e.target.closest('
 
 
 
-<div id="rkTrustModal" dir="rtl" data-closed="1" style="display:none;">
+
+<div id="rkTrustModal" dir="rtl" data-closed="1" class="hidden" style="display:none;">
   <div>
     <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;padding-bottom:12px;border-bottom:1px solid rgba(212,175,55,.35);">
       <h3 style="margin:0;color:#e5c158;font-size:1.08rem;">كيف نضمن حقك؟</h3>
