@@ -4755,27 +4755,43 @@ document.addEventListener('touchend',function(e){
 })();
 </script>
 
-<div id="rkTrustModal" class="modal-bg hidden" dir="rtl" onclick="if(event.target===this)this.classList.add('hidden')">
-  <div class="modal" style="max-width:520px;width:92%;margin:auto;text-align:right;">
-    <div style="display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:10px;">
-      <h3 style="margin:0;">كيف نضمن حقك؟</h3>
-      <button type="button" onclick="document.getElementById('rkTrustModal').classList.add('hidden')">✕</button>
+
+<div id="rkTrustModal" dir="rtl" onclick="if(event.target===this)this.style.display='none';" style="display:none;position:fixed;inset:0;z-index:2147483647;background:rgba(0,0,0,.78);align-items:center;justify-content:center;padding:16px;">
+  <div style="max-width:520px;width:100%;max-height:88vh;overflow:auto;text-align:right;background:#0b162a;border:1px solid rgba(212,175,55,.75);border-radius:16px;padding:18px;color:#f5f7fa;box-shadow:0 20px 50px rgba(0,0,0,.65);">
+    <div style="display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:8px;">
+      <h3 style="margin:0;color:#d4af37;font-size:1.06rem;">كيف نضمن حقك؟</h3>
+      <button type="button" onclick="document.getElementById('rkTrustModal').style.display='none';" style="padding:4px 10px;border-radius:8px;cursor:pointer;background:transparent;color:#d4af37;border:1px solid rgba(212,175,55,.55);">✕</button>
     </div>
     <div style="display:grid;gap:10px;margin:10px 0 14px;">
-      <div style="padding:12px 14px;border:1px solid rgba(212,175,55,.4);border-radius:12px;">
-        <strong>1. عينة مجانية للملفات الرقمية</strong>
-        <div style="margin-top:4px;">يمكنك قراءة أول صفحات من أي كتاب أو ملف PDF مجاناً قبل الدفع للتأكد من جودة التنسيق والمحتوى.</div>
+      <div style="padding:12px 14px;border:1px solid rgba(212,175,55,.45);border-radius:12px;background:rgba(255,255,255,.03);">
+        <strong style="color:#d4af37;">1. عينة مجانية للملفات الرقمية</strong>
+        <div style="margin-top:4px;font-size:.92rem;">يمكنك قراءة أول صفحات من أي كتاب أو ملف PDF مجاناً قبل الدفع للتأكد من جودة التنسيق والمحتوى.</div>
       </div>
-      <div style="padding:12px 14px;border:1px solid rgba(212,175,55,.4);border-radius:12px;">
-        <strong>2. الدفع عند الاستلام (صنعاء)</strong>
-        <div style="margin-top:4px;">للمنتجات الملموسة داخل صنعاء: يصلك الطلب إلى موقعك وتعاينه بنفسك قبل دفع المبلغ.</div>
+      <div style="padding:12px 14px;border:1px solid rgba(212,175,55,.45);border-radius:12px;background:rgba(255,255,255,.03);">
+        <strong style="color:#d4af37;">2. الدفع عند الاستلام (صنعاء)</strong>
+        <div style="margin-top:4px;font-size:.92rem;">للمنتجات الملموسة داخل صنعاء: يصلك الطلب إلى موقعك وتعاينه بنفسك قبل دفع المبلغ.</div>
       </div>
-      <div style="padding:12px 14px;border:1px solid rgba(212,175,55,.4);border-radius:12px;">
-        <strong>3. ضمان الاستبدال والاسترجاع</strong>
-        <div style="margin-top:4px;">في حال وجود أي خلل مصنعي أو عدم مطابقة للوصف، يحق لك الاستبدال خلال يوم واحد من تاريخ الاستلام.</div>
+      <div style="padding:12px 14px;border:1px solid rgba(212,175,55,.45);border-radius:12px;background:rgba(255,255,255,.03);">
+        <strong style="color:#d4af37;">3. ضمان الاستبدال والاسترجاع</strong>
+        <div style="margin-top:4px;font-size:.92rem;">في حال وجود أي خلل مصنعي أو عدم مطابقة للوصف، يحق لك الاستبدال خلال يوم واحد من تاريخ الاستلام.</div>
       </div>
+    </div>
+    <div style="display:flex;justify-content:flex-end;">
+      <button type="button" onclick="document.getElementById('rkTrustModal').style.display='none';" style="padding:8px 18px;border-radius:10px;border:none;background:#d4af37;color:#0b162a;font-weight:700;cursor:pointer;">حسناً</button>
     </div>
   </div>
 </div>
+<script>
+document.addEventListener('click', function(e){
+  var el = e.target && e.target.closest('#openTrustModalBtn, button, a');
+  if(!el) return;
+  if(el.id === 'openTrustModalBtn' || (el.textContent || '').indexOf('كيف نضمن حقك') !== -1){
+    e.preventDefault();
+    e.stopImmediatePropagation();
+    var m = document.getElementById('rkTrustModal');
+    if(m) m.style.display = 'flex';
+  }
+}, true);
+</script>
 </body>
 </html>
