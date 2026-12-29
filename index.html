@@ -5028,28 +5028,21 @@ document.addEventListener('touchend',function(e){
   }
 })();
 </script>
-<style id="rk-full-sync-theme">
-  /* Unify filter pills, active states, sort select, and badges with red/green palette */
-  .filters button, .filter-btn, .chip, .tab-btn,
-  [class*="filter"] button, [class*="category"] button,
-  select.sort-select, .sort-box select {
-    background: #142138 !important;
-    color: #f3f4f6 !important;
-    border: 1px solid rgba(255, 255, 255, 0.14) !important;
-    box-shadow: none !important;
-  }
+<style id="rk-exact-reference">
+  /* Keep active filter pill & primary hero CTA gold like 229503 */
   .filters button.active, .filter-btn.active, .chip.active,
   [class*="filter"] button.active, [aria-pressed="true"] {
-    background: #8b1e3f !important;
-    color: #ffffff !important;
-    border-color: #8b1e3f !important;
+    background: #d4af37 !important;
+    color: #0b1320 !important;
+    border-color: #d4af37 !important;
+    font-weight: 700 !important;
   }
+  /* Keep card badges dark/clean and remove extra double box around card-actions */
   article.card .badge, article.card .card-badge, .new-badge {
-    background: #1f6f4a !important;
-    color: #ffffff !important;
-    border: none !important;
+    background: #141c2b !important;
+    color: #f3f4f6 !important;
+    border: 1px solid rgba(212, 175, 55, 0.35) !important;
   }
-  /* Remove leftover double-frame around card-actions container */
   article.card .card-actions {
     border: none !important;
     outline: none !important;
@@ -5057,37 +5050,52 @@ document.addEventListener('touchend',function(e){
     background: transparent !important;
   }
 </style>
-<script id="rk-full-sync-js">
+<script id="rk-exact-reference-js">
 (function(){
-  function syncUI(){
-    var activeFilterTexts = ['الكل'];
-    document.querySelectorAll('button, a, select').forEach(function(el){
-      if (el.closest('article.card')) return;
-      var t = (el.textContent || '').trim();
-      var isFilter = el.closest('.filters, .filter-bar, .categories, [class*="filter"], [class*="sort"]');
-      if (!isFilter && el.tagName !== 'SELECT') return;
-      if (el.tagName === 'SELECT') {
-        el.style.setProperty('background', '#142138', 'important');
-        el.style.setProperty('color', '#f3f4f6', 'important');
-        el.style.setProperty('border', '1px solid rgba(255,255,255,0.16)', 'important');
-        return;
-      }
-      var isActive = el.classList.contains('active') || el.getAttribute('aria-pressed') === 'true' || activeFilterTexts.indexOf(t) !== -1;
-      el.style.setProperty('background', isActive ? '#8b1e3f' : '#142138', 'important');
-      el.style.setProperty('color', '#ffffff', 'important');
-      el.style.setProperty('border', isActive ? '1px solid #a8244d' : '1px solid rgba(255,255,255,0.14)', 'important');
-      el.style.setProperty('box-shadow', 'none', 'important');
+  function applyExact(){
+    document.querySelectorAll('article.card').forEach(function(card){
+      card.querySelectorAll('a, button').forEach(function(el){
+        var txt = (el.textContent || '').trim();
+        var href = (el.getAttribute('href') || '').toLowerCase();
+        var cls = (el.className || '').toLowerCase();
+        if (href.indexOf('wa') !== -1 || href.indexOf('whatsapp') !== -1 || cls.indexOf('wa') !== -1 || txt.indexOf('واتساب') !== -1) {
+          var isInquiry = txt.indexOf('استفسار') !== -1;
+          el.style.setProperty('background', isInquiry ? '#25b865' : '#1f6f4a', 'important');
+          el.style.setProperty('color', isInquiry ? '#0b192c' : '#ffffff', 'important');
+          el.style.setProperty('border', 'none', 'important');
+          el.style.setProperty('box-shadow', 'none', 'important');
+        } else if (href.indexOf('instagram') !== -1 || cls.indexOf('ig') !== -1 || txt.indexOf('إنستغرام') !== -1 || txt.indexOf('انستغرام') !== -1) {
+          var isInquiryIg = txt.indexOf('استفسار') !== -1;
+          el.style.setProperty('background', isInquiryIg ? '#d92b52' : '#8b1e3f', 'important');
+          el.style.setProperty('color', '#ffffff', 'important');
+          el.style.setProperty('border', 'none', 'important');
+          el.style.setProperty('box-shadow', 'none', 'important');
+        } else if (txt.indexOf('للسلة') !== -1 || cls.indexOf('add') !== -1) {
+          el.style.setProperty('background', '#182238', 'important');
+          el.style.setProperty('color', '#f3f4f6', 'important');
+          el.style.setProperty('border', 'none', 'important');
+          el.style.setProperty('box-shadow', 'none', 'important');
+        }
+      });
     });
-    document.querySelectorAll('article.card .card-actions').forEach(function(box){
-      box.style.setProperty('border', 'none', 'important');
-      box.style.setProperty('outline', 'none', 'important');
-      box.style.setProperty('box-shadow', 'none', 'important');
+    document.querySelectorAll('.filters button, .filter-btn, .chip, [class*="filter"] button').forEach(function(btn){
+      var t = (btn.textContent || '').trim();
+      var active = btn.classList.contains('active') || btn.getAttribute('aria-pressed') === 'true' || t === 'الكل';
+      if (active) {
+        btn.style.setProperty('background', '#d4af37', 'important');
+        btn.style.setProperty('color', '#0b1320', 'important');
+        btn.style.setProperty('border', '1px solid #d4af37', 'important');
+      } else {
+        btn.style.setProperty('background', '#111827', 'important');
+        btn.style.setProperty('color', '#e5e7eb', 'important');
+        btn.style.setProperty('border', '1px solid rgba(255,255,255,0.14)', 'important');
+      }
     });
   }
   if (document.readyState === 'loading') {
-    document.addEventListener('DOMContentLoaded', function(){ syncUI(); setTimeout(syncUI, 500); setTimeout(syncUI, 1600); });
+    document.addEventListener('DOMContentLoaded', function(){ applyExact(); setTimeout(applyExact, 500); setTimeout(applyExact, 1600); });
   } else {
-    syncUI(); setTimeout(syncUI, 500); setTimeout(syncUI, 1600);
+    applyExact(); setTimeout(applyExact, 500); setTimeout(applyExact, 1600);
   }
 })();
 </script>
