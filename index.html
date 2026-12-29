@@ -4819,5 +4819,40 @@ window.__rkTrustOpen=function(){var m=document.getElementById('rkTrustModal');if
 window.__rkTrustClose=function(){var m=document.getElementById('rkTrustModal');if(!m)return;m.style.setProperty('display','none','important');};
 document.addEventListener('click',function(e){var b=e.target&&e.target.closest('#openTrustModalBtn');if(b){e.preventDefault();e.stopPropagation();window.__rkTrustOpen();}},true);
 </script>
+<script id="rk-trust-force-opaque">
+(function(){
+  function hideBg(hide){
+    var m = document.getElementById('rkTrustModal');
+    Array.from(document.body.children).forEach(function(el){
+      if(el === m || el.tagName === 'SCRIPT' || el.tagName === 'STYLE') return;
+      if(hide){
+        el.dataset.rkPrevVis = el.style.visibility || '';
+        el.style.visibility = 'hidden';
+      } else if('rkPrevVis' in el.dataset){
+        el.style.visibility = el.dataset.rkPrevVis;
+        delete el.dataset.rkPrevVis;
+      }
+    });
+  }
+  var origOpen = window.__rkTrustOpen;
+  window.__rkTrustOpen = function(){
+    if(origOpen) origOpen();
+    var m = document.getElementById('rkTrustModal');
+    if(m){
+      m.style.setProperty('background', '#040a16', 'important');
+      m.style.setProperty('background-color', '#040a16', 'important');
+      m.style.setProperty('opacity', '1', 'important');
+      m.style.setProperty('display', 'flex', 'important');
+      m.style.setProperty('z-index', '2147483647', 'important');
+    }
+    hideBg(true);
+  };
+  var origClose = window.__rkTrustClose;
+  window.__rkTrustClose = function(){
+    if(origClose) origClose();
+    hideBg(false);
+  };
+})();
+</script>
 </body>
 </html>
