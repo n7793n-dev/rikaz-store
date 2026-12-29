@@ -4820,32 +4820,55 @@ window.__rkTrustClose=function(){var m=document.getElementById('rkTrustModal');i
 document.addEventListener('click',function(e){var b=e.target&&e.target.closest('#openTrustModalBtn');if(b){e.preventDefault();e.stopPropagation();window.__rkTrustOpen();}},true);
 </script>
 
-<script id="rk-trust-solo-mode">
+
+<script id="rk-trust-iframe-mode">
 (function(){
-  var saved = [];
-  function setSolo(on){
-    var m = document.getElementById('rkTrustModal');
-    if(!m) return;
-    if(on && saved.length === 0){
-      Array.from(document.body.children).forEach(function(el){
-        if(el === m || el.tagName === 'SCRIPT' || el.tagName === 'STYLE') return;
-        saved.push([el, el.style.display]);
-        el.style.display = 'none';
-      });
-      m.style.cssText = 'display:block !important;position:relative !important;width:100% !important;min-height:100vh !important;background:#071122 !important;padding:18px 14px !important;box-sizing:border-box !important;z-index:2147483647 !important;';
-      var box = m.firstElementChild;
-      if(box){
-        box.style.cssText = 'max-width:520px !important;margin:0 auto !important;background:#0b1830 !important;border:1.5px solid #d4af37 !important;border-radius:16px !important;padding:16px !important;color:#f5f7fa !important;box-sizing:border-box !important;';
-      }
-      window.scrollTo(0, 0);
-    } else if(!on){
-      saved.forEach(function(pair){ pair[0].style.display = pair[1]; });
-      saved = [];
-      m.style.display = 'none';
-    }
+  var DOC = '<!doctype html><html lang="ar" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><style>'
+    + 'html,body{margin:0;padding:16px;min-height:100%;background:#040a16;color:#f5f7fa;font-family:system-ui,-apple-system,sans-serif;box-sizing:border-box}'
+    + '.box{max-width:480px;margin:0 auto;background:#091426;border:1.5px solid #d4af37;border-radius:18px;padding:18px 16px;box-sizing:border-box}'
+    + '.top{display:flex;align-items:center;justify-content:space-between;padding-bottom:10px;border-bottom:1px solid rgba(212,175,55,.35)}'
+    + 'h3{margin:0;color:#e5c158;font-size:1.06rem}'
+    + '.x{width:34px;height:34px;border-radius:9px;border:1px solid rgba(212,175,55,.6);background:#10223e;color:#e5c158;font-size:1rem;cursor:pointer}'
+    + '.list{display:flex;flex-direction:column;gap:10px;margin:14px 0 16px}'
+    + '.card{padding:12px 14px;border:1px solid rgba(212,175,55,.45);border-radius:12px;background:#0d1d37}'
+    + '.t{color:#e5c158;font-weight:700;font-size:.95rem}'
+    + '.d{margin-top:5px;font-size:.89rem;line-height:1.55;color:#f5f7fa}'
+    + '.foot{display:flex;justify-content:flex-end}'
+    + '.ok{padding:9px 22px;border-radius:10px;border:none;background:#d4af37;color:#081122;font-weight:700;cursor:pointer}'
+    + '</style></head><body><div class="box"><div class="top"><h3>كيف نضمن حقك؟</h3><button class="x" onclick="parent.postMessage('rk-trust-close','*')">✕</button></div>'
+    + '<div class="list">'
+    + '<div class="card"><div class="t">1. عينة مجانية للملفات الرقمية</div><div class="d">يمكنك قراءة أول صفحات من أي كتاب أو ملف PDF مجاناً قبل الدفع للتأكد من جودة التنسيق والمحتوى.</div></div>'
+    + '<div class="card"><div class="t">2. الدفع عند الاستلام (صنعاء)</div><div class="d">للمنتجات الملموسة داخل صنعاء: يصلك الطلب إلى موقعك وتعاينه بنفسك قبل دفع المبلغ.</div></div>'
+    + '<div class="card"><div class="t">3. ضمان الاستبدال والاسترجاع</div><div class="d">في حال وجود أي خلل مصنعي أو عدم مطابقة للوصف، يحق لك الاستبدال خلال يوم واحد من تاريخ الاستلام.</div></div>'
+    + '</div><div class="foot"><button class="ok" onclick="parent.postMessage('rk-trust-close','*')">حسناً</button></div></div></body></html>';
+
+  function ensureFrame(){
+    var wrap = document.getElementById('rkTrustIframeWrap');
+    if(wrap) return wrap;
+    wrap = document.createElement('div');
+    wrap.id = 'rkTrustIframeWrap';
+    wrap.style.cssText = 'display:none;position:fixed;inset:0;z-index:2147483647;background:#040a16;';
+    var ifr = document.createElement('iframe');
+    ifr.srcdoc = DOC;
+    ifr.style.cssText = 'width:100%;height:100%;border:0;display:block;background:#040a16;';
+    wrap.appendChild(ifr);
+    document.documentElement.appendChild(wrap);
+    return wrap;
   }
-  window.__rkTrustOpen = function(){ setSolo(true); };
-  window.__rkTrustClose = function(){ setSolo(false); };
+
+  window.__rkTrustOpen = function(){
+    var w = ensureFrame();
+    w.style.display = 'block';
+    document.documentElement.style.overflow = 'hidden';
+  };
+  window.__rkTrustClose = function(){
+    var w = document.getElementById('rkTrustIframeWrap');
+    if(w) w.style.display = 'none';
+    document.documentElement.style.overflow = '';
+  };
+  window.addEventListener('message', function(e){
+    if(e && e.data === 'rk-trust-close') window.__rkTrustClose();
+  });
 })();
 </script>
 </body>
