@@ -5077,4 +5077,75 @@ document.addEventListener('touchend',function(e){
   [150, 500, 1200, 2500, 4500].forEach(function(ms){ setTimeout(lockAll, ms); });
 })();
 </script>
+<style id="rk-hero-clean-css">
+  section, .hero, .hero-card, .trust-box, .trust-strip, .guarantee-box, .about-box,
+  [class*="hero"], [class*="trust"], [class*="guarantee"], [class*="promise"] {
+    background: #101726 !important;
+    border-color: rgba(255,255,255,0.14) !important;
+    box-shadow: none !important;
+  }
+  .trust-badges a, .trust-badges span, .trust-pills span, .trust-pills a,
+  [class*="trust"] button, [class*="trust"] a, [class*="trust"] span,
+  .hero-actions a:not(.primary):not(.btn-gold), .hero-actions button:not(.primary):not(.btn-gold) {
+    background: #162033 !important;
+    color: #e5e7eb !important;
+    border: 1px solid rgba(212,175,55,0.45) !important;
+    box-shadow: none !important;
+  }
+  .hero-actions .primary, .hero-actions .btn-gold, [data-action="browse"] {
+    background: #d4af37 !important;
+    color: #0b1320 !important;
+    border: 1px solid #d4af37 !important;
+    font-weight: 700 !important;
+  }
+  article.card, .product-card {
+    background: #101726 !important;
+    border: 1px solid rgba(255,255,255,0.14) !important;
+    box-shadow: none !important;
+  }
+  .filters, .filters-wrap, .categories-wrap {
+    margin-bottom: 10px !important;
+  }
+</style>
+<script id="rk-hero-clean-js">
+(function(){
+  function cleanSections(){
+    var targets = document.querySelectorAll('section, header + div, main > div, .card, article, [class*="box"], [class*="strip"], [class*="hero"]');
+    targets.forEach(function(el){
+      if (el.closest('article.card') && el !== el.closest('article.card')) return;
+      var txt = (el.textContent || '');
+      var isHeroOrTrust = txt.indexOf('تسوق بثقة') !== -1 || txt.indexOf('عينة مجانية') !== -1 || txt.indexOf('الوضوح في الاختيار') !== -1 || txt.indexOf('الدفع عند الاستلام في صنعاء') !== -1;
+      if (isHeroOrTrust || el.matches('article.card, .product-card')) {
+        el.style.setProperty('border-color', 'rgba(255,255,255,0.14)', 'important');
+        el.style.setProperty('box-shadow', 'none', 'important');
+        if (!el.style.background) el.style.setProperty('background', '#101726', 'important');
+      }
+      el.querySelectorAll('a, button, span').forEach(function(ch){
+        var t = (ch.textContent || '').trim();
+        if (t.indexOf('تصفح المنتجات') !== -1) {
+          ch.style.setProperty('background', '#d4af37', 'important');
+          ch.style.setProperty('color', '#0b1320', 'important');
+          ch.style.setProperty('border', '1px solid #d4af37', 'important');
+        } else if (t.indexOf('كيف نضمن حقك') !== -1 || t.indexOf('ألوان الواجهة') !== -1) {
+          ch.style.setProperty('background', '#162033', 'important');
+          ch.style.setProperty('color', '#e5e7eb', 'important');
+          ch.style.setProperty('border', '1px solid rgba(255,255,255,0.18)', 'important');
+        } else if (t.indexOf('عينة مجانية') !== -1 || t.indexOf('الدفع عند الاستلام') !== -1 || t.indexOf('استبدال خلال يوم') !== -1 || t.indexOf('نرد عادة') !== -1) {
+          ch.style.setProperty('background', '#131c2e', 'important');
+          ch.style.setProperty('color', '#e5e7eb', 'important');
+          ch.style.setProperty('border', '1px solid rgba(255,255,255,0.14)', 'important');
+        }
+      });
+    });
+  }
+  var obs = new MutationObserver(cleanSections);
+  if (document.body) obs.observe(document.body, { childList: true, subtree: true });
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', function(){ cleanSections(); if (document.body) obs.observe(document.body, { childList: true, subtree: true }); });
+  } else {
+    cleanSections();
+  }
+  [200, 800, 2000].forEach(function(ms){ setTimeout(cleanSections, ms); });
+})();
+</script>
 </html>
