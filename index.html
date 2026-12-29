@@ -4755,5 +4755,27 @@ document.addEventListener('touchend',function(e){
 })();
 </script>
 
+<div id="rkTrustModal" class="modal-bg hidden" dir="rtl" onclick="if(event.target===this)this.classList.add('hidden')">
+  <div class="modal" style="max-width:520px;width:92%;margin:auto;text-align:right;">
+    <div style="display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:10px;">
+      <h3 style="margin:0;">كيف نضمن حقك؟</h3>
+      <button type="button" onclick="document.getElementById('rkTrustModal').classList.add('hidden')">✕</button>
+    </div>
+    <div style="display:grid;gap:10px;margin:10px 0 14px;">
+      <div style="padding:12px 14px;border:1px solid rgba(212,175,55,.4);border-radius:12px;">
+        <strong>1. عينة مجانية للملفات الرقمية</strong>
+        <div style="margin-top:4px;">يمكنك قراءة أول صفحات من أي كتاب أو ملف PDF مجاناً قبل الدفع للتأكد من جودة التنسيق والمحتوى.</div>
+      </div>
+      <div style="padding:12px 14px;border:1px solid rgba(212,175,55,.4);border-radius:12px;">
+        <strong>2. الدفع عند الاستلام (صنعاء)</strong>
+        <div style="margin-top:4px;">للمنتجات الملموسة داخل صنعاء: يصلك الطلب إلى موقعك وتعاينه بنفسك قبل دفع المبلغ.</div>
+      </div>
+      <div style="padding:12px 14px;border:1px solid rgba(212,175,55,.4);border-radius:12px;">
+        <strong>3. ضمان الاستبدال والاسترجاع</strong>
+        <div style="margin-top:4px;">في حال وجود أي خلل مصنعي أو عدم مطابقة للوصف، يحق لك الاستبدال خلال يوم واحد من تاريخ الاستلام.</div>
+      </div>
+    </div>
+  </div>
+</div>
 </body>
 </html>
