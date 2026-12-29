@@ -4865,21 +4865,25 @@ document.addEventListener('click',function(e){var b=e.target&&e.target.closest('
 </div>
 <script id="rk-trust-loc-ctrl">
 (function(){
-  function getModal(){ return document.getElementById('rkTrustModal'); }
+  function modal(){ return document.getElementById('rkTrustModal'); }
   function closeTrust(){
-    var m = getModal();
+    var m = modal();
     if(!m) return;
+    m.dataset.userOpened = '0';
     m.removeAttribute('data-open');
     m.setAttribute('data-closed', '1');
     m.classList.add('hidden');
+    m.classList.remove('rk-open');
     m.style.setProperty('display', 'none', 'important');
   }
   function openTrust(){
-    var m = getModal();
+    var m = modal();
     if(!m) return;
+    m.dataset.userOpened = '1';
     m.removeAttribute('data-closed');
     m.setAttribute('data-open', '1');
     m.classList.remove('hidden');
+    m.classList.add('rk-open');
     m.style.setProperty('display', 'flex', 'important');
   }
   window.__rkTrustOpen = openTrust;
@@ -4887,19 +4891,19 @@ document.addEventListener('click',function(e){var b=e.target&&e.target.closest('
   window.rkOpenTrustModal = openTrust;
   window.rkCloseTrustModal = closeTrust;
 
+  closeTrust();
   document.addEventListener('DOMContentLoaded', closeTrust);
 
   document.addEventListener('click', function(e){
     var t = e.target;
     if(!t) return;
-    var openBtn = t.closest('#openTrustModalBtn,[data-open-trust]');
-    if(openBtn){
+    if(t.closest('#openTrustModalBtn,[data-open-trust]')){
       e.preventDefault();
       e.stopImmediatePropagation();
       openTrust();
       return;
     }
-    if(t.id === 'rkTrustCloseX' || t.id === 'rkTrustCloseOk' || t.id === 'rkTrustModal'){
+    if(t.closest('#rkTrustCloseX,#rkTrustCloseOk') || t.id === 'rkTrustModal'){
       e.preventDefault();
       e.stopImmediatePropagation();
       closeTrust();
