@@ -1024,9 +1024,22 @@ img[src=""], img:not([src]) { opacity: 0; }
   }
 </style>
 <style id="rk-trust-loc-clone">
-  #rkTrustModal[data-open="1"] { position: fixed !important; inset: 0 !important; width: 100vw !important; height: 100vh !important; z-index: 2147483647 !important; display: flex !important; align-items: center !important; justify-content: center !important; padding: 16px !important; background: rgba(2, 6, 15, 0.88) !important; backdrop-filter: blur(4px) !important; box-sizing: border-box !important; }
-  #rkTrustModal.hidden, #rkTrustModal[data-closed="1"] {
+  #rkTrustModal {
     display: none !important;
+  }
+  #rkTrustModal[data-open="1"] {
+    position: fixed !important;
+    inset: 0 !important;
+    width: 100vw !important;
+    height: 100vh !important;
+    z-index: 2147483647 !important;
+    display: flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    padding: 16px !important;
+    background: rgba(2, 6, 15, 0.88) !important;
+    backdrop-filter: blur(4px) !important;
+    box-sizing: border-box !important;
   }
   #rkTrustModal > div {
     width: 100% !important;
@@ -4815,7 +4828,7 @@ window.addEventListener('DOMContentLoaded', function(){
 
 <script>(function(){function openTrust(){var m=document.getElementById('rkTrustModal');if(!m)return;m.classList.remove('hidden');m.classList.add('rk-open');m.style.setProperty('display','flex','important');document.body.classList.add('rk-trust-lock');}function closeTrust(){var m=document.getElementById('rkTrustModal');if(!m)return;m.classList.remove('rk-open');m.style.setProperty('display','none','important');document.body.classList.remove('rk-trust-lock');}window.rkOpenTrustModal=openTrust;window.rkCloseTrustModal=closeTrust;document.addEventListener('click',function(e){var openBtn=e.target&&e.target.closest('#openTrustModalBtn,[data-open-trust]');if(openBtn){e.preventDefault();e.stopPropagation();openTrust();return;}var m=document.getElementById('rkTrustModal');if(!m||!m.classList.contains('rk-open'))return;if(e.target===m||e.target.closest('#rkTrustModal button'))closeTrust();},true);})();</script>
 
-<div id="rkTrustModal" dir="rtl" onclick="if(event.target===this)window.__rkTrustClose()" style="display:none;position:fixed;top:0;left:0;width:100vw;height:100vh;z-index:2147483647;background:#040a16;align-items:center;justify-content:center;padding:16px;box-sizing:border-box;">
+<div id="rkTrustModal" dir="rtl" data-closed="1" class="hidden" style="display:none;">
   <div style="width:100%;max-width:480px;max-height:86vh;overflow-y:auto;background:#091426;border:1.5px solid #d4af37;border-radius:18px;padding:18px 16px;color:#f5f7fa;text-align:right;box-sizing:border-box;">
     <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;padding-bottom:10px;border-bottom:1px solid rgba(212,175,55,.35);">
       <h3 style="margin:0;color:#e5c158;font-size:1.05rem;">كيف نضمن حقك؟</h3>
@@ -4875,15 +4888,18 @@ document.addEventListener('click',function(e){var b=e.target&&e.target.closest('
 </div>
 <script id="rk-trust-loc-ctrl">
 (function(){
+  var allowOpen = false;
   function closeTrust(){
+    allowOpen = false;
     var m = document.getElementById('rkTrustModal');
     if(!m) return;
-    m.setAttribute('data-closed', '1');
     m.removeAttribute('data-open');
+    m.setAttribute('data-closed', '1');
     m.classList.add('hidden');
     m.style.setProperty('display', 'none', 'important');
   }
   function openTrust(){
+    if(!allowOpen) return;
     var m = document.getElementById('rkTrustModal');
     if(!m) return;
     m.removeAttribute('data-closed');
@@ -4892,15 +4908,18 @@ document.addEventListener('click',function(e){var b=e.target&&e.target.closest('
     m.style.setProperty('display', 'flex', 'important');
   }
   closeTrust();
-  document.addEventListener('DOMContentLoaded', closeTrust);
-  window.__rkTrustOpen = openTrust;
+  window.addEventListener('DOMContentLoaded', closeTrust);
+  window.addEventListener('load', closeTrust);
+  window.__rkTrustOpen = function(){ allowOpen = true; openTrust(); };
   window.__rkTrustClose = closeTrust;
   document.addEventListener('click', function(e){
-    if(e.target && e.target.closest('#openTrustModalBtn,[data-open-trust]')){
+    var t = e.target;
+    if(t && t.closest('#openTrustModalBtn,[data-open-trust]')){
       e.preventDefault();
       e.stopImmediatePropagation();
+      allowOpen = true;
       openTrust();
-    } else if(e.target && (e.target.id === 'rkTrustCloseX' || e.target.id === 'rkTrustCloseOk' || e.target.id === 'rkTrustModal')){
+    } else if(t && (t.id === 'rkTrustCloseX' || t.id === 'rkTrustCloseOk' || t.id === 'rkTrustModal')){
       e.preventDefault();
       closeTrust();
     }
