@@ -4840,7 +4840,37 @@ document.addEventListener('click',function(e){var b=e.target&&e.target.closest('
     + '<div class="card"><div class="t">1. عينة مجانية للملفات الرقمية</div><div class="d">يمكنك قراءة أول صفحات من أي كتاب أو ملف PDF مجاناً قبل الدفع للتأكد من جودة التنسيق والمحتوى.</div></div>'
     + '<div class="card"><div class="t">2. الدفع عند الاستلام (صنعاء)</div><div class="d">للمنتجات الملموسة داخل صنعاء: يصلك الطلب إلى موقعك وتعاينه بنفسك قبل دفع المبلغ.</div></div>'
     + '<div class="card"><div class="t">3. ضمان الاستبدال والاسترجاع</div><div class="d">في حال وجود أي خلل مصنعي أو عدم مطابقة للوصف، يحق لك الاستبدال خلال يوم واحد من تاريخ الاستلام.</div></div>'
-    + '</div><div class="foot"><button class="ok" onclick="parent.postMessage('rk-trust-close','*')">حسناً</button></div></div></body></html>';
+    + '</div><div class="foot"><button class="ok" onclick="parent.postMessage('rk-trust-close','*')">حسناً</button></div></div><script id="rk-trust-final-guard">
+(function(){
+  function lockModal(){
+    var m = document.getElementById('rkTrustModal');
+    if(!m) return;
+    m.style.setProperty('position','fixed','important');
+    m.style.setProperty('inset','0','important');
+    m.style.setProperty('width','100vw','important');
+    m.style.setProperty('height','100vh','important');
+    m.style.setProperty('z-index','2147483647','important');
+    m.style.setProperty('background','#040a16','important');
+    m.style.setProperty('opacity','1','important');
+    m.style.setProperty('backdrop-filter','none','important');
+    var box = m.firstElementChild;
+    if(box){
+      box.style.setProperty('background','#091426','important');
+      box.style.setProperty('opacity','1','important');
+      box.style.setProperty('border','1.5px solid #d4af37','important');
+      box.style.setProperty('position','relative','important');
+      box.style.setProperty('z-index','2','important');
+    }
+  }
+  var mo = new MutationObserver(function(){
+    var m = document.getElementById('rkTrustModal');
+    if(m && getComputedStyle(m).display !== 'none') lockModal();
+  });
+  if(document.body) mo.observe(document.body, {subtree:true, attributes:true, attributeFilter:['style','class']});
+  document.addEventListener('click', function(){ setTimeout(lockModal, 20); }, true);
+})();
+</script>
+</body></html>';
 
   function ensureFrame(){
     var wrap = document.getElementById('rkTrustIframeWrap');
