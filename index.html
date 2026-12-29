@@ -4956,19 +4956,15 @@ document.addEventListener('touchend',function(e){
     border-radius: 14px !important;
   }
 </style>
-<style id="rk-ref-lock-css">
-  body, .page, .main-wrap {
-    background: #090d16 !important;
-  }
+<style id="rk-final-lock-css">
+  body, .page, .main-wrap { background: #090d16 !important; }
   article.card, .product-card {
     background: #101726 !important;
-    border: 1px solid rgba(255, 255, 255, 0.12) !important;
+    border: 1px solid rgba(255,255,255,0.12) !important;
     border-radius: 16px !important;
     box-shadow: none !important;
   }
-  article.card .card-body,
-  article.card .card-actions,
-  article.card .actions-row {
+  article.card .card-body, article.card .card-actions, article.card .actions-row {
     background: transparent !important;
     border: none !important;
     outline: none !important;
@@ -4981,53 +4977,38 @@ document.addEventListener('touchend',function(e){
     border-color: #d4af37 !important;
     font-weight: 700 !important;
   }
-  article.card .badge, article.card .card-badge, .new-badge {
-    background: #151d2e !important;
-    color: #e5e7eb !important;
-    border: 1px solid rgba(255, 255, 255, 0.14) !important;
-  }
 </style>
-<script id="rk-ref-lock-js">
+<script id="rk-final-lock-js">
 (function(){
-  function lockRef(){
+  function applyLock(){
     document.querySelectorAll('article.card').forEach(function(card){
       card.style.setProperty('background', '#101726', 'important');
       card.style.setProperty('border', '1px solid rgba(255,255,255,0.12)', 'important');
       card.style.setProperty('border-radius', '16px', 'important');
       card.style.setProperty('box-shadow', 'none', 'important');
-
       card.querySelectorAll('a, button').forEach(function(el){
-        var txt = (el.textContent || '').trim();
         var href = (el.getAttribute('href') || '').toLowerCase();
         var cls = (el.className || '').toLowerCase();
-
-        if (txt.indexOf('مشاركة') !== -1 || cls.indexOf('share') !== -1) {
+        var ch = (el.getAttribute('data-channel') || '').toLowerCase();
+        if (cls.indexOf('share') !== -1) {
           el.style.setProperty('background', '#1a2234', 'important');
           el.style.setProperty('color', '#e5e7eb', 'important');
           el.style.setProperty('border', '1px solid rgba(255,255,255,0.14)', 'important');
           el.style.setProperty('box-shadow', 'none', 'important');
-          return;
-        }
-        if (href.indexOf('wa') !== -1 || href.indexOf('whatsapp') !== -1 || cls.indexOf('wa') !== -1 || txt.indexOf('واتساب') !== -1) {
-          var isInq = txt.indexOf('استفسار') !== -1;
-          el.style.setProperty('background', isInq ? '#25b865' : '#1f6f4a', 'important');
-          el.style.setProperty('color', isInq ? '#0b192c' : '#ffffff', 'important');
+        } else if (href.indexOf('wa.me') !== -1 || href.indexOf('whatsapp') !== -1 || cls.indexOf('wa') !== -1 || ch.indexOf('wa') !== -1) {
+          var isInqWa = cls.indexOf('inquiry') !== -1;
+          el.style.setProperty('background', isInqWa ? '#25b865' : '#1f6f4a', 'important');
+          el.style.setProperty('color', isInqWa ? '#0b192c' : '#ffffff', 'important');
           el.style.setProperty('border', 'none', 'important');
           el.style.setProperty('box-shadow', 'none', 'important');
-        } else if (href.indexOf('instagram') !== -1 || cls.indexOf('ig') !== -1 || txt.indexOf('ستغرام') !== -1) {
-          var isInqIg = txt.indexOf('استفسار') !== -1;
+        } else if (href.indexOf('instagram') !== -1 || cls.indexOf('ig') !== -1 || ch.indexOf('ig') !== -1) {
+          var isInqIg = cls.indexOf('inquiry') !== -1;
           el.style.setProperty('background', isInqIg ? '#d92b52' : '#8b1e3f', 'important');
           el.style.setProperty('color', '#ffffff', 'important');
           el.style.setProperty('border', 'none', 'important');
           el.style.setProperty('box-shadow', 'none', 'important');
-        } else if (txt.indexOf('للسلة') !== -1 || cls.indexOf('add') !== -1) {
-          el.style.setProperty('background', '#182238', 'important');
-          el.style.setProperty('color', '#f3f4f6', 'important');
-          el.style.setProperty('border', 'none', 'important');
-          el.style.setProperty('box-shadow', 'none', 'important');
         }
       });
-
       card.querySelectorAll('.card-actions, .actions-row').forEach(function(box){
         box.style.setProperty('border', 'none', 'important');
         box.style.setProperty('outline', 'none', 'important');
@@ -5035,30 +5016,15 @@ document.addEventListener('touchend',function(e){
         box.style.setProperty('background', 'transparent', 'important');
       });
     });
-
-    document.querySelectorAll('.filters button, .filter-btn, .chip, [class*="filter"] button').forEach(function(btn){
-      var t = (btn.textContent || '').trim();
-      var active = btn.classList.contains('active') || btn.getAttribute('aria-pressed') === 'true' || t === 'الكل';
-      if (active) {
-        btn.style.setProperty('background', '#d4af37', 'important');
-        btn.style.setProperty('color', '#0b1320', 'important');
-        btn.style.setProperty('border', '1px solid #d4af37', 'important');
-      } else {
-        btn.style.setProperty('background', '#111827', 'important');
-        btn.style.setProperty('color', '#e5e7eb', 'important');
-        btn.style.setProperty('border', '1px solid rgba(255,255,255,0.14)', 'important');
-      }
-    });
   }
-
-  var obs = new MutationObserver(lockRef);
+  var obs = new MutationObserver(applyLock);
   if (document.body) obs.observe(document.body, { childList: true, subtree: true });
   if (document.readyState === 'loading') {
-    document.addEventListener('DOMContentLoaded', function(){ lockRef(); obs.observe(document.body, { childList: true, subtree: true }); });
+    document.addEventListener('DOMContentLoaded', function(){ applyLock(); obs.observe(document.body, { childList: true, subtree: true }); });
   } else {
-    lockRef();
+    applyLock();
   }
-  setTimeout(lockRef, 300); setTimeout(lockRef, 1200); setTimeout(lockRef, 3000);
+  setTimeout(applyLock, 300); setTimeout(applyLock, 1200); setTimeout(applyLock, 3000);
 })();
 </script>
 </body>
