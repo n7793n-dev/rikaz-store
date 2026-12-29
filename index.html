@@ -1055,54 +1055,24 @@ img[src=""], img:not([src]) { opacity: 0; }
     box-sizing: border-box !important;
   }
 </style>
-
-<style id="rk-card-clean-style">
-.product-card, [class*="card"] {
-  border: 1.5px solid #d4af37;
-  border-radius: 16px;
-  overflow: hidden;
-}
-.product-card :is(div, p, h1, h2, h3, h4, span, section) {
-  border-left: none !important;
-  border-right: none !important;
-  box-shadow: none !important;
-}
-.product-card p, .product-card .description {
-  white-space: normal;
-  word-break: normal;
-  overflow-wrap: break-word;
-  line-height: 1.65;
-}
-.rk-actions-clean {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 10px;
-  margin-top: 12px;
-}
-.rk-actions-clean .rk-btn-primary {
-  grid-column: 1 / -1;
-  background: #d4af37;
-  color: #0b132b;
-  font-weight: 700;
-  border: none;
-  border-radius: 10px;
-  padding: 11px 14px;
-}
-.rk-actions-clean .rk-btn-secondary {
-  background: rgba(255, 255, 255, 0.06);
-  color: #f8fafc;
-  border: 1px solid rgba(212, 175, 55, 0.45);
-  border-radius: 10px;
-  padding: 10px 12px;
-}
-</style>
-<style id="rk-border-calm">
+<style id="rk-store-calm">
 .product-card, .product-card * { box-shadow: none !important; }
+.product-card {
+  content-visibility: auto;
+  contain-intrinsic-size: 420px;
+  border: 1.5px solid #d4af37 !important;
+  border-radius: 16px !important;
+  overflow: hidden !important;
+}
 .product-card :is(div, p, h1, h2, h3, h4, span, section, a, button) {
   border-left-color: transparent !important;
   border-right-color: transparent !important;
 }
-.card-actions, .rk-actions-clean {
+.product-card img {
+  loading: lazy;
+  decoding: async;
+}
+.card-actions {
   display: grid !important;
   grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
   gap: 8px !important;
@@ -3004,7 +2974,7 @@ document.getElementById('waSendLink').href = window.buildRkWhatsAppUrl(typeof WH
     }
   }, true);
 
-  const obs = (() => ({ observe(){}, disconnect(){} })) || new MutationObserver(ensureCartWaBtn);
+
   obs.observe(document.documentElement, { childList: true, subtree: true });
   ensureCartWaBtn();
 })();
@@ -3082,7 +3052,7 @@ document.getElementById('waSendLink').href = window.buildRkWhatsAppUrl(typeof WH
     }
   }, true);
 
-  const obs = (() => ({ observe(){}, disconnect(){} })) || new MutationObserver(mountCartIgButton);
+
   obs.observe(document.documentElement, { childList: true, subtree: true });
   mountCartIgButton();
 })();
@@ -3271,7 +3241,7 @@ document.getElementById('waSendLink').href = window.buildRkWhatsAppUrl(typeof WH
   }, true);
 
   syncHeaderAndDedupe();
-  void (false && setInterval(syncHeaderAndDedupe, 1000);
+
 })();
 </script>
 <!-- /RIKAZ_CART_DIRECT_PARITY -->
@@ -3385,7 +3355,7 @@ document.getElementById('waSendLink').href = window.buildRkWhatsAppUrl(typeof WH
   } else {
     inject();
   }
-  const obs = (() => ({ observe(){}, disconnect(){} })) || new MutationObserver(schedule);
+
   obs.observe(document.body || document.documentElement, { childList: true, subtree: true });
   setTimeout(() => obs.disconnect(), 8000);
 })();
@@ -3914,7 +3884,7 @@ a[href*="instagram.com"] {
     var st = rkReadStorageCart();
     if (st.length) LAST_CART_SNAP = st;
   }
-  void (false && setInterval(rkSyncSnap, 400);
+
   document.addEventListener("DOMContentLoaded", rkSyncSnap);
   window.addEventListener("rk:orderCompleted", function(){ LAST_CART_SNAP = []; });
 
@@ -4742,8 +4712,8 @@ document.addEventListener('touchend',function(e){
     });
   }
   window.addEventListener('load', function(){ setTimeout(rkSyncRealClasses, 300); setTimeout(rkSyncRealClasses, 1200); });
-  (() => ({ observe(){}, disconnect(){} })) || new MutationObserver(function(){ setTimeout(rkSyncRealClasses, 120); }).observe(document.documentElement, {attributes:true, attributeFilter:['data-rk-theme','data-theme']});
-  if (document.body) (() => ({ observe(){}, disconnect(){} })) || new MutationObserver(function(){ setTimeout(rkSyncRealClasses, 180); }).observe(document.body, {childList:true, subtree:true});
+ }).observe(document.documentElement, {attributes:true, attributeFilter:['data-rk-theme','data-theme']});
+ }).observe(document.body, {childList:true, subtree:true});
 })();</script>
 <!-- //RK_FORCE_GUIDE_SAMPLE_JS// -->
 <script>(function(){
@@ -4762,7 +4732,6 @@ document.addEventListener('touchend',function(e){
   document.addEventListener('DOMContentLoaded', schedule);
   window.addEventListener('load', function(){ schedule(); setTimeout(schedule, 900); });
   if (document.body) {
-    (() => ({ observe(){}, disconnect(){} })) || new MutationObserver(function(muts){
       for (var i=0; i<muts.length; i++){
         if (muts[i].addedNodes && muts[i].addedNodes.length) { schedule(); break; }
       }
@@ -4960,7 +4929,6 @@ document.addEventListener('touchend',function(e){
   if(document.readyState === "loading"){
     document.addEventListener("DOMContentLoaded", function(){ cleanUndef(document); });
   } else { cleanUndef(document); }
-  (() => ({ observe(){}, disconnect(){} })) || new MutationObserver(function(muts){
     muts.forEach(function(m){
       m.addedNodes.forEach(function(n){ if(n.nodeType === 1) cleanUndef(n); });
     });
@@ -4990,7 +4958,6 @@ document.addEventListener('touchend',function(e){
   if(document.readyState === "loading"){
     document.addEventListener("DOMContentLoaded", function(){ addSizeHints(document); });
   } else { addSizeHints(document); }
-  (() => ({ observe(){}, disconnect(){} })) || new MutationObserver(function(muts){
     muts.forEach(function(m){
       m.addedNodes.forEach(function(n){ if(n.nodeType === 1) addSizeHints(n); });
     });
@@ -5009,6 +4976,15 @@ document.addEventListener('touchend',function(e){
     border-radius: 14px !important;
   }
 </style>
+<script id="rk-hide-undef-once">
+document.addEventListener('DOMContentLoaded', () => {
+  document.querySelectorAll('.product-card span, .product-card p, .product-card small, .product-card div').forEach((el) => {
+    if (!el.children.length && el.textContent && el.textContent.trim().toLowerCase() === 'undefined') {
+      el.remove();
+    }
+  });
+}, { once: true });
+</script>
 </body>
 <style id="rk-final-lock">
   body article.card, body .product-card, body .card-box {
@@ -5120,7 +5096,7 @@ document.addEventListener('touchend',function(e){
       });
     });
   }
-  var obs = (() => ({ observe(){}, disconnect(){} })) || new MutationObserver(lockAll);
+
   if (document.body) obs.observe(document.body, { childList: true, subtree: true, attributes: true, attributeFilter: ['style', 'class'] });
   if (document.readyState === 'loading') {
     document.addEventListener('DOMContentLoaded', function(){ lockAll(); if (document.body) obs.observe(document.body, { childList: true, subtree: true, attributes: true, attributeFilter: ['style', 'class'] }); });
@@ -5200,7 +5176,7 @@ document.addEventListener('touchend',function(e){
       }
     });
   }
-  var obs = (() => ({ observe(){}, disconnect(){} })) || new MutationObserver(forceClean);
+
   if (document.body) obs.observe(document.body, { childList: true, subtree: true, attributes: true, attributeFilter: ['style', 'class'] });
   if (document.readyState === 'loading') {
     document.addEventListener('DOMContentLoaded', function(){ forceClean(); if (document.body) obs.observe(document.body, { childList: true, subtree: true, attributes: true, attributeFilter: ['style', 'class'] }); });
@@ -5293,7 +5269,7 @@ document.addEventListener('touchend',function(e){
       });
     });
   }
-  var obs = (() => ({ observe(){}, disconnect(){} })) || new MutationObserver(stripCardBorders);
+
   if (document.body) obs.observe(document.body, { childList: true, subtree: true, attributes: true, attributeFilter: ['style', 'class'] });
   if (document.readyState === 'loading') {
     document.addEventListener('DOMContentLoaded', function(){ stripCardBorders(); if (document.body) obs.observe(document.body, { childList: true, subtree: true, attributes: true, attributeFilter: ['style', 'class'] }); });
