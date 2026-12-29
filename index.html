@@ -4984,6 +4984,55 @@ document.addEventListener('touchend',function(e){
   }
 })();
 </script>
+<style id="rk-red-green-theme">
+  /* Buttons inside product cards: Red/Burgundy (Instagram) & Green (WhatsApp) */
+  article.card .card-actions a[href*="instagram"],
+  article.card .card-actions button[data-channel*="ig"],
+  article.card .btn-ig,
+  article.card .btn-ig-card {
+    background: #8b1e3f !important;
+    background-image: none !important;
+    color: #ffffff !important;
+    border: none !important;
+    box-shadow: none !important;
+  }
+  article.card .card-actions a[href*="wa.me"],
+  article.card .card-actions a[href*="whatsapp"],
+  article.card .card-actions button[data-channel*="wa"],
+  article.card .btn-wa {
+    background: #1f6f4a !important;
+    background-image: none !important;
+    color: #ffffff !important;
+    border: none !important;
+    box-shadow: none !important;
+  }
+  /* Inquiry / CTA buttons row at bottom of card */
+  article.card a[href*="instagram"].btn-inquiry,
+  article.card button.btn-inquiry-ig,
+  article.card .inquiry-ig {
+    background: #d92b52 !important;
+    background-image: none !important;
+    color: #ffffff !important;
+    border: none !important;
+  }
+  article.card a[href*="wa.me"].btn-inquiry,
+  article.card a[href*="whatsapp"].btn-inquiry,
+  article.card button.btn-inquiry-wa,
+  article.card .inquiry-wa {
+    background: #25b865 !important;
+    background-image: none !important;
+    color: #0b192c !important;
+    border: none !important;
+  }
+  /* Keep cart/add button clean dark without harsh gold ring */
+  article.card .add-btn,
+  article.card .btn-add {
+    background: #182238 !important;
+    color: #f3f4f6 !important;
+    border: none !important;
+    box-shadow: none !important;
+  }
+</style>
 </body>
 <style id="rk-final-lock">
   body article.card, body .product-card, body .card-box {
