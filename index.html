@@ -1050,7 +1050,7 @@ img[src=""], img:not([src]) { opacity: 0; }
       <p>منتجات منتقاة، كتب ورقية ورقمية PDF، وإلكترونيات بأسعار واضحة بالريال اليمني مع عينة مجانية قبل الدفع للملفات الرقمية.</p>
       <div class="hero-btns">
         <a href="#catalogSection" class="btn btn-accent">تصفح المنتجات</a>
-        <a href="#trustSection" class="btn btn-outline">كيف نضمن حقك؟</a>
+        <button type="button" id="openTrustModalBtn" class="btn btn-outline">كيف نضمن حقك؟</button>
         <a href="#checkoutForm" data-direct-wa="1" target="_blank" rel="noopener noreferrer" class="btn btn-wa">تواصل عبر واتساب</a>
         <a href="https://instagram.com/rikaz.ye" target="_blank" rel="noopener noreferrer" class="btn btn-ig">تواصل عبر إنستغرام</a>
         <button type="button" class="btn btn-outline customer-palette-btn" data-rk-action="toggle-palette">🎨 ألوان الواجهة</button>
@@ -4795,5 +4795,31 @@ document.addEventListener('touchend',function(e){
     e.stopImmediatePropagation();
   }, true);
 })();</script>
+
+<script>
+(function(){
+  const btn = document.getElementById('openTrustModalBtn');
+  const modal = document.getElementById('infoModal');
+  if (!btn || !modal) return;
+  btn.addEventListener('click', function(e){
+    e.preventDefault();
+    const body = modal.querySelector('.modal-body, .modal-content, [id$="Content"]') || modal;
+    const title = modal.querySelector('h2, h3, .modal-title');
+    if (title) title.textContent = 'كيف نضمن حقك؟';
+    const box = modal.querySelector('#rk-trust-modal-body') || document.createElement('div');
+    box.id = 'rk-trust-modal-body';
+    box.style.cssText = 'display:grid;gap:10px;margin:10px 0;text-align:right;';
+    box.innerHTML = `
+      <div style="padding:10px 12px;border:1px solid rgba(212,175,55,.35);border-radius:10px;"><strong>الدفع عند الاستلام:</strong> متاح داخل صنعاء عند استلام الطلب يداً بيد.</div>
+      <div style="padding:10px 12px;border:1px solid rgba(212,175,55,.35);border-radius:10px;"><strong>معاينة قبل الدفع:</strong> عينة مجانية للكتب الرقمية (PDF) قبل التحويل.</div>
+      <div style="padding:10px 12px;border:1px solid rgba(212,175,55,.35);border-radius:10px;"><strong>الاستبدال والضمان:</strong> استبدال خلال يوم واحد من تاريخ الاستلام (ويتحمل العميل رسوم الشحن خارج صنعاء إلا في حال وجود خلل مصنعي أو عدم مطابقة للوصف).</div>
+      <a href="#trustSection" onclick="document.getElementById('infoModal').classList.add('hidden')" style="display:inline-block;text-align:center;padding:8px 12px;border-radius:8px;border:1px solid rgba(212,175,55,.6);text-decoration:none;">عرض التفاصيل الكاملة في الصفحة</a>
+    `;
+    if (!box.parentNode) body.appendChild(box);
+    modal.classList.remove('hidden');
+  });
+})();
+</script>
+
 </body>
 </html>
