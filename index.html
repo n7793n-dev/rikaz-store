@@ -5066,16 +5066,15 @@ document.addEventListener('DOMContentLoaded', () => {
     outline: none !important;
     box-shadow: none !important;
   }
-  article.card .card-body,
-  article.card .card-body *,
-  .card .card-body,
-  .card .card-body * {
+  article.card .card-body, article.card .card-body > *,
+  article.card .card-body div, article.card .card-body p,
+  article.card .card-body h1, article.card .card-body h2, article.card .card-body h3,
+  .card .card-body, .card .card-body * {
     border: none !important;
     outline: none !important;
     box-shadow: none !important;
   }
-  article.card .card-foot,
-  .card .card-foot {
+  article.card .card-foot, .card .card-foot {
     border-top: 1px solid rgba(212, 175, 55, 0.25) !important;
   }
 </style>
@@ -5142,7 +5141,7 @@ document.addEventListener('DOMContentLoaded', () => {
   function lockAll(){
     document.querySelectorAll('article.card, .product-card').forEach(function(card){
       card.style.setProperty('background', '#101726', 'important');
-      card.style.setProperty('border', '1px solid rgba(255,255,255,0.14)', 'important');
+      card.style.setProperty('border', 'none', 'important');
       card.style.setProperty('border-radius', '16px', 'important');
       card.style.setProperty('box-shadow', 'none', 'important');
       card.style.setProperty('outline', 'none', 'important');
@@ -5171,11 +5170,11 @@ document.addEventListener('DOMContentLoaded', () => {
         if (txt.indexOf('مشاركة') !== -1 || cls.indexOf('share') !== -1) {
           el.style.setProperty('background', '#1a2234', 'important');
           el.style.setProperty('color', '#e5e7eb', 'important');
-          el.style.setProperty('border', '1px solid rgba(255,255,255,0.16)', 'important');
+          el.style.setProperty('border', 'none', 'important');
         } else if (cls.indexOf('add') !== -1 || txt.indexOf('للسلة') !== -1) {
           el.style.setProperty('background', '#182238', 'important');
           el.style.setProperty('color', '#f3f4f6', 'important');
-          el.style.setProperty('border', '1px solid rgba(255,255,255,0.16)', 'important');
+          el.style.setProperty('border', 'none', 'important');
         } else if (href.indexOf('wa.me') !== -1 || href.indexOf('whatsapp') !== -1 || ch.indexOf('wa') !== -1 || txt.indexOf('واتساب') !== -1) {
           var isInqWa = txt.indexOf('استفسار') !== -1 || cls.indexOf('inquiry') !== -1;
           el.style.setProperty('background', isInqWa ? '#25b865' : '#1f6f4a', 'important');
@@ -5238,7 +5237,7 @@ document.addEventListener('DOMContentLoaded', () => {
       var txt = (el.textContent || '');
       var hit = txt.indexOf('تسوق بثقة') !== -1 || txt.indexOf('عينة مجانية') !== -1 || txt.indexOf('الوضوح في الاختيار') !== -1 || txt.indexOf('الدفع عند الاستلام') !== -1;
       if (hit && el.offsetHeight > 60 && el.offsetHeight < 900) {
-        el.style.setProperty('border', '1px solid rgba(255,255,255,0.14)', 'important');
+        el.style.setProperty('border', 'none', 'important');
         el.style.setProperty('outline', 'none', 'important');
         el.style.setProperty('box-shadow', 'none', 'important');
         if (!el.matches('article.card, .product-card')) {
@@ -5246,7 +5245,7 @@ document.addEventListener('DOMContentLoaded', () => {
         }
       }
       if (el.matches('article.card, .product-card')) {
-        el.style.setProperty('border', '1px solid rgba(255,255,255,0.14)', 'important');
+        el.style.setProperty('border', 'none', 'important');
         el.style.setProperty('background', '#101726', 'important');
         el.style.setProperty('box-shadow', 'none', 'important');
       }
@@ -5257,15 +5256,15 @@ document.addEventListener('DOMContentLoaded', () => {
       if (t.indexOf('تصفح المنتجات') !== -1) {
         ch.style.setProperty('background', '#d4af37', 'important');
         ch.style.setProperty('color', '#0b1320', 'important');
-        ch.style.setProperty('border', '1px solid #d4af37', 'important');
+        ch.style.setProperty('border', 'none', 'important');
       } else if (t.indexOf('كيف نضمن حقك') !== -1 || t.indexOf('ألوان الواجهة') !== -1) {
         ch.style.setProperty('background', '#162033', 'important');
         ch.style.setProperty('color', '#e5e7eb', 'important');
-        ch.style.setProperty('border', '1px solid rgba(255,255,255,0.18)', 'important');
+        ch.style.setProperty('border', 'none', 'important');
       } else if (t.indexOf('عينة مجانية') !== -1 || t.indexOf('الدفع عند الاستلام') !== -1 || t.indexOf('استبدال خلال يوم') !== -1 || t.indexOf('نرد عادة') !== -1) {
         ch.style.setProperty('background', '#131c2e', 'important');
         ch.style.setProperty('color', '#e5e7eb', 'important');
-        ch.style.setProperty('border', '1px solid rgba(255,255,255,0.14)', 'important');
+        ch.style.setProperty('border', 'none', 'important');
       }
     });
   }
@@ -5283,7 +5282,7 @@ document.addEventListener('DOMContentLoaded', () => {
   function stripCardBorders(){
     document.querySelectorAll('article.card, .product-card').forEach(function(card){
       card.style.setProperty('background', '#101726', 'important');
-      card.style.setProperty('border', '1px solid rgba(255,255,255,0.14)', 'important');
+      card.style.setProperty('border', 'none', 'important');
       card.style.setProperty('box-shadow', 'none', 'important');
       card.querySelectorAll('*').forEach(function(el){
         if (el === card) return;
@@ -5294,7 +5293,7 @@ document.addEventListener('DOMContentLoaded', () => {
         if (txt.indexOf('مشاركة') !== -1 || cls.indexOf('share') !== -1) {
           el.style.setProperty('background', '#1a2234', 'important');
           el.style.setProperty('color', '#e5e7eb', 'important');
-          el.style.setProperty('border', '1px solid rgba(255,255,255,0.16)', 'important');
+          el.style.setProperty('border', 'none', 'important');
           el.style.setProperty('box-shadow', 'none', 'important');
           return;
         }
