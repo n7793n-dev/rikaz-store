@@ -5013,36 +5013,6 @@ document.addEventListener('DOMContentLoaded', () => {
 </script>
 
 
-<script id="rk-final-card-heal">
-(function(){
-  function healCards(){
-    document.querySelectorAll('.product-card').forEach(function(card){
-      card.style.setProperty('border', '1.5px solid #d4af37', 'important');
-      card.style.setProperty('border-radius', '16px', 'important');
-      card.style.setProperty('overflow', 'hidden', 'important');
-      card.querySelectorAll('*').forEach(function(el){
-        if(el.classList && (el.classList.contains('card-actions') || el.closest('.card-actions'))) return;
-        if(el.tagName === 'IMG') return;
-        el.style.setProperty('box-shadow', 'none', 'important');
-        var txt = (el.textContent || '').trim().toLowerCase();
-        if(el.children.length === 0 && (txt === 'undefined' || txt === 'null')){
-          el.textContent = '';
-          el.style.setProperty('display', 'none', 'important');
-        }
-      });
-    });
-  }
-  healCards();
-  [150, 500, 1200, 2500].forEach(function(ms){ setTimeout(healCards, ms); });
-  var grid = document.getElementById('productsGrid') || document.body;
-  if(grid && typeof MutationObserver !== 'undefined'){
-    var mo = new MutationObserver(function(){ clearTimeout(window.__rkHealT); window.__rkHealT = setTimeout(healCards, 80); });
-    mo.observe(grid, { childList: true, subtree: true });
-  }
-})();
-</script>
-
-
 <script id="rk-badge-scrub-only">
 (function(){
   function scrub(){
@@ -5089,20 +5059,23 @@ document.addEventListener('DOMContentLoaded', () => {
 
 
 
-<style id="rk-card-clean-v1">
+<style id="rk-card-clean-final">
   article.card, .card, .product-card {
     border: 1px solid rgba(212, 175, 55, 0.45) !important;
     border-radius: 16px !important;
     outline: none !important;
+    box-shadow: none !important;
   }
-  article.card .card-body, article.card .card-body > *,
-  article.card .card-body div, article.card .card-body p,
-  article.card .card-body h1, article.card .card-body h2, article.card .card-body h3 {
+  article.card .card-body,
+  article.card .card-body *,
+  .card .card-body,
+  .card .card-body * {
     border: none !important;
     outline: none !important;
     box-shadow: none !important;
   }
-  article.card .card-foot {
+  article.card .card-foot,
+  .card .card-foot {
     border-top: 1px solid rgba(212, 175, 55, 0.25) !important;
   }
 </style>
