@@ -5341,48 +5341,58 @@ document.addEventListener('DOMContentLoaded', () => {
   }
 </style>
 <style id="rk-inquiry-lock-css">
-  .rk-inquiry-row,
-  [data-rk-inquiry="1"],
-  a[href*="wa.me"][data-inquiry],
-  a[href*="instagram.com"][data-inquiry] {
+  .rk-inquiry-row {
+    display: grid !important;
+    grid-template-columns: 1fr 1fr !important;
+    gap: 10px !important;
+    width: 100% !important;
+  }
+  .rk-inquiry-row > a,
+  .rk-inquiry-row > button,
+  [data-rk-inquiry="1"] {
     display: flex !important;
+    align-items: center !important;
+    justify-content: center !important;
     visibility: visible !important;
     opacity: 1 !important;
+    width: auto !important;
+    min-width: 0 !important;
+  }
+  @media (max-width: 768px) {
+    .cards, .products-grid, .grid, #products, #catalog {
+      grid-template-columns: 1fr !important;
+    }
   }
 </style>
 <script id="rk-inquiry-lock-js">
 (function(){
   function lockInquiryButtons(){
-    var nodes = document.querySelectorAll('a, button, div');
-    nodes.forEach(function(el){
+    var items = document.querySelectorAll('a, button');
+    items.forEach(function(el){
       var txt = (el.textContent || '').replace(/\s+/g, ' ').trim();
       if (!txt) return;
       if (txt.indexOf('استفسار عن المنتج') !== -1) {
-        if (el.tagName === 'DIV' && el.querySelector('a, button')) {
-          el.classList.add('rk-inquiry-row');
-          el.style.setProperty('display', 'grid', 'important');
-          el.style.setProperty('grid-template-columns', '1fr 1fr', 'important');
-          el.style.setProperty('gap', '10px', 'important');
-        } else {
-          el.setAttribute('data-inquiry', '1');
-          el.style.setProperty('display', 'flex', 'important');
-        }
+        el.setAttribute('data-rk-inquiry', '1');
+        el.style.setProperty('display', 'flex', 'important');
         el.style.setProperty('visibility', 'visible', 'important');
         el.style.setProperty('opacity', '1', 'important');
+        var parent = el.parentElement;
+        if (parent && parent.children.length <= 3 && !parent.matches('article, .card, .product-card, main, body')) {
+          parent.classList.add('rk-inquiry-row');
+        }
       }
     });
   }
   lockInquiryButtons();
   window.addEventListener('load', function(){
     lockInquiryButtons();
-    setTimeout(lockInquiryButtons, 500);
-    setTimeout(lockInquiryButtons, 1500);
+    setTimeout(lockInquiryButtons, 600);
   });
   if (document.body && typeof MutationObserver !== 'undefined') {
     var t = null;
     new MutationObserver(function(){
       clearTimeout(t);
-      t = setTimeout(lockInquiryButtons, 180);
+      t = setTimeout(lockInquiryButtons, 250);
     }).observe(document.body, { childList: true, subtree: true });
   }
 })();
