@@ -5043,6 +5043,25 @@ document.addEventListener('DOMContentLoaded', () => {
 })();
 </script>
 
+
+<script id="rk-badge-scrub-only">
+(function(){
+  function scrub(){
+    document.querySelectorAll('.product-card span, .product-card div, .product-card p, .product-card small, .badge, .card-badge').forEach(function(el){
+      if(el.children.length === 0){
+        var t = (el.textContent || '').trim().toLowerCase();
+        if(t === 'undefined' || t === 'null' || t === 'nan'){
+          el.textContent = '';
+          el.style.setProperty('display', 'none', 'important');
+        }
+      }
+    });
+  }
+  scrub();
+  [300, 1000, 2200].forEach(function(ms){ setTimeout(scrub, ms); });
+})();
+</script>
+
 </body>
 <style id="rk-final-lock">
   body article.card, body .product-card, body .card-box {
