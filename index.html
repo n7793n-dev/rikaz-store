@@ -1393,9 +1393,9 @@ body .product-card .fav-btn {
     ];
 
     const FALLBACK_PRODUCTS = [
-      { id: 'p1', name: 'قميص قطني عصري', category: 'ملابس', subCategory: 'ملابس رجالية', price: 4000, oldPrice: 5000, status: 'متوفر', rating: '4.9', badge: 'وصل حديثاً', emoji: '👕', bg: GRADIENTS[0], description: 'قميص قطني مريح عالي الجودة مناسب للاستخدام اليومي.', image: '', images: [], sampleUrl: '', usageGuide: '', safetyTip: '', afterPurchase: '' },
-      { id: 'p2', name: 'سماعة رأس لاسلكية عازلة للضوضاء', category: 'إلكترونيات', subCategory: 'سماعات', price: 38000, oldPrice: 0, status: 'متوفر', rating: '4.9', badge: 'الأكثر مبيعاً', emoji: '🎧', bg: GRADIENTS[1], description: 'صوت نقي عالي الدقة مع عزل ضوضاء وبطارية تدوم 30 ساعة.', image: '', images: [], sampleUrl: '', usageGuide: '', safetyTip: '', afterPurchase: '' },
-      { id: 'p3', name: 'باور بانك شحن سريع 20,000mAh', category: 'إلكترونيات', subCategory: 'شواحن وباور بانك', price: 18500, oldPrice: 0, status: 'متوفر', rating: '4.8', badge: 'عملي', emoji: '🔋', bg: GRADIENTS[3], description: 'شاحن متنقل بقدرة شحن سريع PD ومنفذين USB.', image: '', images: [], sampleUrl: '', usageGuide: '', safetyTip: '', afterPurchase: '' }
+      { id: 'p1', name: (String('قميص قطني عصري' ?? '').trim().toLowerCase() === 'undefined' || String('قميص قطني عصري' ?? '').trim().toLowerCase() === 'null' ? '' : 'قميص قطني عصري'), category: (String('ملابس' ?? '').trim().toLowerCase() === 'undefined' || String('ملابس' ?? '').trim().toLowerCase() === 'null' ? '' : 'ملابس'), subCategory: (String('ملابس رجالية' ?? '').trim().toLowerCase() === 'undefined' || String('ملابس رجالية' ?? '').trim().toLowerCase() === 'null' ? '' : 'ملابس رجالية'), price: 4000, oldPrice: 5000, status: 'متوفر', rating: '4.9', badge: (String('وصل حديثاً' ?? '').trim().toLowerCase() === 'undefined' || String('وصل حديثاً' ?? '').trim().toLowerCase() === 'null' ? '' : 'وصل حديثاً'), emoji: '👕', bg: GRADIENTS[0], description: (String('قميص قطني مريح عالي الجودة مناسب للاستخدام اليومي.' ?? '').trim().toLowerCase() === 'undefined' || String('قميص قطني مريح عالي الجودة مناسب للاستخدام اليومي.' ?? '').trim().toLowerCase() === 'null' ? '' : 'قميص قطني مريح عالي الجودة مناسب للاستخدام اليومي.'), image: '', images: [], sampleUrl: '', usageGuide: '', safetyTip: '', afterPurchase: '' },
+      { id: 'p2', name: (String('سماعة رأس لاسلكية عازلة للضوضاء' ?? '').trim().toLowerCase() === 'undefined' || String('سماعة رأس لاسلكية عازلة للضوضاء' ?? '').trim().toLowerCase() === 'null' ? '' : 'سماعة رأس لاسلكية عازلة للضوضاء'), category: (String('إلكترونيات' ?? '').trim().toLowerCase() === 'undefined' || String('إلكترونيات' ?? '').trim().toLowerCase() === 'null' ? '' : 'إلكترونيات'), subCategory: (String('سماعات' ?? '').trim().toLowerCase() === 'undefined' || String('سماعات' ?? '').trim().toLowerCase() === 'null' ? '' : 'سماعات'), price: 38000, oldPrice: 0, status: 'متوفر', rating: '4.9', badge: (String('الأكثر مبيعاً' ?? '').trim().toLowerCase() === 'undefined' || String('الأكثر مبيعاً' ?? '').trim().toLowerCase() === 'null' ? '' : 'الأكثر مبيعاً'), emoji: '🎧', bg: GRADIENTS[1], description: (String('صوت نقي عالي الدقة مع عزل ضوضاء وبطارية تدوم 30 ساعة.' ?? '').trim().toLowerCase() === 'undefined' || String('صوت نقي عالي الدقة مع عزل ضوضاء وبطارية تدوم 30 ساعة.' ?? '').trim().toLowerCase() === 'null' ? '' : 'صوت نقي عالي الدقة مع عزل ضوضاء وبطارية تدوم 30 ساعة.'), image: '', images: [], sampleUrl: '', usageGuide: '', safetyTip: '', afterPurchase: '' },
+      { id: 'p3', name: (String('باور بانك شحن سريع 20 ?? '').trim().toLowerCase() === 'undefined' || String('باور بانك شحن سريع 20 ?? '').trim().toLowerCase() === 'null' ? '' : 'باور بانك شحن سريع 20),000mAh', category: (String('إلكترونيات' ?? '').trim().toLowerCase() === 'undefined' || String('إلكترونيات' ?? '').trim().toLowerCase() === 'null' ? '' : 'إلكترونيات'), subCategory: 'شواحن وباور بانك', price: 18500, oldPrice: 0, status: 'متوفر', rating: '4.8', badge: 'عملي', emoji: '🔋', bg: GRADIENTS[3], description: 'شاحن متنقل بقدرة شحن سريع PD ومنفذين USB.', image: '', images: [], sampleUrl: '', usageGuide: '', safetyTip: '', afterPurchase: '' }
     ];
 
     function isSafeHttpsUrl(url) {
@@ -4993,51 +4993,45 @@ document.addEventListener('DOMContentLoaded', () => {
 }, { once: true });
 </script>
 
-<script id="rk-hide-undefined-fix">
-(function(){
-  function scrubUndefined(){
-    document.querySelectorAll('.product-card *').forEach(function(el){
-      if(el.children.length === 0 && el.textContent && el.textContent.trim().toLowerCase() === 'undefined'){
-        el.textContent = '';
-        el.style.display = 'none';
-      }
-    });
-  }
-  if(document.readyState === 'loading'){
-    document.addEventListener('DOMContentLoaded', scrubUndefined, { once: true });
-  } else {
-    scrubUndefined();
-  }
-  window.addEventListener('load', function(){ setTimeout(scrubUndefined, 400); });
-})();
-</script>
-
 
 <script id="rk-final-card-heal">
 (function(){
+  function cleanNodeText(root){
+    var w = document.createTreeWalker(root, NodeFilter.SHOW_TEXT, null);
+    var n, toHide = [];
+    while((n = w.nextNode())){
+      var t = (n.nodeValue || '').trim().toLowerCase();
+      if(t === 'undefined' || t === 'null'){
+        n.nodeValue = '';
+        if(n.parentElement && n.parentElement.children.length === 0){
+          toHide.push(n.parentElement);
+        }
+      }
+    }
+    toHide.forEach(function(el){ el.style.setProperty('display', 'none', 'important'); });
+  }
   function healCards(){
-    document.querySelectorAll('.product-card').forEach(function(card){
+    document.querySelectorAll('.product-card, article.card').forEach(function(card){
       card.style.setProperty('border', '1.5px solid #d4af37', 'important');
       card.style.setProperty('border-radius', '16px', 'important');
       card.style.setProperty('overflow', 'hidden', 'important');
+      cleanNodeText(card);
       card.querySelectorAll('*').forEach(function(el){
-        if(el.classList && (el.classList.contains('card-actions') || el.closest('.card-actions'))) return;
         if(el.tagName === 'IMG') return;
+        if(el.closest('.card-actions, .actions, .product-actions')) return;
         el.style.setProperty('border', 'none', 'important');
         el.style.setProperty('box-shadow', 'none', 'important');
-        var txt = (el.textContent || '').trim().toLowerCase();
-        if(el.children.length === 0 && (txt === 'undefined' || txt === 'null')){
-          el.textContent = '';
-          el.style.setProperty('display', 'none', 'important');
-        }
       });
     });
   }
   healCards();
-  [150, 500, 1200, 2500].forEach(function(ms){ setTimeout(healCards, ms); });
+  [120, 400, 900, 1800, 3200].forEach(function(ms){ setTimeout(healCards, ms); });
   var grid = document.getElementById('productsGrid') || document.body;
   if(grid && typeof MutationObserver !== 'undefined'){
-    var mo = new MutationObserver(function(){ clearTimeout(window.__rkHealT); window.__rkHealT = setTimeout(healCards, 80); });
+    var mo = new MutationObserver(function(){
+      clearTimeout(window.__rkHealT);
+      window.__rkHealT = setTimeout(healCards, 60);
+    });
     mo.observe(grid, { childList: true, subtree: true });
   }
 })();
