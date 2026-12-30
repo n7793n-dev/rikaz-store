@@ -44,18 +44,18 @@
   <link id="pwaManifest" rel="manifest" href="" />
   <style>
     :root {
-      --bg: #070c18;
-      --card: #0d1629;
+      --bg: #0b1324;
+      --card: #131f38;
       --surface: #1e293b;
       --text: #f8fafc;
       --muted: #94a3b8;
       --border: #26334d;
-      --accent: #d6af37;
+      --accent: #e0b83c;
       --accent-dark: #a67c14;
       --success: #10b981;
       --danger: #e11d48;
       --wa: #16a34a;
-      --rikaz-theme-color: #d6af37;
+      --rikaz-theme-color: #e0b83c;
       --rikaz-theme-soft: rgba(217, 119, 6, 0.22);
     }
     * { box-sizing: border-box; margin: 0; padding: 0; }
@@ -5098,8 +5098,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
   if (document.body) obs.observe(document.body, { childList: true, subtree: true, attributes: true, attributeFilter: ['style', 'class'] });
   if (document.readyState === 'loading') {
-    document.addEventListener('DOMContentLoaded', function(){ lockAll(); if (document.body) obs.observe(document.body, { childList: true, subtree: true, attributes: true, attributeFilter: ['style', 'class'] }); });
-  } else {
+    } else {
     lockAll();
   }
   
@@ -5178,8 +5177,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
   if (document.body) obs.observe(document.body, { childList: true, subtree: true, attributes: true, attributeFilter: ['style', 'class'] });
   if (document.readyState === 'loading') {
-    document.addEventListener('DOMContentLoaded', function(){ forceClean(); if (document.body) obs.observe(document.body, { childList: true, subtree: true, attributes: true, attributeFilter: ['style', 'class'] }); });
-  } else {
+    } else {
     forceClean();
   }
   
@@ -5271,8 +5269,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
   if (document.body) obs.observe(document.body, { childList: true, subtree: true, attributes: true, attributeFilter: ['style', 'class'] });
   if (document.readyState === 'loading') {
-    document.addEventListener('DOMContentLoaded', function(){ stripCardBorders(); if (document.body) obs.observe(document.body, { childList: true, subtree: true, attributes: true, attributeFilter: ['style', 'class'] }); });
-  } else {
+    } else {
     stripCardBorders();
   }
   
