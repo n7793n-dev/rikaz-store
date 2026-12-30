@@ -1079,6 +1079,14 @@ body .product-card .fav-btn {
   border: 1px solid rgba(212, 175, 55, 0.7) !important;
 }
 </style>
+
+<style id="rk-card-clean-fix">
+.product-card { border: 1.5px solid #d4af37 !important; border-radius: 16px !important; overflow: hidden !important; }
+.product-card > :not(img):not(.card-media):not(.card-actions) { border: none !important; box-shadow: none !important; }
+.product-card .card-body * { border: none !important; box-shadow: none !important; }
+.product-card .card-actions { display: flex !important; flex-wrap: wrap !important; gap: 8px !important; border: none !important; }
+</style>
+
 </head>
 <body>
 <h1 class="rk-seo-h1">متجر ركاز</h1><!-- RIKAZ_H1_SEO -->
@@ -4984,6 +4992,26 @@ document.addEventListener('DOMContentLoaded', () => {
   });
 }, { once: true });
 </script>
+
+<script id="rk-hide-undefined-fix">
+(function(){
+  function scrubUndefined(){
+    document.querySelectorAll('.product-card *').forEach(function(el){
+      if(el.children.length === 0 && el.textContent && el.textContent.trim().toLowerCase() === 'undefined'){
+        el.textContent = '';
+        el.style.display = 'none';
+      }
+    });
+  }
+  if(document.readyState === 'loading'){
+    document.addEventListener('DOMContentLoaded', scrubUndefined, { once: true });
+  } else {
+    scrubUndefined();
+  }
+  window.addEventListener('load', function(){ setTimeout(scrubUndefined, 400); });
+})();
+</script>
+
 </body>
 <style id="rk-final-lock">
   body article.card, body .product-card, body .card-box {
