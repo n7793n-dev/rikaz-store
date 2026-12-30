@@ -5059,25 +5059,6 @@ document.addEventListener('DOMContentLoaded', () => {
 
 
 
-<style id="rk-card-clean-final">
-  article.card, .card, .product-card {
-    border: 1px solid rgba(212, 175, 55, 0.45) !important;
-    border-radius: 16px !important;
-    outline: none !important;
-    box-shadow: none !important;
-  }
-  article.card .card-body, article.card .card-body > *,
-  article.card .card-body div, article.card .card-body p,
-  article.card .card-body h1, article.card .card-body h2, article.card .card-body h3,
-  .card .card-body, .card .card-body * {
-    border: none !important;
-    outline: none !important;
-    box-shadow: none !important;
-  }
-  article.card .card-foot, .card .card-foot {
-    border-top: 1px solid rgba(212, 175, 55, 0.25) !important;
-  }
-</style>
 </body>
 <style id="rk-final-lock">
   body article.card, body .product-card, body .card-box {
@@ -5330,19 +5311,33 @@ document.addEventListener('DOMContentLoaded', () => {
   
 })();
 </script>
-<style id="rk-gap-lock-css">
+<style id="rk-card-clean-final">
   .filters, .filters-wrap, .categories, .categories-wrap, .sort-wrap, .toolbar {
+    margin-top: 8px !important;
     margin-bottom: 6px !important;
     padding-bottom: 0 !important;
     gap: 6px !important;
   }
-  article.card, .product-card {
-    margin-top: 8px !important;
-    border: 1px solid rgba(255,255,255,0.14) !important;
+  article.card, .card, .product-card {
+    border: 1px solid rgba(212, 175, 55, 0.45) !important;
+    border-radius: 16px !important;
     background: #101726 !important;
+    outline: none !important;
+    box-shadow: none !important;
   }
-  article.card [style*="border"], .product-card [style*="border"] {
+  article.card .card-body,
+  article.card .card-body *,
+  .card .card-body,
+  .card .card-body *,
+  article.card [style*="border"],
+  .product-card [style*="border"] {
     border-color: transparent !important;
+    outline: none !important;
+    box-shadow: none !important;
+  }
+  article.card .card-foot,
+  .card .card-foot {
+    border-top: 1px solid rgba(212, 175, 55, 0.25) !important;
   }
 </style>
 </html>
