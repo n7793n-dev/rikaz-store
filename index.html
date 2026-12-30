@@ -5012,6 +5012,37 @@ document.addEventListener('DOMContentLoaded', () => {
 })();
 </script>
 
+
+<script id="rk-final-card-heal">
+(function(){
+  function healCards(){
+    document.querySelectorAll('.product-card').forEach(function(card){
+      card.style.setProperty('border', '1.5px solid #d4af37', 'important');
+      card.style.setProperty('border-radius', '16px', 'important');
+      card.style.setProperty('overflow', 'hidden', 'important');
+      card.querySelectorAll('*').forEach(function(el){
+        if(el.classList && (el.classList.contains('card-actions') || el.closest('.card-actions'))) return;
+        if(el.tagName === 'IMG') return;
+        el.style.setProperty('border', 'none', 'important');
+        el.style.setProperty('box-shadow', 'none', 'important');
+        var txt = (el.textContent || '').trim().toLowerCase();
+        if(el.children.length === 0 && (txt === 'undefined' || txt === 'null')){
+          el.textContent = '';
+          el.style.setProperty('display', 'none', 'important');
+        }
+      });
+    });
+  }
+  healCards();
+  [150, 500, 1200, 2500].forEach(function(ms){ setTimeout(healCards, ms); });
+  var grid = document.getElementById('productsGrid') || document.body;
+  if(grid && typeof MutationObserver !== 'undefined'){
+    var mo = new MutationObserver(function(){ clearTimeout(window.__rkHealT); window.__rkHealT = setTimeout(healCards, 80); });
+    mo.observe(grid, { childList: true, subtree: true });
+  }
+})();
+</script>
+
 </body>
 <style id="rk-final-lock">
   body article.card, body .product-card, body .card-box {
