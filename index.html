@@ -44,18 +44,18 @@
   <link id="pwaManifest" rel="manifest" href="" />
   <style>
     :root {
-      --bg: #070d19;
-      --card: #0f172a;
+      --bg: #070c18;
+      --card: #0d1629;
       --surface: #1e293b;
       --text: #f8fafc;
       --muted: #94a3b8;
       --border: #26334d;
-      --accent: #d4af37;
-      --accent-dark: #b48a1e;
+      --accent: #d6af37;
+      --accent-dark: #a67c14;
       --success: #10b981;
       --danger: #e11d48;
       --wa: #16a34a;
-      --rikaz-theme-color: #d97706;
+      --rikaz-theme-color: #d6af37;
       --rikaz-theme-soft: rgba(217, 119, 6, 0.22);
     }
     * { box-sizing: border-box; margin: 0; padding: 0; }
@@ -1054,45 +1054,6 @@ img[src=""], img:not([src]) { opacity: 0; }
     box-shadow: 0 20px 60px rgba(0, 0, 0, 0.75) !important;
     box-sizing: border-box !important;
   }
-</style>
-<style id="rk-store-calm">
-.product-card, .product-card * { box-shadow: none !important; }
-.product-card {
-  content-visibility: auto;
-  contain-intrinsic-size: 420px;
-  border: 1.5px solid #d4af37 !important;
-  border-radius: 16px !important;
-  overflow: hidden !important;
-}
-.product-card :is(div, p, h1, h2, h3, h4, span, section, a, button) {
-  border-left-color: transparent !important;
-  border-right-color: transparent !important;
-}
-.product-card img {
-  loading: lazy;
-  decoding: async;
-}
-.card-actions {
-  display: grid !important;
-  grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
-  gap: 8px !important;
-}
-.card-actions > :first-child { grid-column: 1 / -1 !important; }
-</style>
-<style id="rk-store-calm-v2">
-.product-card * {
-  box-shadow: none !important;
-  outline: none !important;
-}
-.product-card > :not(img):not(.product-img):not(.card-img),
-.product-card :is(div, p, h1, h2, h3, h4, span, section, a, button, small) {
-  border-color: transparent !important;
-  border-width: 0 !important;
-}
-.product-card a[href*="wa"], .product-card button[class*="wa"],
-.product-card .inquiry-btn + .inquiry-btn {
-  max-width: 100%;
-}
 </style>
 <style id="rk-store-calm-v3">
 body .product-card, body .product-card * {
@@ -3396,8 +3357,7 @@ document.getElementById('waSendLink').href = window.buildRkWhatsAppUrl(typeof WH
   }
 
   obs.observe(document.body || document.documentElement, { childList: true, subtree: true });
-  setTimeout(() => obs.disconnect(), 8000);
-})();
+  })();
 </script>
 <!-- /RIKAZ_PRODUCT_INQUIRY_BTNS -->
 
@@ -5142,7 +5102,7 @@ document.addEventListener('DOMContentLoaded', () => {
   } else {
     lockAll();
   }
-  [150, 500, 1200, 2500, 4500].forEach(function(ms){ setTimeout(lockAll, ms); });
+  
 })();
 </script>
 <style id="rk-hero-force-css">
@@ -5222,7 +5182,7 @@ document.addEventListener('DOMContentLoaded', () => {
   } else {
     forceClean();
   }
-  [100, 400, 1000, 2200, 4000].forEach(function(ms){ setTimeout(forceClean, ms); });
+  
 })();
 </script>
 <style id="rk-card-inner-clean-css">
@@ -5315,7 +5275,7 @@ document.addEventListener('DOMContentLoaded', () => {
   } else {
     stripCardBorders();
   }
-  [100, 400, 1000, 2200, 4000].forEach(function(ms){ setTimeout(stripCardBorders, ms); });
+  
 })();
 </script>
 <style id="rk-gap-lock-css">
