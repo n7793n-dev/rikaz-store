@@ -5088,6 +5088,23 @@ document.addEventListener('DOMContentLoaded', () => {
 })();
 </script>
 
+
+<style id="rk-clean-card-borders">
+  .card, article.card, .product-card {
+    border: 1px solid rgba(212, 175, 55, 0.45) !important;
+    outline: none !important;
+  }
+  .card *:not(button):not(.btn):not(a):not(img):not(.badge):not(.card-badge):not(.discount-badge):not(.wish-btn):not(.multi-img-pill):not(.card-delivery),
+  article.card *:not(button):not(.btn):not(a):not(img):not(.badge):not(.card-badge):not(.discount-badge):not(.wish-btn):not(.multi-img-pill):not(.card-delivery) {
+    border: none !important;
+    outline: none !important;
+    box-shadow: none !important;
+  }
+  .card .card-foot, article.card .card-foot {
+    border-top: 1px solid rgba(212, 175, 55, 0.25) !important;
+  }
+</style>
+
 </body>
 <style id="rk-final-lock">
   body article.card, body .product-card, body .card-box {
