@@ -5089,19 +5089,27 @@ document.addEventListener('DOMContentLoaded', () => {
 </script>
 
 
+
 <style id="rk-clean-card-borders">
-  .card, article.card, .product-card {
+  article.card, .card {
     border: 1px solid rgba(212, 175, 55, 0.45) !important;
     outline: none !important;
   }
-  .card *:not(button):not(.btn):not(a):not(img):not(.badge):not(.card-badge):not(.discount-badge):not(.wish-btn):not(.multi-img-pill):not(.card-delivery),
-  article.card *:not(button):not(.btn):not(a):not(img):not(.badge):not(.card-badge):not(.discount-badge):not(.wish-btn):not(.multi-img-pill):not(.card-delivery) {
+  article.card .card-body > div,
+  article.card .card-body > p,
+  article.card .card-body > h1,
+  article.card .card-body > h2,
+  article.card .card-body > h3,
+  article.card .card-body > span:not(.badge):not(.card-badge):not(.discount-badge):not(.save-tag):not(.soldout-overlay):not(.card-delivery) {
     border: none !important;
     outline: none !important;
     box-shadow: none !important;
   }
-  .card .card-foot, article.card .card-foot {
+  article.card .card-foot {
     border-top: 1px solid rgba(212, 175, 55, 0.25) !important;
+    border-right: none !important;
+    border-left: none !important;
+    border-bottom: none !important;
   }
 </style>
 
