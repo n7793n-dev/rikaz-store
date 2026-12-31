@@ -3813,9 +3813,6 @@ function buildMessage(modal, snap){ return rikazBuildCartMsg(modal, snap); }
     }
   }, true);
 
-  window.rikazBuildCartMsg = function(cart){
-  return rikazBuildCartMsg(document, cart && Array.isArray(cart) ? { items: cart } : cart);
-};
 
   window.rikazBuildInquiryUrl = function(waNum, productName){
     const cleanNum = String(waNum || '').replace(/\D/g, '');
@@ -4017,9 +4014,6 @@ a[href*="instagram.com"] {
     return base + "?" + q.toString();
   }
 
-  window.rikazBuildCartMsg = function(modal, snap){
-    return rkBuildExactOrderMsg(snap || {});
-  };
   window.buildRkWhatsAppUrl = function(phone, opts){
     var num = String(phone || (typeof WHATSAPP_NUMBER !== "undefined" ? WHATSAPP_NUMBER : "") || "967785084454").replace(/[^0-9]/g, "");
     var msg = rkBuildExactOrderMsg(opts || {});
