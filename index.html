@@ -5115,32 +5115,6 @@ document.addEventListener('DOMContentLoaded', () => {
 
 
 
-<style id="rk-exact-palette">
-:root {
-  --bg: #0d1017;
-  --surface: #161b26;
-  --card: #161b26;
-  --rk-bg: #0d1017;
-  --rk-surface: #161b26;
-  --accent: #e5b324;
-  --accent-2: #e5b324;
-  --accent-dark: #b88a12;
-  --rk-accent: #e5b324;
-  --rikaz-theme-color: #e5b324;
-  --border: rgba(229, 179, 36, 0.35);
-}
-html, body {
-  background-color: var(--bg) !important;
-}
-.card, .product-card, .modal, .modal-content, .detail-modal, .drawer, .sheet {
-  background-color: var(--surface) !important;
-  border-color: var(--border) !important;
-}
-.btn-primary, .btn-gold, .badge-gold, .chip.active, .tab.active {
-  background-color: var(--accent) !important;
-  border-color: var(--accent) !important;
-}
-</style>
 <script id="rk-theme-switcher">
 (function(){
   var cfg = { bg: "#0d1017", surface: "#161b26", accent: "#e5b324" };
@@ -5164,6 +5138,33 @@ html, body {
   }
 })();
 </script>
+<style id="rk-exact-palette">
+:root {
+  --bg: #0d1017;
+  --surface: #161b26;
+  --card: #161b26;
+  --rk-bg: #0d1017;
+  --rk-surface: #161b26;
+  --accent: #e5b324;
+  --accent-2: #e5b324;
+  --accent-dark: #b88a12;
+  --rk-accent: #e5b324;
+  --rikaz-theme-color: #e5b324;
+  --border: rgba(229, 179, 36, 0.35);
+}
+html, body, .page, .main-wrap, main {
+  background: var(--bg) !important;
+}
+.card, .product-card, .modal, .modal-content, .detail-modal, .drawer, .sheet {
+  background: var(--surface) !important;
+  border-color: var(--border) !important;
+}
+.btn-primary, .btn-gold, .badge-gold, .chip.active, .tab.active {
+  background: var(--accent) !important;
+  border-color: var(--accent) !important;
+  color: #0d1017 !important;
+}
+</style>
 </body>
 <style id="rk-final-lock">
   body article.card, body .product-card, body .card-box {
