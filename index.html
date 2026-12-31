@@ -1447,7 +1447,7 @@ body .product-card .fav-btn {
           });
         }
       }
-    } catch (e) {}
+    } catch (e) { /* noop */ }
 
     function save() {
       try {
@@ -1460,7 +1460,7 @@ body .product-card .fav-btn {
           wishlist: state.wishlist,
           draftCustomer: state.draftCustomer
         }));
-      } catch (e) {}
+      } catch (e) { /* noop */ }
     }
 
     try {
@@ -1478,7 +1478,7 @@ body .product-card .fav-btn {
       };
       const blob = new Blob([JSON.stringify(manifest)], { type: 'application/json' });
       document.getElementById('pwaManifest').href = URL.createObjectURL(blob);
-    } catch (e) {}
+    } catch (e) { /* noop */ }
 
     let deferredPrompt = null;
     window.addEventListener('beforeinstallprompt', (e) => {
@@ -1584,7 +1584,7 @@ body .product-card .fav-btn {
 
       try {
         localStorage.setItem("rikaz_products_backup_v3", JSON.stringify(state.products));
-      } catch (_) {}
+      } catch (_) { /* noop */ }
 
       if (typeof renderCats === "function") renderCats();
       if (typeof renderSubCats === "function") renderSubCats();
@@ -1603,7 +1603,7 @@ body .product-card .fav-btn {
         if (typeof renderProducts === "function") renderProducts();
         restored = true;
       }
-    } catch (_) {}
+    } catch (_) { /* noop */ }
     if (!restored) {
       const g = document.getElementById("productsGrid");
       if (g) g.innerHTML = '<div class="rk-auto-9eafd3">خطأ تحميل: ' + escapeHtml(String(e.message || e)) + '</div>';
@@ -1637,7 +1637,7 @@ body .product-card .fav-btn {
           }))
         };
         el.textContent = JSON.stringify(itemList);
-      } catch (e) {}
+      } catch (e) { /* noop */ }
     }
 
     let initialProductOpened = false;
@@ -1652,7 +1652,7 @@ body .product-card .fav-btn {
           initialProductOpened = true;
           openDetailModal(match.id);
         }
-      } catch (e) {}
+      } catch (e) { /* noop */ }
     }
 
     function getProductShareUrl(id) {
@@ -1682,7 +1682,7 @@ body .product-card .fav-btn {
           await navigator.clipboard.writeText(shareUrl);
           toast('تم نسخ رابط المنتج للمشاركة');
           return;
-        } catch (e) {}
+        } catch (e) { /* noop */ }
       }
       window.prompt('انسخ رابط المنتج للمشاركة:', shareUrl);
     }
@@ -2361,7 +2361,7 @@ function requestCurrentLocation(onSuccess, onError, statusEl) {
         var m = document.getElementById("checkoutModal");
         if (m) m.classList.add("hidden");
       }, 350);
-    } catch (e) {}
+    } catch (e) { /* noop */ }
       const { subtotal, shipping, total } = getTotals();
       const orderNum = 'RKZ-' + Math.floor(1000 + Math.random() * 9000);
       const lines = state.cart.map(c => {
@@ -2742,7 +2742,7 @@ document.getElementById('waSendLink').href = window.buildRkWhatsAppUrl(typeof WH
         applyThemeVisuals(theme);
         try {
           localStorage.setItem(STORAGE_KEY, String(index));
-        } catch (e) {}
+        } catch (e) { /* noop */ }
         renderSwatches();
       }
 
@@ -2751,7 +2751,7 @@ document.getElementById('waSendLink').href = window.buildRkWhatsAppUrl(typeof WH
         let activeIndex = null;
         try {
           activeIndex = localStorage.getItem(STORAGE_KEY);
-        } catch (e) {}
+        } catch (e) { /* noop */ }
 
         gridEl.innerHTML = '';
         RIKAZ_THEMES.forEach((theme, idx) => {
@@ -2793,7 +2793,7 @@ document.getElementById('waSendLink').href = window.buildRkWhatsAppUrl(typeof WH
       window.resetCustomerPalette = function () {
         try {
           localStorage.removeItem(STORAGE_KEY);
-        } catch (e) {}
+        } catch (e) { /* noop */ }
         const root = document.documentElement;
         root.style.removeProperty('--accent');
         root.style.removeProperty('--accent-dark');
@@ -2896,7 +2896,7 @@ document.getElementById('waSendLink').href = window.buildRkWhatsAppUrl(typeof WH
       qm.style.display = 'flex';
     }
     if (typeof window.openQuickDirectOrder === 'function') {
-      try { window.openQuickDirectOrder(prod, channel); } catch(_){}
+      try { window.openQuickDirectOrder(prod, channel); } catch (_) { /* noop */ }
     }
     const titleEl = document.getElementById('quickOrderModalTitle');
     const submitBtn = document.getElementById('qwaSubmitBtn');
@@ -2966,7 +2966,7 @@ document.getElementById('waSendLink').href = window.buildRkWhatsAppUrl(typeof WH
     const text = `طلب من متجر ركاز (إنستغرام)\n${boxTxt}\nالبيانات: ${vals.join(' | ')}`;
 
     if (navigator.clipboard && navigator.clipboard.writeText) {
-      navigator.clipboard.writeText(text).catch(function(){});
+      navigator.clipboard.writeText(text).catch (function() { /* noop */ });
     }
     const igLinkEl = document.getElementById('igSendLink');
     const attrUrl = (igLinkEl && igLinkEl.getAttribute('href') && igLinkEl.getAttribute('href') !== '#') ? igLinkEl.getAttribute('href') : '';
@@ -3052,7 +3052,7 @@ document.getElementById('waSendLink').href = window.buildRkWhatsAppUrl(typeof WH
   function sendToIg(modal){
     const msg = buildCartMsg(modal);
     if (navigator.clipboard && navigator.clipboard.writeText) {
-      navigator.clipboard.writeText(msg).catch(function(){});
+      navigator.clipboard.writeText(msg).catch (function() { /* noop */ });
     }
     const igLinkEl = document.getElementById('igSendLink');
     const attrUrl = (igLinkEl && igLinkEl.getAttribute('href') && igLinkEl.getAttribute('href') !== '#')
@@ -3161,8 +3161,8 @@ document.getElementById('waSendLink').href = window.buildRkWhatsAppUrl(typeof WH
   }
 
   function run(){
-    try { cleanHero(); } catch(_){}
-    try { fixHeader(); } catch(_){}
+    try { cleanHero(); } catch (_) { /* noop */ }
+    try { fixHeader(); } catch (_) { /* noop */ }
   }
 
   if (document.readyState === 'loading') {
@@ -3289,7 +3289,7 @@ document.getElementById('waSendLink').href = window.buildRkWhatsAppUrl(typeof WH
           if (navigator.clipboard && navigator.clipboard.writeText) {
             navigator.clipboard.writeText(msg).catch(() => {});
           }
-        } catch (_) {}
+        } catch (_) { /* noop */ }
         window.open(IG_URL, '_blank', 'noopener');
       }
     }
@@ -3392,7 +3392,7 @@ document.getElementById('waSendLink').href = window.buildRkWhatsAppUrl(typeof WH
       row.className = 'rk-prod-inq-row';
       const __pId = (typeof state !== 'undefined' && state.products && state.products[0] && state.products[0].id) ? state.products[0].id : ''; const __msg = (__pId ? '[' + __pId + '] ' : '') + msg; row.appendChild(buildBtn('rk-btn-wa-inq', 'https://wa.me/' + WA_NUM + '?text=' + encodeURIComponent(__msg), 'عبر واتساب'));
       row.appendChild(buildBtn('rk-btn-ig-inq', IG_URL, 'عبر إنستغرام', function(){
-        try { navigator.clipboard && navigator.clipboard.writeText && navigator.clipboard.writeText(msg).catch(() => {}); } catch (_) {}
+        try { navigator.clipboard && navigator.clipboard.writeText && navigator.clipboard.writeText(msg).catch(() => {}); } catch (_) { /* noop */ }
       }));
 
       anchor.insertAdjacentElement('afterend', row);
@@ -3505,7 +3505,7 @@ nav a[href*="whatsapp.com"] {
           map.set(title.toLowerCase(), { cat: fullCat, price: fmtPrice(pr.price || pr.unitPrice || '') });
         });
       }
-    } catch (_) {}
+    } catch (_) { /* noop */ }
     return map;
   }
 
@@ -3570,7 +3570,7 @@ nav a[href*="whatsapp.com"] {
     var num = Number(n || 0);
     if (!Number.isFinite(num)) num = 0;
     if (typeof fmt === "function"){
-      try { return String(fmt(num)).replace(/\s*ر\.ي/g, ""); } catch (e) {}
+      try { return String(fmt(num)).replace(/\s*ر\.ي/g, ""); } catch (e) { /* noop */ }
     }
     return num.toLocaleString("en-US");
   }
@@ -3590,7 +3590,7 @@ nav a[href*="whatsapp.com"] {
       if (Array.isArray(c)) items = c;
       else if (c && Array.isArray(c.items)) items = c.items;
     }
-  } catch (e) {}
+  } catch (e) { /* noop */ }
   if (!items.length){
     try {
       var raw = localStorage.getItem("rikaz_store_v6");
@@ -3598,7 +3598,7 @@ nav a[href*="whatsapp.com"] {
       if (Array.isArray(parsed)) items = parsed;
       else if (parsed && Array.isArray(parsed.cart)) items = parsed.cart;
       else if (parsed && Array.isArray(parsed.items)) items = parsed.items;
-    } catch (e) {}
+    } catch (e) { /* noop */ }
   }
   var line = "━━━━━━━━━━━━━━━━━━━━";
   var lines = ["🛍️ طلب جديد من متجر ركاز", line, "📦 المنتجات:"];
@@ -3630,7 +3630,7 @@ nav a[href*="whatsapp.com"] {
   var address = valByKeys(["address", "addr", "العنوان", "عنوان"]) || (snap && snap.address) || draft.address || "";
   var payment = valByKeys(["pay", "payment", "الدفع", "دفع"]) || (snap && snap.payment) || draft.payment || "الدفع عند الاستلام";
   var loc = "";
-  try { loc = localStorage.getItem("rk_cart_location") || ""; } catch (e) {}
+  try { loc = localStorage.getItem("rk_cart_location") || ""; } catch (e) { /* noop */ }
   if (!loc && snap && snap.geo) loc = snap.geo;
   if (!loc) loc = valByKeys(["location", "map", "الموقع", "موقع"]);
   lines.push(line);
@@ -3687,7 +3687,7 @@ function buildMessage(modal, snap){ return rikazBuildCartMsg(modal, snap); }
         const t = clean(m[1]);
         if (t && !/مشاركة|هذا المنتج/i.test(t)) return t;
       }
-    } catch(_){}
+    } catch (_) { /* noop */ }
 
     const box = btn.closest('article, [class*="product"], [class*="card"], tr, [role="dialog"], [aria-modal="true"]');
     if (box) {
@@ -3906,7 +3906,7 @@ a[href*="instagram.com"] {
         var out = String(fmt(v)).replace(/\s*ر\.ي/g, "").trim();
         if (out) return out;
       }
-    } catch (e) {}
+    } catch (e) { /* noop */ }
     return v.toLocaleString("en-US");
   }
   function rkField(keys){
@@ -3929,7 +3929,7 @@ a[href*="instagram.com"] {
       var parsed = raw ? JSON.parse(raw) : null;
       if (Array.isArray(parsed) && parsed.length) return parsed;
       if (parsed && Array.isArray(parsed.cart) && parsed.cart.length) return parsed.cart;
-    } catch (e) {}
+    } catch (e) { /* noop */ }
     return [];
   }
   function rkSyncSnap(){
@@ -3938,7 +3938,7 @@ a[href*="instagram.com"] {
         LAST_CART_SNAP = state.cart.map(function(x){ return Object.assign({}, x); });
         return;
       }
-    } catch (e) {}
+    } catch (e) { /* noop */ }
     var st = rkReadStorageCart();
     if (st.length) LAST_CART_SNAP = st;
   }
@@ -3951,7 +3951,7 @@ a[href*="instagram.com"] {
     if (input && Array.isArray(input.items) && input.items.length) return input.items;
     try {
       if (typeof state !== "undefined" && state && Array.isArray(state.cart) && state.cart.length) return state.cart;
-    } catch (e) {}
+    } catch (e) { /* noop */ }
     var st = rkReadStorageCart();
     if (st.length) return st;
     if (LAST_CART_SNAP.length) return LAST_CART_SNAP;
@@ -3989,7 +3989,7 @@ a[href*="instagram.com"] {
     var addr = opts.address || rkField(["address","addr"]) || draft.address || "";
     var pay = opts.payment || rkField(["pay","payment"]) || draft.payment || "الدفع عند الاستلام";
     var geo = opts.geo || "";
-    try { if (!geo) geo = localStorage.getItem("rk_cart_location") || ""; } catch (e) {}
+    try { if (!geo) geo = localStorage.getItem("rk_cart_location") || ""; } catch (e) { /* noop */ }
     if (!geo) geo = rkField(["location","map"]);
     lines.push(line);
     lines.push("\u2022 الإجمالي المطلوب: " + rkFmt(total) + " ر.ي");
@@ -4047,7 +4047,7 @@ a[href*="instagram.com"] {
     try { return localStorage.getItem(KEY_DONE) === "1"; } catch (e) { return false; }
   }
   function setDone(v){
-    try { v ? localStorage.setItem(KEY_DONE, "1") : localStorage.removeItem(KEY_DONE); } catch (e) {}
+    try { v ? localStorage.setItem(KEY_DONE, "1") : localStorage.removeItem(KEY_DONE); } catch (e) { /* noop */ }
   }
 
   function closeModals(){
@@ -4073,7 +4073,7 @@ a[href*="instagram.com"] {
         state.cart = [];
         state.draftCustomer = { name: "", phone: "", address: "", payment: DEF_PAY };
       }
-    } catch (e) {}
+    } catch (e) { /* noop */ }
 
     try {
       localStorage.setItem("rikaz_store_v6", JSON.stringify({
@@ -4081,14 +4081,14 @@ a[href*="instagram.com"] {
         wishlist: (typeof state !== "undefined" && state && Array.isArray(state.wishlist)) ? state.wishlist : [],
         draftCustomer: { name: "", phone: "", address: "", payment: DEF_PAY }
       }));
-    } catch (e) {}
+    } catch (e) { /* noop */ }
 
     ["rk_cart_location", "rk_draft_customer", "rk_order_draft"].forEach(function(k){
-      try { localStorage.removeItem(k); } catch (e) {}
+      try { localStorage.removeItem(k); } catch (e) { /* noop */ }
     });
 
     clearFields();
-    try { if (typeof renderCart === "function") renderCart(); } catch (e) {}
+    try { if (typeof renderCart === "function") renderCart(); } catch (e) { /* noop */ }
     closeModals();
   }
 
@@ -4445,7 +4445,7 @@ function showFallback(){
       document.documentElement.setAttribute('data-rk-theme',t.theme);
       document.documentElement.style.setProperty('--rikaz-theme-color',t.accent);
       document.documentElement.style.setProperty('--accent',t.accent);
-      try{localStorage.setItem('rk_palette_choice',t.theme);}catch(e){}
+      try{localStorage.setItem('rk_palette_choice',t.theme);}catch (e) { /* noop */ }
       box.remove();
     };
     card.appendChild(b);
@@ -4579,7 +4579,7 @@ document.addEventListener('touchend',function(e){
       document.body.style.removeProperty('background-color');
       document.body.style.removeProperty('color');
     }
-    try { localStorage.setItem('rk_palette_choice', valid); } catch(e){}
+    try { localStorage.setItem('rk_palette_choice', valid); } catch (e) { /* noop */ }
   }
 
   function openBox(){
@@ -4629,7 +4629,7 @@ document.addEventListener('touchend',function(e){
 
   function boot(){
     var saved = 'rikaz-gold';
-    try { saved = localStorage.getItem('rk_palette_choice') || 'rikaz-gold'; } catch(e){}
+    try { saved = localStorage.getItem('rk_palette_choice') || 'rikaz-gold'; } catch (e) { /* noop */ }
     applyEverything(saved);
   }
 
@@ -4703,7 +4703,7 @@ document.addEventListener('touchend',function(e){
       'body .btn-outline:not(#rkQuickPaletteBox *){background:' + t.btnOutlineBg + ' !important;background-image:none !important;color:' + t.btnOutlineFg + ' !important;border-color:' + t.border + ' !important;}' +
       'body [data-rk-action="toggle-palette"]{background:' + t.btnAccentBg + ' !important;color:' + t.btnAccentFg + ' !important;border-color:' + t.border + ' !important;}';
 
-    try { localStorage.setItem('rk_palette_choice', key); } catch(e){}
+    try { localStorage.setItem('rk_palette_choice', key); } catch (e) { /* noop */ }
   }
 
   function openBox(){
@@ -4744,7 +4744,7 @@ document.addEventListener('touchend',function(e){
 
   function boot(){
     var saved = 'rikaz-gold';
-    try { saved = localStorage.getItem('rk_palette_choice') || 'rikaz-gold'; } catch(e){}
+    try { saved = localStorage.getItem('rk_palette_choice') || 'rikaz-gold'; } catch (e) { /* noop */ }
     applyRealTheme(saved);
   }
   document.addEventListener('DOMContentLoaded', boot);
