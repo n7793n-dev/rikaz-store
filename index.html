@@ -5152,17 +5152,33 @@ document.addEventListener('DOMContentLoaded', () => {
   --rikaz-theme-color: #e5b324;
   --border: rgba(229, 179, 36, 0.35);
 }
-html, body, .page, .main-wrap, main {
+html, body, body .page, body .main-wrap, main {
   background: var(--bg) !important;
 }
-.card, .product-card, .modal, .modal-content, .detail-modal, .drawer, .sheet {
+body article.card, body .product-card, body .card-box,
+body section, body .hero, body .hero-card, body .trust-box,
+body .trust-strip, body .guarantee-box, body .about-box,
+body .modal, body .modal-content, body .detail-modal, body .drawer, body .sheet {
   background: var(--surface) !important;
   border-color: var(--border) !important;
 }
-.btn-primary, .btn-gold, .badge-gold, .chip.active, .tab.active {
+body .trust-badges a, body .trust-badges span, body .trust-pills span, body .trust-pills a {
+  background: var(--surface) !important;
+  border-color: var(--border) !important;
+  color: #e5e7eb !important;
+}
+body .filters button.active, body .filter-btn.active, body .chip.active,
+body .hero-actions .primary, body .hero-actions .btn-gold,
+body .btn-primary, body .btn-gold, body .badge-gold, body .tab.active {
   background: var(--accent) !important;
   border-color: var(--accent) !important;
   color: #0d1017 !important;
+}
+body article.card .card-body, body article.card .card-actions, body article.card .actions-row {
+  background: transparent !important;
+}
+body article.card .card-foot, body .card .card-foot {
+  border-top: 1px solid var(--border) !important;
 }
 </style>
 </body>
