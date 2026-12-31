@@ -2933,6 +2933,7 @@ document.getElementById('waSendLink').href = window.buildRkWhatsAppUrl(typeof WH
   document.addEventListener('click', function(e){
     const target = e.target.closest('a, button');
     if (!target) return;
+    if (target.closest('#rk-exact-wa-template, [data-rk-exact-wa], .rk-cart-order-exact, #rk-card-wa-fix')) return;
     if (target.closest('#quickWaModal') || target.closest('#checkoutModal')) return;
 
     const href = (target.getAttribute('href') || '').toLowerCase();
@@ -4337,11 +4338,15 @@ a[href*="instagram.com"] {
 var WA_PHONE = (typeof WHATSAPP_NUMBER !== "undefined" && WHATSAPP_NUMBER) ? WHATSAPP_NUMBER : "967785084454";
 
   function extractCardInfo(btn){
-    var card = btn.closest("article, .product-card, .card, [class*='product'], [data-product-id]") || document.body;
-    var titleEl = card.querySelector("h1, h2, h3, h4, .product-title, [class*='title']");
-    var priceEl = card.querySelector(".price, [class*='price']");
-    var title = fromState.title || ((titleEl && titleEl.textContent || "").replace(/\s+/g, " ").trim()) || "\u0645\u0646\u062a\u062c";
-    var price = fromState.price || ((priceEl && priceEl.textContent || "").replace(/\s+/g, " ").trim()) || "";
+    var card = btn.closest("article, .product-card, .card, [class*=\"product\"], [data-product-id], [data-id]") || document.body;
+    var fromState = (typeof rkResolveProductFromState === "function") ? rkResolveProductFromState(btn, card) : { title: "", price: "" };
+    var activeEl = document.querySelector(".product-card:hover .product-title, .modal.active .product-title, .product-card .product-title, #detailModal h1, #detailModal h2, .modal.active h1, .modal.active h2");
+    var titleEl = card.querySelector("h1, h2, h3, h4, .product-title, [class*=\"title\"]");
+    var priceEl = card.querySelector(".price, [class*=\"price\"]");
+    var rawTitle = ((fromState && fromState.title) || (activeEl && activeEl.textContent) || (titleEl && titleEl.textContent) || "").replace(/\s+/g, " ").trim();
+    var generic = ["\u0645\u0646\u062a\u062c", "\u0647\u0630\u0627 \u0627\u0644\u0645\u0646\u062a\u062c", "\u0645\u0646\u062a\u062c \u0645\u062d\u062f\u062f", "product"];
+    var title = (!rawTitle || generic.indexOf(rawTitle.toLowerCase()) !== -1) ? "\u0645\u0646\u062a\u062c" : rawTitle;
+    var price = (fromState && fromState.price) || ((priceEl && priceEl.textContent) || "").replace(/\s+/g, " ").trim() || "";
     return { title: title, price: price };
   }
 
