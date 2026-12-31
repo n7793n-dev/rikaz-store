@@ -5117,17 +5117,20 @@ document.addEventListener('DOMContentLoaded', () => {
 
 <script id="rk-theme-switcher">
 (function(){
-  var cfg = { bg: "#0b1326", accent: "#d4af37" };
-  window.rkSetTheme = function(bg, accent){
+  var cfg = { bg: "#0d1017", surface: "#161b26", accent: "#e5b324" };
+  window.rkSetTheme = function(bg, accent, surface){
     if (bg) cfg.bg = bg;
     if (accent) cfg.accent = accent;
+    if (surface) cfg.surface = surface;
     var r = document.documentElement;
     r.setAttribute("data-rk-bg", cfg.bg);
     r.setAttribute("data-rk-accent", cfg.accent);
     r.style.setProperty("--rk-bg", cfg.bg);
+    r.style.setProperty("--rk-surface", cfg.surface);
     r.style.setProperty("--rk-accent", cfg.accent);
     document.querySelectorAll("[data-rk-theme-target]").forEach(function(el){
       if (el.dataset.rkThemeTarget === "bg") el.style.backgroundColor = cfg.bg;
+      if (el.dataset.rkThemeTarget === "surface") el.style.backgroundColor = cfg.surface;
       if (el.dataset.rkThemeTarget === "accent") el.style.color = cfg.accent;
     });
   };
