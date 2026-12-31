@@ -4432,7 +4432,7 @@ function showFallback(){
   card.style.cssText='background:#0b192c;color:#fff;border:1px solid #d4af37;border-radius:14px;padding:16px;max-width:320px;width:100%;display:flex;flex-direction:column;gap:10px;';
   card.innerHTML='<div style="font-weight:700;color:#d4af37">ألوان الواجهة</div>';
   var themes=[
-    {name:'ذهبي ركاز',bg:'#0b192c',accent:'#d4af37',theme:'rikaz-gold'},
+    {name:'ذهبي ركاز',bg:'#0b192c',accent:'#e5b324',theme:'rikaz-gold'},
     {name:'أبيض (سمسم)',bg:'#ffffff',accent:'#111827',theme:'simsim-white'},
     {name:'داكن ملكي',bg:'#111827',accent:'#e5e7eb',theme:'dark'}
   ];
@@ -4508,15 +4508,15 @@ document.addEventListener('touchend',function(e){
       bg: '#071326', surface: '#0e2140', chip: '#132a4f',
       text: '#f8fafc', muted: '#cbd5e1', border: 'rgba(212,175,55,.55)',
       btnBg: '#13294b', btnFg: '#f8fafc', btnBd: 'rgba(212,175,55,.78)',
-      priBg: '#d4af37', priFg: '#071326',
-      swatchBg: '#0e2140', swatchBd: '#d4af37'
+      priBg: '#e5b324', priFg: '#071326',
+      swatchBg: '#0e2140', swatchBd: '#e5b324'
     },
     'night-navy': {
       name: 'ليلي ركاز',
-      bg: '#090d16', surface: '#111929', chip: '#182338',
+      bg: '#0d1017', surface: '#111929', chip: '#182338',
       text: '#e5e7eb', muted: '#94a3b8', border: 'rgba(201,162,39,.45)',
       btnBg: '#172238', btnFg: '#e5e7eb', btnBd: 'rgba(201,162,39,.65)',
-      priBg: '#c9a227', priFg: '#090d16',
+      priBg: '#c9a227', priFg: '#0d1017',
       swatchBg: '#111929', swatchBd: '#c9a227'
     },
     'soft-white': {
@@ -4642,8 +4642,8 @@ document.addEventListener('touchend',function(e){
     'rikaz-gold': {
       name: 'ذهبي ركاز',
       bg: '#0b192c', surface: '#102440', card: '#102440', text: '#f8fafc', muted: '#cbd5e1',
-      border: '#d4af37', accent: '#d4af37', accent2: '#f3d26b', accentDark: '#9e7b1b',
-      btnAccentBg: '#d4af37', btnAccentFg: '#0b192c',
+      border: '#e5b324', accent: '#e5b324', accent2: '#f3d26b', accentDark: '#9e7b1b',
+      btnAccentBg: '#e5b324', btnAccentFg: '#0b192c',
       btnDarkBg: '#162f52', btnDarkFg: '#f8fafc',
       btnOutlineBg: '#0e213d', btnOutlineFg: '#f3d26b'
     },
@@ -4756,8 +4756,8 @@ document.addEventListener('touchend',function(e){
     var bg = cs.getPropertyValue('--bg').trim() || '#0b192c';
     var surface = cs.getPropertyValue('--surface').trim() || '#102440';
     var text = cs.getPropertyValue('--text').trim() || '#f8fafc';
-    var border = cs.getPropertyValue('--border').trim() || '#d4af37';
-    var accent = cs.getPropertyValue('--accent').trim() || '#d4af37';
+    var border = cs.getPropertyValue('--border').trim() || '#e5b324';
+    var accent = cs.getPropertyValue('--accent').trim() || '#e5b324';
 
     document.querySelectorAll('.cat-btn, .subcat-btn').forEach(function(btn){
       if (btn.closest('#rkQuickPaletteBox')) return;
@@ -5156,25 +5156,27 @@ html, body, body .page, body .main-wrap, main {
   background: var(--bg) !important;
 }
 body article.card, body .product-card, body .card-box,
-body section, body .hero, body .hero-card, body .trust-box,
-body .trust-strip, body .guarantee-box, body .about-box,
+body [class*="hero"], body [class*="trust"], body [class*="guarantee"], body [class*="promise"],
 body .modal, body .modal-content, body .detail-modal, body .drawer, body .sheet {
   background: var(--surface) !important;
   border-color: var(--border) !important;
 }
+body .hero-actions a:not(.primary):not(.btn-gold),
+body .hero-actions button:not(.primary):not(.btn-gold),
 body .trust-badges a, body .trust-badges span, body .trust-pills span, body .trust-pills a {
   background: var(--surface) !important;
   border-color: var(--border) !important;
   color: #e5e7eb !important;
 }
-body .filters button.active, body .filter-btn.active, body .chip.active,
-body .hero-actions .primary, body .hero-actions .btn-gold,
+body [class*="filter"] button.active, body [aria-pressed="true"],
+body .hero-actions .primary, body .hero-actions .btn-gold, body [data-action="browse"],
 body .btn-primary, body .btn-gold, body .badge-gold, body .tab.active {
   background: var(--accent) !important;
   border-color: var(--accent) !important;
   color: #0d1017 !important;
 }
-body article.card .card-body, body article.card .card-actions, body article.card .actions-row {
+body article.card .card-body, body article.card .card-actions, body article.card .actions-row,
+body article.card .image-wrap {
   background: transparent !important;
 }
 body article.card .card-foot, body .card .card-foot {
@@ -5243,7 +5245,7 @@ body article.card .card-foot, body .card .card-foot {
 (function(){
   function lockAll(){
     document.querySelectorAll('article.card, .product-card').forEach(function(card){
-      card.style.setProperty('background', '#101726', 'important');
+      card.style.setProperty('background', '#161b26', 'important');
       card.style.setProperty('border', 'none', 'important');
       card.style.setProperty('border-radius', '16px', 'important');
       card.style.setProperty('box-shadow', 'none', 'important');
@@ -5344,12 +5346,12 @@ body article.card .card-foot, body .card .card-foot {
         el.style.setProperty('outline', 'none', 'important');
         el.style.setProperty('box-shadow', 'none', 'important');
         if (!el.matches('article.card, .product-card')) {
-          el.style.setProperty('background', '#101726', 'important');
+          el.style.setProperty('background', '#161b26', 'important');
         }
       }
       if (el.matches('article.card, .product-card')) {
         el.style.setProperty('border', 'none', 'important');
-        el.style.setProperty('background', '#101726', 'important');
+        el.style.setProperty('background', '#161b26', 'important');
         el.style.setProperty('box-shadow', 'none', 'important');
       }
     });
@@ -5357,11 +5359,11 @@ body article.card .card-foot, body .card .card-foot {
       var t = (ch.textContent || '').trim();
       if (!t || t.length > 80) return;
       if (t.indexOf('تصفح المنتجات') !== -1) {
-        ch.style.setProperty('background', '#d4af37', 'important');
-        ch.style.setProperty('color', '#0b1320', 'important');
+        ch.style.setProperty('background', '#e5b324', 'important');
+        ch.style.setProperty('color', '#0d1017', 'important');
         ch.style.setProperty('border', 'none', 'important');
       } else if (t.indexOf('كيف نضمن حقك') !== -1 || t.indexOf('ألوان الواجهة') !== -1) {
-        ch.style.setProperty('background', '#162033', 'important');
+        ch.style.setProperty('background', '#161b26', 'important');
         ch.style.setProperty('color', '#e5e7eb', 'important');
         ch.style.setProperty('border', 'none', 'important');
       } else if (t.indexOf('عينة مجانية') !== -1 || t.indexOf('الدفع عند الاستلام') !== -1 || t.indexOf('استبدال خلال يوم') !== -1 || t.indexOf('نرد عادة') !== -1) {
@@ -5384,7 +5386,7 @@ body article.card .card-foot, body .card .card-foot {
 (function(){
   function stripCardBorders(){
     document.querySelectorAll('article.card, .product-card').forEach(function(card){
-      card.style.setProperty('background', '#101726', 'important');
+      card.style.setProperty('background', '#161b26', 'important');
       card.style.setProperty('border', 'none', 'important');
       card.style.setProperty('box-shadow', 'none', 'important');
       card.querySelectorAll('*').forEach(function(el){
